@@ -1,7 +1,6 @@
 use std::rc::Rc;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-#[cfg_attr(not(windows), allow(dead_code))]
 pub enum SystemAction {
     Lock,
     Sleep,
@@ -30,17 +29,7 @@ pub fn system_control() -> Rc<dyn SystemControl> {
     #[cfg(windows)]
     return Rc::new(windows::WindowsSystem);
     #[cfg(not(windows))]
-    return Rc::new(Unsupported);
-}
-
-#[cfg(not(windows))]
-struct Unsupported;
-
-#[cfg(not(windows))]
-impl SystemControl for Unsupported {
-    fn run(&self, _: SystemAction) -> Result<(), String> {
-        Err("This only works on Windows".to_string())
-    }
+    return Rc::new(crate::platform::linux::system::LinuxSystem);
 }
 
 #[cfg(windows)]
