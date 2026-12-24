@@ -1,4 +1,5 @@
 mod app_switcher;
+mod autostart;
 mod clipboard;
 mod cloud_files;
 mod hotkeys;
@@ -14,6 +15,7 @@ mod window_control;
 mod window_layout;
 
 pub use app_switcher::{AppSwitcher, app_switcher};
+pub use autostart::set_autostart;
 pub use clipboard::clipboard_version;
 pub use cloud_files::is_online_only;
 pub use hotkeys::{Hotkeys, LAUNCHER, pressed_hotkeys, pretty_keys};

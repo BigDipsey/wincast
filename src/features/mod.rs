@@ -1,5 +1,6 @@
 mod ai;
 mod apps;
+mod autostart;
 mod calculator;
 mod clipboard;
 mod commands;
@@ -40,6 +41,7 @@ pub fn all(services: &Services) -> Features {
     quicklinks::add(&mut features, services);
     snippets::add(&mut features, services);
     favorites::add(&mut features, services);
+    autostart::add(services);
     settings::add(&mut features, services);
     hotkeys::add(&mut features, services);
     settings::add_actions(&mut features);

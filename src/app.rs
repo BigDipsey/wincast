@@ -11,22 +11,24 @@ use crate::ui::theme::{HEIGHT, WIDTH};
 
 type Opened = gpui_kit::Result<(AnyWindowHandle, Entity<Launcher>)>;
 
-pub fn run() {
+pub fn run(is_hidden: bool) {
     gpui_kit::application().with_assets(gpui_kit::assets::AllAssets).run(move |cx| {
         gpui_kit::init(cx);
         cx.bind_keys(ui::key_bindings());
         Theme::change(ThemeMode::Dark, None, cx);
         Theme::global_mut(cx).tokens.background = transparent_black().into();
-        let opening = open_window(cx);
+        let opening = open_window(is_hidden, cx);
         watch(opening, cx);
     });
 }
 
-fn open_window(cx: &mut App) -> Task<Opened> {
+fn open_window(is_hidden: bool, cx: &mut App) -> Task<Opened> {
     let options = WindowOptions {
         titlebar: None,
         window_bounds: Some(WindowBounds::centered(None, size(px(WIDTH), px(HEIGHT)), cx)),
         kind: WindowKind::PopUp,
+        show: !is_hidden,
+        focus: !is_hidden,
         window_background: WindowBackgroundAppearance::Transparent,
         ..Default::default()
     };

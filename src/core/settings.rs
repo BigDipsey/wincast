@@ -44,6 +44,13 @@ impl Setting {
         Setting { section, name, icon, behavior: Behavior::Action(Rc::new(run)) }
     }
 
+    pub fn off(mut self) -> Self {
+        if let Behavior::Choice { default, .. } = &mut self.behavior {
+            *default = "Off";
+        }
+        self
+    }
+
     pub fn on_change(
         mut self,
         run: impl Fn(&str, &mut Launcher, &mut Context<Launcher>) -> Result<(), String> + 'static,

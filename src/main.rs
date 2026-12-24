@@ -8,5 +8,6 @@ mod storage;
 mod ui;
 
 fn main() {
-    app::run();
+    let is_hidden = std::env::args().any(|argument| argument == "--hidden");
+    app::run(is_hidden);
 }
