@@ -39,6 +39,12 @@ impl Launcher {
             InputEvent::PressEnter { .. } => this.submit(window, cx),
             _ => {}
         });
+        let focus = cx.observe_window_activation(window, |this, window, cx| {
+            if !window.is_window_active() {
+                this.hide(window);
+                cx.notify();
+            }
+        });
 
         let starts = std::mem::take(&mut features.starts);
         let mut this = Launcher {
@@ -51,7 +57,7 @@ impl Launcher {
             reveal: Reveal::No,
             scroll: ScrollHandle::new(),
             menu: None,
-            _subscriptions: vec![typing],
+            _subscriptions: vec![typing, focus],
         };
         starts.into_iter().for_each(|start| start(&mut this, cx));
         this.update_placeholder(window, cx);

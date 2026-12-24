@@ -3,6 +3,7 @@
 mod app;
 mod core;
 mod features;
+mod platform;
 mod storage;
 mod ui;
 

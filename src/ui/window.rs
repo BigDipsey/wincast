@@ -1,4 +1,4 @@
-use gpui_kit::component::input::{Backspace, IndentInline, MoveDown, MoveUp};
+use gpui_kit::component::input::{Backspace, Escape, IndentInline, MoveDown, MoveUp};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -34,6 +34,10 @@ fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Div {
 fn with_keys(frame: Div, cx: &mut Context<Launcher>) -> Div {
     frame
         .on_action(cx.listener(|launcher, _: &ToggleActions, _, cx| launcher.toggle_menu(cx)))
+        .capture_action(cx.listener(|launcher, _: &Escape, window, cx| {
+            cx.stop_propagation();
+            launcher.back(window, cx);
+        }))
         .capture_action(cx.listener(|launcher, _: &Backspace, window, cx| {
             if launcher.backspace(window, cx) {
                 cx.stop_propagation();

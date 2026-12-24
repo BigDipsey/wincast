@@ -26,6 +26,27 @@ impl Launcher {
         self.go_to_page(self.features.pages[0].clone(), String::new(), window, cx);
     }
 
+    pub fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let closes = false;
+        if self.close_popups(cx) {
+            return;
+        }
+        if closes || (self.is_at_start() && self.query(cx).is_empty()) {
+            self.hide(window);
+        } else if self.query(cx).is_empty() {
+            self.go_to_start(window, cx);
+        } else {
+            self.set_text(String::new(), window, cx);
+            self.refresh(cx);
+        }
+    }
+
+    fn close_popups(&mut self, cx: &mut Context<Self>) -> bool {
+        let had_menu = self.menu.take().is_some();
+        cx.notify();
+        had_menu
+    }
+
     pub fn backspace(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if !self.query(cx).is_empty() || self.is_at_start() {
             return false;

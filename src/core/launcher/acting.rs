@@ -1,6 +1,7 @@
 use gpui_kit::*;
 
 use crate::core::{Item, Launcher};
+use crate::platform;
 
 impl Launcher {
     pub fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -22,5 +23,9 @@ impl Launcher {
 
     pub fn primary(&self) -> Option<&'static str> {
         Some(self.features.handlers.get(&self.current()?.kind)?.primary())
+    }
+
+    pub fn hide(&self, window: &mut Window) {
+        platform::set_visible(window, false);
     }
 }
