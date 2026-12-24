@@ -4,7 +4,7 @@ use gpui_kit::*;
 
 use crate::core::{Launcher, Layout};
 use crate::ui::theme::*;
-use crate::ui::{footer, grid, header, list, menu, preview};
+use crate::ui::{footer, grid, header, list, menu, preview, question};
 
 const LIST_WIDTH: f32 = 290.;
 
@@ -27,6 +27,7 @@ impl Render for Launcher {
             .children(footer::status(self))
             .children(footer::bar(self, cx))
             .children(self.menu.map(|highlighted| menu::menu(self, highlighted, cx)))
+            .children(self.question.as_ref().map(|question| question::question(self, question, cx)))
     }
 }
 

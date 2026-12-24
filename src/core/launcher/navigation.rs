@@ -48,8 +48,9 @@ impl Launcher {
 
     fn close_popups(&mut self, cx: &mut Context<Self>) -> bool {
         let had_menu = self.menu.take().is_some();
+        let had_question = self.question.take().is_some();
         cx.notify();
-        had_menu
+        had_menu || had_question
     }
 
     pub fn backspace(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {

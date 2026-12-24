@@ -7,6 +7,9 @@ use crate::platform;
 
 impl Launcher {
     pub fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(question) = self.question.take() {
+            return (question.confirm)(self, window, cx);
+        }
         if let Some(entry) = self.menu {
             return self.run_action(entry, window, cx);
         }
@@ -38,7 +41,7 @@ impl Launcher {
         };
         self.go_to_start(window, cx);
         self.run(&item, window, cx);
-        if !self.is_at_start() || self.notice.is_some() {
+        if !self.is_at_start() || self.question.is_some() || self.notice.is_some() {
             self.show(window);
         }
     }

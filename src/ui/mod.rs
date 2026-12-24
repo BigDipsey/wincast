@@ -5,6 +5,7 @@ mod icons;
 mod list;
 mod menu;
 mod preview;
+mod question;
 pub mod theme;
 mod window;
 

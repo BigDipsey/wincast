@@ -5,6 +5,9 @@ use crate::core::{Launcher, Layout};
 
 impl Launcher {
     pub fn select(&mut self, down: bool, cx: &mut Context<Self>) {
+        if self.question.is_some() {
+            return;
+        }
         self.notice = None;
         if let Some(entry) = self.menu {
             self.menu = Some(next(entry, self.actions().len(), down));

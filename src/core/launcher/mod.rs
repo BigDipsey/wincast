@@ -2,6 +2,7 @@ mod acting;
 mod capture;
 mod menu;
 mod navigation;
+mod question;
 mod screens;
 mod selection;
 
@@ -14,6 +15,8 @@ use gpui_kit::*;
 use crate::core::{Features, Item, KeyCapture, Layout, Page, Screen, Services};
 use crate::platform;
 use crate::ui::{Grid, Icons};
+
+pub use question::Question;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Reveal {
@@ -35,6 +38,7 @@ pub struct Launcher {
     pub icons: Icons,
     pub screen: Option<Rc<dyn Screen>>,
     pub menu: Option<usize>,
+    pub question: Option<Question>,
     pub capture: Option<Rc<dyn KeyCapture>>,
     pub notice: Option<String>,
     _subscriptions: Vec<Subscription>,
@@ -75,6 +79,7 @@ impl Launcher {
             icons: Icons::default(),
             screen: None,
             menu: None,
+            question: None,
             capture: None,
             notice: None,
             _subscriptions: vec![typing, focus, keys],
@@ -104,6 +109,7 @@ impl Launcher {
         let missing = self.icons.missing(&self.results);
         self.load_icons(missing, cx);
         self.menu = None;
+        self.question = None;
         self.selected = 0;
         self.reveal = Reveal::Up;
         cx.notify();

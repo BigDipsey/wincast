@@ -4,6 +4,9 @@ use crate::core::{Action, Launcher};
 
 impl Launcher {
     pub fn toggle_menu(&mut self, cx: &mut Context<Self>) {
+        if self.question.is_some() {
+            return;
+        }
         if !self.has_field() {
             return;
         }
