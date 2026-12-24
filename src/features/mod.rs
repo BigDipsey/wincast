@@ -1,3 +1,4 @@
+mod admin;
 mod ai;
 mod apps;
 mod autostart;
@@ -29,6 +30,7 @@ pub fn all(services: &Services) -> Features {
     apps::add(&mut features, services);
     commands::add(&mut features, services);
     files::add(&mut features, services);
+    admin::add(&mut features, services);
     web::add(&mut features, services);
     calculator::add(&mut features, services);
     units::add(services);

@@ -1,11 +1,14 @@
 use std::collections::HashSet;
+use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use super::desktop_entry::DesktopEntry;
+use super::system::output_of;
 use crate::platform::walk::walk;
 
+const EXECUTABLE: u32 = 0o111;
 const DISPLAY: [&str; 4] = ["DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR"];
 const TERMINALS: [(&str, &str); 7] = [
     ("xdg-terminal-exec", ""),
@@ -55,10 +58,29 @@ pub fn start_as_admin(path: &Path) -> Result<(), String> {
     if !is_installed("pkexec") {
         return Err("pkexec is not installed".to_string());
     }
-    let (command, folder) = command_of(path)?;
+    let (command, folder) = match path.extension().is_some_and(|ending| ending == "desktop") {
+        true => command_of(path)?,
+        false if is_program(path) => (vec![path.display().to_string()], String::new()),
+        false => command_for_file(path)?,
+    };
     let display = DISPLAY.iter().filter_map(|name| Some(format!("{name}={}", std::env::var(name).ok()?)));
     let arguments: Vec<String> = std::iter::once("env".to_string()).chain(display).chain(command).collect();
     start_program("pkexec", &arguments, &folder)
+}
+
+fn is_program(path: &Path) -> bool {
+    std::fs::metadata(path).is_ok_and(|data| data.is_file() && data.permissions().mode() & EXECUTABLE != 0)
+}
+
+fn command_for_file(path: &Path) -> Result<(Vec<String>, String), String> {
+    let file = path.display().to_string();
+    let kind = output_of("xdg-mime", &["query", "filetype", &file])?;
+    let app = output_of("xdg-mime", &["query", "default", kind.trim()])?;
+    let entries = data_folders().into_iter().map(|folder| folder.join("applications").join(app.trim()));
+    let entry = entries.into_iter().find(|entry| entry.is_file()).ok_or("No program found that opens this file")?;
+    let (mut command, folder) = command_of(&entry)?;
+    command.push(file);
+    Ok((command, folder))
 }
 
 fn command_of(path: &Path) -> Result<(Vec<String>, String), String> {

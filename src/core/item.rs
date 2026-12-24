@@ -8,7 +8,7 @@ pub type Icon = (&'static str, u32);
 pub enum Kind {
     Command,
     App,
-    AdminApp,
+    Admin,
     File,
     Web,
     Calc,
@@ -34,7 +34,7 @@ impl Kind {
         let (section, label, icon) = match self {
             Kind::Command => ("Commands", "Command", ("terminal", GRAY)),
             Kind::App => ("Applications", "Application", ("app-window", GRAY)),
-            Kind::AdminApp => ("Run as Administrator", "Administrator", ("shield", RED)),
+            Kind::Admin => ("Run as Administrator", "Administrator", ("shield", RED)),
             Kind::File => ("Files", "File", ("file-text", BLUE)),
             Kind::Web => ("Web", "Web", ("globe", BLUE)),
             Kind::Calc => ("Calculator", "", ("calculator", ORANGE)),
@@ -76,6 +76,7 @@ pub struct Item {
     pub has_file_icon: bool,
     pub is_card: bool,
     pub can_have_hotkey: bool,
+    pub can_run_as_admin: bool,
     pub swatch: Option<u32>,
     pub key: String,
 }
@@ -98,6 +99,7 @@ impl Item {
             has_file_icon: false,
             is_card: false,
             can_have_hotkey: true,
+            can_run_as_admin: false,
             swatch: None,
         }
     }

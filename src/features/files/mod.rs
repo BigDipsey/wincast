@@ -85,6 +85,7 @@ fn file(name: String, path: PathBuf) -> Item {
         setting: Some(SETTING),
         has_file_icon: true,
         can_have_hotkey: false,
+        can_run_as_admin: true,
         ..Item::new(Kind::File, name, path)
     }
 }
