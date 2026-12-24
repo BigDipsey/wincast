@@ -8,6 +8,7 @@ pub mod screens;
 pub mod settings;
 pub mod switcher;
 pub mod system;
+pub mod thumbnail;
 pub mod window;
 pub mod window_control;
 pub mod x11;

@@ -1,4 +1,6 @@
-use std::path::{Path, PathBuf};
+#[cfg(windows)]
+use std::path::Path;
+use std::path::PathBuf;
 
 #[derive(Default)]
 pub struct Thumbnail {
@@ -14,8 +16,7 @@ pub async fn load_thumbnail(path: PathBuf) -> Thumbnail {
     result.recv().await.unwrap_or_default()
 }
 
-#[cfg_attr(not(windows), allow(dead_code))]
-fn clock(seconds: u64) -> String {
+pub fn clock(seconds: u64) -> String {
     let (hours, minutes, seconds) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
     if hours > 0 { format!("{hours}:{minutes:02}:{seconds:02}") } else { format!("{minutes}:{seconds:02}") }
 }
@@ -103,9 +104,7 @@ unsafe fn save(bitmap: windows::Win32::Graphics::Gdi::HBITMAP, png: &Path) -> Op
 }
 
 #[cfg(not(windows))]
-fn create(_: &Path) -> Thumbnail {
-    Thumbnail::default()
-}
+use crate::platform::linux::thumbnail::create;
 
 #[cfg(test)]
 mod tests {
