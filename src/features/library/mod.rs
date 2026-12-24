@@ -4,6 +4,7 @@ use std::rc::Rc;
 
 use crate::core::{Icon, Item, ItemSource, Kind, Shared};
 use crate::storage::{Entry, EntryList};
+pub use page::BookPage;
 
 pub struct Book {
     pub kind: Kind,
