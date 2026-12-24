@@ -1,4 +1,5 @@
 mod page;
+mod reader;
 
 use std::path::{Path, PathBuf};
 

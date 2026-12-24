@@ -4,7 +4,9 @@ use gpui_kit::*;
 
 use crate::core::Launcher;
 use crate::ui::theme::*;
-use crate::ui::{footer, header, list, menu};
+use crate::ui::{footer, header, list, menu, preview};
+
+const LIST_WIDTH: f32 = 290.;
 
 actions!(wincast, [ToggleActions, OpenSettings]);
 
@@ -14,12 +16,13 @@ pub fn key_bindings() -> Vec<KeyBinding> {
 
 impl Render for Launcher {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let (body, list_width) = body(self, cx);
         let frame = div().relative().size_full().flex().flex_col().overflow_hidden().rounded(px(CORNER));
         let frame = frame.bg(rgba(BG)).text_color(rgba(TEXT)).border_1().border_color(rgba(LINE));
         with_keys(frame, cx)
             .child(header::header(self, cx))
-            .child(body(self, cx).mb(px(48.)))
-            .child(footer::fade(WIDTH))
+            .child(body.mb(px(48.)))
+            .child(footer::fade(list_width))
             .child(footer::menu_button(cx))
             .children(footer::status(self))
             .children(footer::bar(self, cx))
@@ -27,9 +30,15 @@ impl Render for Launcher {
     }
 }
 
-fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Div {
-    let list = list::list(launcher, false, cx);
-    div().flex_1().min_h_0().flex().child(list.flex_1().min_w_0())
+fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> (Div, f32) {
+    let page = launcher.page.clone();
+    let preview = launcher.current().and_then(|item| page.preview(item, cx)).map(preview::preview);
+    let list = list::list(launcher, preview.is_some(), cx);
+    let body = div().flex_1().min_h_0().flex();
+    match preview {
+        Some(preview) => (body.child(list.w(px(LIST_WIDTH)).flex_shrink_0()).child(preview), LIST_WIDTH),
+        None => (body.child(list.flex_1().min_w_0()), WIDTH),
+    }
 }
 
 fn with_keys(frame: Div, cx: &mut Context<Launcher>) -> Div {

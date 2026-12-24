@@ -16,6 +16,7 @@ impl Launcher {
     }
 
     pub fn go_to_page(&mut self, page: Rc<dyn Page>, text: String, window: &mut Window, cx: &mut Context<Self>) {
+        self.page.leave(cx);
         self.page = page;
         self.set_text(text, window, cx);
         self.update_placeholder(window, cx);

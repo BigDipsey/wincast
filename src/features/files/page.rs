@@ -1,7 +1,10 @@
+use std::path::Path;
+
 use gpui_kit::*;
 
 use super::Files;
-use crate::core::{Item, Launcher, Page, Ranking, Shared};
+use super::reader::{Content, FileInfo};
+use crate::core::{Item, Launcher, Page, Preview, Ranking, Shared, shared};
 use crate::storage::Usage;
 
 pub const NAME: &str = "Files";
@@ -9,11 +12,21 @@ pub const NAME: &str = "Files";
 pub struct FilesPage {
     files: Files,
     usage: Shared<Usage>,
+    shown: Shared<Option<FileInfo>>,
 }
 
 impl FilesPage {
     pub fn new(files: Files, usage: Shared<Usage>) -> Self {
-        FilesPage { files, usage }
+        FilesPage { files, usage, shown: shared(None) }
+    }
+
+    fn show(&self, path: &Path, cx: &mut Context<Launcher>) {
+        if self.shown.borrow().as_ref().is_some_and(|file| file.path == path) {
+            return;
+        }
+        self.leave(cx);
+        let file = FileInfo::read(path);
+        *self.shown.borrow_mut() = Some(file);
     }
 }
 
@@ -39,5 +52,17 @@ impl Page for FilesPage {
         let mut ranking = Ranking::new(query, &usage);
         self.files.borrow().iter().for_each(|file| ranking.offer(file, 0));
         ranking.finish()
+    }
+
+    fn preview(&self, item: &Item, cx: &mut Context<Launcher>) -> Option<Preview> {
+        self.show(&item.path, cx);
+        self.shown.borrow().as_ref().map(|file| file.preview(item))
+    }
+
+    fn leave(&self, cx: &mut Context<Launcher>) {
+        let old = self.shown.borrow_mut().take();
+        if let Some(Content::Picture(path)) = old.map(|file| file.content) {
+            ImageSource::from(path).remove_asset(cx);
+        }
     }
 }

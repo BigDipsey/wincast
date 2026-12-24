@@ -16,7 +16,7 @@ pub use features::Features;
 pub use handler::{Action, ActionProvider, ItemHandler};
 pub use item::{Icon, Item, Kind, Trailing};
 pub use launcher::{Launcher, Reveal};
-pub use page::Page;
+pub use page::{Page, Preview, PreviewContent};
 pub use screen::KeyCapture;
 pub use search::Ranking;
 pub use services::{Services, Shared, shared};
