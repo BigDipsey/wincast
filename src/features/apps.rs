@@ -4,8 +4,7 @@ use std::rc::Rc;
 use gpui_kit::{Context, Window};
 
 use crate::core::{Action, Features, Item, ItemHandler, ItemSource, Kind, Launcher, Services, Setting, Shared, shared};
-use crate::platform::walk;
-use crate::platform::{AppSwitcher, app_switcher};
+use crate::platform::{AppSwitcher, app_switcher, installed_apps, start_app};
 use crate::ui::theme::*;
 
 const SETTING: &str = "Search applications";
@@ -34,7 +33,7 @@ impl ItemSource for AppSource {
 }
 
 fn load(apps: Shared<Vec<Item>>, cx: &mut Context<Launcher>) {
-    let finding = cx.background_executor().spawn(async { find_shortcuts() });
+    let finding = cx.background_executor().spawn(async { installed_apps().into_iter().map(app).collect::<Vec<_>>() });
     cx.spawn(async move |launcher, cx| {
         let found = finding.await;
         *apps.borrow_mut() = found.clone();
@@ -47,15 +46,7 @@ fn load(apps: Shared<Vec<Item>>, cx: &mut Context<Launcher>) {
     .detach();
 }
 
-fn find_shortcuts() -> Vec<Item> {
-    let bases = ["APPDATA", "PROGRAMDATA"].into_iter().filter_map(std::env::var_os);
-    let start_menu = ["Microsoft", "Windows", "Start Menu", "Programs"];
-    let folders = bases.map(|base| start_menu.iter().fold(PathBuf::from(base), |path, part| path.join(part)));
-    let files = folders.flat_map(|folder| walk(&folder));
-    files.filter_map(|(name, path)| Some(app(name.strip_suffix(".lnk")?, path))).collect()
-}
-
-fn app(name: &str, path: PathBuf) -> Item {
+fn app((name, path): (String, PathBuf)) -> Item {
     Item { setting: Some(SETTING), has_file_icon: true, ..Item::new(Kind::App, name, path) }
 }
 
@@ -73,7 +64,7 @@ impl ItemHandler for AppHandler {
         if may_switch && self.switcher.switch_to(&item.path) {
             return launcher.hide(window);
         }
-        launcher.open_target(&item.path, window, cx);
+        launcher.finish(start_app(&item.path), window, cx);
     }
 
     fn actions(&self, item: &Item) -> Vec<Action> {
@@ -81,7 +72,7 @@ impl ItemHandler for AppHandler {
         let path = item.path.clone();
         actions.push(Action::new("Open New Window", "app-window", move |launcher, window, cx| {
             launcher.services.usage.borrow_mut().add(&path);
-            launcher.open_target(&path, window, cx);
+            launcher.finish(start_app(&path), window, cx);
         }));
         actions.extend([Action::show_in_explorer(&item.path), Action::copy("Copy Path", item.id())]);
         actions

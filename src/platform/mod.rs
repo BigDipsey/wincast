@@ -1,4 +1,5 @@
 mod app_switcher;
+mod apps;
 mod autostart;
 mod clipboard;
 mod cloud_files;
@@ -7,6 +8,8 @@ mod hotkeys;
 mod icon_files;
 #[cfg(windows)]
 mod keyboard;
+#[cfg(not(windows))]
+mod linux;
 mod previous_window;
 mod process;
 mod system_control;
@@ -18,6 +21,7 @@ mod window_control;
 mod window_layout;
 
 pub use app_switcher::{AppSwitcher, app_switcher};
+pub use apps::{installed_apps, start_app};
 pub use autostart::set_autostart;
 pub use clipboard::clipboard_version;
 pub use cloud_files::is_online_only;
