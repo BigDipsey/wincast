@@ -28,6 +28,12 @@ pub struct Preview {
     pub facts: Vec<(&'static str, String)>,
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub enum Layout {
+    List,
+    Grid,
+}
+
 pub trait Page {
     fn name(&self) -> &'static str;
 
@@ -52,6 +58,10 @@ pub trait Page {
     }
 
     fn leave(&self, _cx: &mut Context<Launcher>) {}
+
+    fn layout(&self) -> Layout {
+        Layout::List
+    }
 
     fn follows_background_changes(&self) -> bool {
         true

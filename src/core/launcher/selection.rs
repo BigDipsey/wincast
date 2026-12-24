@@ -1,7 +1,7 @@
 use gpui_kit::*;
 
 use super::Reveal;
-use crate::core::Launcher;
+use crate::core::{Launcher, Layout};
 
 impl Launcher {
     pub fn select(&mut self, down: bool, cx: &mut Context<Self>) {
@@ -10,9 +10,25 @@ impl Launcher {
             self.menu = Some(next(entry, self.actions().len(), down));
             return cx.notify();
         }
+        if self.page.layout() == Layout::Grid {
+            self.selected = self.grid.step(self.selected, down);
+            self.grid.reveal(self.selected);
+            return cx.notify();
+        }
         self.selected = next(self.selected, self.results.len(), down);
         self.reveal = if down && self.selected > 0 { Reveal::Down } else { Reveal::Up };
         cx.notify();
+    }
+
+    pub fn select_side(&mut self, right: bool, cx: &mut Context<Self>) {
+        let last = self.results.len().saturating_sub(1);
+        self.selected = if right { (self.selected + 1).min(last) } else { self.selected.saturating_sub(1) };
+        self.grid.reveal(self.selected);
+        cx.notify();
+    }
+
+    pub fn can_select_side(&self) -> bool {
+        self.menu.is_none() && self.page.layout() == Layout::Grid
     }
 }
 

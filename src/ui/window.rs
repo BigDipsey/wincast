@@ -1,10 +1,10 @@
-use gpui_kit::component::input::{Backspace, Escape, IndentInline, MoveDown, MoveUp};
+use gpui_kit::component::input::{Backspace, Escape, IndentInline, MoveDown, MoveLeft, MoveRight, MoveUp};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use crate::core::Launcher;
+use crate::core::{Launcher, Layout};
 use crate::ui::theme::*;
-use crate::ui::{footer, header, list, menu, preview};
+use crate::ui::{footer, grid, header, list, menu, preview};
 
 const LIST_WIDTH: f32 = 290.;
 
@@ -31,6 +31,9 @@ impl Render for Launcher {
 }
 
 fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> (Div, f32) {
+    if launcher.page.layout() == Layout::Grid && !launcher.results.is_empty() {
+        return (grid::grid(launcher, cx), WIDTH);
+    }
     let page = launcher.page.clone();
     let preview = launcher.current().and_then(|item| page.preview(item, cx)).map(preview::preview);
     let list = list::list(launcher, preview.is_some(), cx);
@@ -61,9 +64,18 @@ fn with_keys(frame: Div, cx: &mut Context<Launcher>) -> Div {
         }))
         .capture_action(cx.listener(|launcher, _: &MoveUp, _, cx| select(launcher, false, cx)))
         .capture_action(cx.listener(|launcher, _: &MoveDown, _, cx| select(launcher, true, cx)))
+        .capture_action(cx.listener(|launcher, _: &MoveLeft, _, cx| select_side(launcher, false, cx)))
+        .capture_action(cx.listener(|launcher, _: &MoveRight, _, cx| select_side(launcher, true, cx)))
 }
 
 fn select(launcher: &mut Launcher, down: bool, cx: &mut Context<Launcher>) {
     cx.stop_propagation();
     launcher.select(down, cx);
+}
+
+fn select_side(launcher: &mut Launcher, right: bool, cx: &mut Context<Launcher>) {
+    if launcher.can_select_side() {
+        cx.stop_propagation();
+        launcher.select_side(right, cx);
+    }
 }

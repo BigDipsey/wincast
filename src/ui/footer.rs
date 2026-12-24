@@ -1,7 +1,7 @@
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use crate::core::Launcher;
+use crate::core::{Launcher, Layout};
 use crate::ui::theme::*;
 
 pub fn bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
@@ -42,7 +42,9 @@ pub fn menu_button(cx: &mut Context<Launcher>) -> Stateful<Div> {
 }
 
 pub fn status(launcher: &Launcher) -> Option<Div> {
-    let text = div().max_w(px(400.)).truncate().child(launcher.notice.clone()?);
+    let is_grid = launcher.page.layout() == Layout::Grid;
+    let name = launcher.current().filter(|_| is_grid).map(|item| item.description.clone());
+    let text = div().max_w(px(400.)).truncate().child(launcher.notice.clone().or(name)?);
     let place = div().absolute().bottom(px(8.)).left(px(54.)).h(px(36.)).flex().items_center();
     Some(place.text_xs().text_color(rgba(MUTED)).child(text))
 }

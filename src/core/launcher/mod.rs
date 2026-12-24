@@ -10,9 +10,9 @@ use std::rc::Rc;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
 
-use crate::core::{Features, Item, KeyCapture, Page, Services};
+use crate::core::{Features, Item, KeyCapture, Layout, Page, Services};
 use crate::platform;
-use crate::ui::Icons;
+use crate::ui::{Grid, Icons};
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Reveal {
@@ -30,6 +30,7 @@ pub struct Launcher {
     pub selected: usize,
     pub reveal: Reveal,
     pub scroll: ScrollHandle,
+    pub grid: Grid,
     pub icons: Icons,
     pub menu: Option<usize>,
     pub capture: Option<Rc<dyn KeyCapture>>,
@@ -68,6 +69,7 @@ impl Launcher {
             selected: 0,
             reveal: Reveal::No,
             scroll: ScrollHandle::new(),
+            grid: Grid::new(),
             icons: Icons::default(),
             menu: None,
             capture: None,
@@ -92,6 +94,9 @@ impl Launcher {
         let query = self.query(cx);
         let page = self.page.clone();
         self.results = page.find(&query, cx);
+        if page.layout() == Layout::Grid {
+            self.grid.fill(&self.results);
+        }
         self.stop_capture();
         let missing = self.icons.missing(&self.results);
         self.load_icons(missing, cx);

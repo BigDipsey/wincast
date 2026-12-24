@@ -1,4 +1,5 @@
 mod footer;
+mod grid;
 mod header;
 mod icons;
 mod list;
@@ -7,5 +8,6 @@ mod preview;
 pub mod theme;
 mod window;
 
+pub use grid::Grid;
 pub use icons::Icons;
 pub use window::key_bindings;
