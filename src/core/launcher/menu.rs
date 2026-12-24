@@ -4,6 +4,9 @@ use crate::core::{Action, Launcher};
 
 impl Launcher {
     pub fn toggle_menu(&mut self, cx: &mut Context<Self>) {
+        if !self.has_field() {
+            return;
+        }
         self.menu = if self.menu.is_some() { None } else { Some(0) };
         cx.notify();
     }
@@ -11,7 +14,10 @@ impl Launcher {
     pub fn actions(&self) -> Vec<Action> {
         let mut actions = Vec::new();
         let mut permanent = None;
-        let item = self.current();
+        let item = self.current().filter(|_| self.screen.is_none());
+        if let Some(screen) = &self.screen {
+            actions.extend(screen.actions());
+        }
         if let Some((item, handler)) = item.and_then(|item| Some((item, self.features.handlers.get(&item.kind)?))) {
             actions.push(Action::new(handler.primary(), "corner-down-left", |launcher, window, cx| {
                 launcher.submit(window, cx)

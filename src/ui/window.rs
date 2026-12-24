@@ -31,6 +31,9 @@ impl Render for Launcher {
 }
 
 fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> (Div, f32) {
+    if let Some(screen) = launcher.screen.clone() {
+        return (screen.render(cx), WIDTH);
+    }
     if launcher.page.layout() == Layout::Grid && !launcher.results.is_empty() {
         return (grid::grid(launcher, cx), WIDTH);
     }
@@ -69,8 +72,10 @@ fn with_keys(frame: Div, cx: &mut Context<Launcher>) -> Div {
 }
 
 fn select(launcher: &mut Launcher, down: bool, cx: &mut Context<Launcher>) {
-    cx.stop_propagation();
-    launcher.select(down, cx);
+    if launcher.has_field() {
+        cx.stop_propagation();
+        launcher.select(down, cx);
+    }
 }
 
 fn select_side(launcher: &mut Launcher, right: bool, cx: &mut Context<Launcher>) {

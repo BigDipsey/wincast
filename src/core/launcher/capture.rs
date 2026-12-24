@@ -20,10 +20,16 @@ impl Launcher {
         self.capture.as_ref().is_some_and(|capture| capture.target() == name)
     }
 
-    pub fn intercept(&mut self, stroke: &Keystroke, _: &mut Window, cx: &mut Context<Self>) {
+    pub fn intercept(&mut self, stroke: &Keystroke, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(capture) = self.capture.clone() {
             cx.stop_propagation();
             return capture.key(stroke, self, cx);
+        }
+        let has_popup = self.menu.is_some();
+        if let Some(screen) = self.screen.clone().filter(|_| !has_popup)
+            && screen.key(stroke, self, window, cx)
+        {
+            cx.stop_propagation();
         }
     }
 }

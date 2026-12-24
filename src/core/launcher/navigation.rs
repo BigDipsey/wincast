@@ -6,7 +6,7 @@ use crate::core::{Launcher, Page};
 
 impl Launcher {
     pub fn is_at_start(&self) -> bool {
-        Rc::ptr_eq(&self.page, &self.features.pages[0])
+        self.screen.is_none() && Rc::ptr_eq(&self.page, &self.features.pages[0])
     }
 
     pub fn go_to(&mut self, name: &str, text: String, window: &mut Window, cx: &mut Context<Self>) {
@@ -18,6 +18,7 @@ impl Launcher {
     pub fn go_to_page(&mut self, page: Rc<dyn Page>, text: String, window: &mut Window, cx: &mut Context<Self>) {
         self.page.leave(cx);
         self.page = page;
+        self.screen = None;
         self.set_text(text, window, cx);
         self.update_placeholder(window, cx);
         self.refresh(cx);
@@ -31,6 +32,9 @@ impl Launcher {
         let closes = self.services.settings.borrow().get("Escape key", "Go back") == "Close";
         if self.close_popups(cx) {
             return;
+        }
+        if self.screen.is_some() {
+            return self.close_screen(window, cx);
         }
         if closes || (self.is_at_start() && self.query(cx).is_empty()) {
             self.hide(window);
@@ -49,14 +53,21 @@ impl Launcher {
     }
 
     pub fn backspace(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if !self.query(cx).is_empty() || self.is_at_start() {
+        if !self.has_field() || !self.query(cx).is_empty() || self.is_at_start() {
             return false;
+        }
+        if self.screen.is_some() {
+            self.close_screen(window, cx);
+            return true;
         }
         self.go_to_start(window, cx);
         true
     }
 
     pub fn typed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.screen.is_some() {
+            return;
+        }
         if self.is_at_start() {
             let text = self.query(cx);
             let found =
@@ -77,6 +88,7 @@ impl Launcher {
 
     pub fn update_placeholder(&self, window: &mut Window, cx: &mut Context<Self>) {
         let text = self.page.placeholder();
+        let text = self.screen_placeholder().unwrap_or(text);
         self.search.update(cx, |input, cx| input.set_placeholder(text, window, cx));
     }
 }

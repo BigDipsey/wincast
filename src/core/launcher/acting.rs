@@ -10,6 +10,13 @@ impl Launcher {
         if let Some(entry) = self.menu {
             return self.run_action(entry, window, cx);
         }
+        if let Some(screen) = self.screen.clone() {
+            let text = self.query(cx).trim().to_string();
+            if self.has_field() {
+                self.set_text(String::new(), window, cx);
+            }
+            return screen.submit(text, self, window, cx);
+        }
         if let Some(item) = self.current().cloned() {
             self.run(&item, window, cx);
         }
@@ -37,6 +44,9 @@ impl Launcher {
     }
 
     pub fn primary(&self) -> Option<&'static str> {
+        if let Some(screen) = &self.screen {
+            return Some(screen.primary());
+        }
         Some(self.features.handlers.get(&self.current()?.kind)?.primary())
     }
 

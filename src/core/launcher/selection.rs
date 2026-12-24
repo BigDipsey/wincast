@@ -10,6 +10,9 @@ impl Launcher {
             self.menu = Some(next(entry, self.actions().len(), down));
             return cx.notify();
         }
+        if self.screen.is_some() {
+            return;
+        }
         if self.page.layout() == Layout::Grid {
             self.selected = self.grid.step(self.selected, down);
             self.grid.reveal(self.selected);
@@ -28,7 +31,7 @@ impl Launcher {
     }
 
     pub fn can_select_side(&self) -> bool {
-        self.menu.is_none() && self.page.layout() == Layout::Grid
+        self.screen.is_none() && self.menu.is_none() && self.page.layout() == Layout::Grid
     }
 }
 

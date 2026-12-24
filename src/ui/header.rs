@@ -2,13 +2,21 @@ use gpui_kit::component::input::Input;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use crate::core::Launcher;
+use crate::core::{Header, Launcher};
 use crate::ui::theme::*;
 
 pub fn header(launcher: &Launcher, cx: &mut Context<Launcher>) -> Div {
     let header = div().flex().flex_shrink_0().items_center().gap_2().h(px(56.)).px(px(16.)).text_lg();
     let header = header.child(back_button(launcher, cx));
-    let label = (!launcher.is_at_start()).then(|| launcher.page.title()).map(chip);
+    let label = match launcher.screen.as_ref().map(|screen| screen.header()) {
+        Some(Header::Title(title)) => {
+            return header.child(div().text_base().font_weight(FontWeight::SEMIBOLD).child(title));
+        }
+        Some(Header::Field { label, .. }) => Some(label.to_string()),
+        None if launcher.is_at_start() => None,
+        None => Some(launcher.page.title()),
+    };
+    let label = label.map(chip);
     header.children(label).child(div().flex_1().min_w_0().child(Input::new(&launcher.search).appearance(false)))
 }
 
@@ -18,7 +26,11 @@ fn back_button(launcher: &Launcher, cx: &mut Context<Launcher>) -> Stateful<Div>
     let button = div().id("back").flex().flex_shrink_0().items_center().justify_center().size(px(24.)).rounded(px(8.));
     button.child(icon).when(!at_start, |button| {
         button.hover(|button| button.bg(rgba(SELECTED))).on_click(cx.listener(|launcher, _, window, cx| {
-            launcher.go_to_start(window, cx);
+            if launcher.has_field() {
+                launcher.go_to_start(window, cx);
+            } else {
+                launcher.close_screen(window, cx);
+            }
         }))
     })
 }

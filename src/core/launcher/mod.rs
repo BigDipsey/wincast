@@ -2,6 +2,7 @@ mod acting;
 mod capture;
 mod menu;
 mod navigation;
+mod screens;
 mod selection;
 
 use std::path::PathBuf;
@@ -10,7 +11,7 @@ use std::rc::Rc;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
 
-use crate::core::{Features, Item, KeyCapture, Layout, Page, Services};
+use crate::core::{Features, Item, KeyCapture, Layout, Page, Screen, Services};
 use crate::platform;
 use crate::ui::{Grid, Icons};
 
@@ -32,6 +33,7 @@ pub struct Launcher {
     pub scroll: ScrollHandle,
     pub grid: Grid,
     pub icons: Icons,
+    pub screen: Option<Rc<dyn Screen>>,
     pub menu: Option<usize>,
     pub capture: Option<Rc<dyn KeyCapture>>,
     pub notice: Option<String>,
@@ -71,6 +73,7 @@ impl Launcher {
             scroll: ScrollHandle::new(),
             grid: Grid::new(),
             icons: Icons::default(),
+            screen: None,
             menu: None,
             capture: None,
             notice: None,

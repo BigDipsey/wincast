@@ -5,12 +5,14 @@ use crate::core::{Launcher, Layout};
 use crate::ui::theme::*;
 
 pub fn bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
+    let needs_ctrl = launcher.screen.as_ref().is_some_and(|screen| screen.primary_needs_ctrl());
     let open = div()
         .id("primary")
         .flex()
         .items_center()
         .gap_2()
         .child(div().font_weight(FontWeight::SEMIBOLD).child(launcher.primary()?))
+        .when(needs_ctrl, |open| open.child(key("Ctrl")))
         .child(key_icon("corner-down-left"))
         .on_click(cx.listener(|launcher, _, window, cx| launcher.submit(window, cx)));
     let actions = div()
@@ -23,7 +25,7 @@ pub fn bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
         .child(key("K"))
         .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(cx)));
     let bar = pill(div().right(px(8.))).px_3().items_center().gap_4().text_xs().child(open);
-    Some(bar.child(actions))
+    Some(bar.when(launcher.has_field(), |bar| bar.child(actions)))
 }
 
 pub fn menu_button(cx: &mut Context<Launcher>) -> Stateful<Div> {
