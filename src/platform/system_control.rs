@@ -106,7 +106,8 @@ mod windows {
     }
 
     fn start(program: &str, args: &[&str]) -> Result<String, String> {
-        let output = Command::new(program).args(args).creation_flags(NO_CONSOLE).output().map_err(|error| error.to_string())?;
+        let output =
+            Command::new(program).args(args).creation_flags(NO_CONSOLE).output().map_err(|error| error.to_string())?;
         if output.status.success() {
             Ok(String::from_utf8_lossy(&output.stdout).into_owned())
         } else {
@@ -127,7 +128,8 @@ mod windows {
     }
 
     fn toggle_appearance() -> Result<(), String> {
-        let is_light = start("reg", &["query", THEME_KEY, "/v", "AppsUseLightTheme"]).is_ok_and(|text| text.contains("0x1"));
+        let is_light =
+            start("reg", &["query", THEME_KEY, "/v", "AppsUseLightTheme"]).is_ok_and(|text| text.contains("0x1"));
         let new = if is_light { "0" } else { "1" };
         for value in ["AppsUseLightTheme", "SystemUsesLightTheme"] {
             start("reg", &["add", THEME_KEY, "/v", value, "/t", "REG_DWORD", "/d", new, "/f"])?;

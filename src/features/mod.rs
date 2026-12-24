@@ -12,6 +12,7 @@ mod quicklinks;
 mod quit;
 mod settings;
 mod snippets;
+mod system;
 mod units;
 mod walk;
 mod web;
@@ -29,6 +30,7 @@ pub fn all(services: &Services) -> Features {
     units::add(services);
     clipboard::add(&mut features, services);
     emoji::add(&mut features, services);
+    system::add(&mut features, services);
     quicklinks::add(&mut features, services);
     snippets::add(&mut features, services);
     favorites::add(&mut features, services);

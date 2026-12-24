@@ -11,7 +11,7 @@ mod search;
 mod services;
 mod settings;
 
-pub use catalog::{AnswerSource, Catalog, ItemSource};
+pub use catalog::{AnswerSource, Catalog, FixedItems, ItemSource};
 pub use color::hex_color;
 pub use commands::{Command, CommandHandler, CommandList, CommandSource, FALLBACK};
 pub use features::Features;

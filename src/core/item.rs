@@ -15,6 +15,7 @@ pub enum Kind {
     Emoji,
     Quicklink,
     Snippet,
+    System,
     Setting,
     Hotkey,
 }
@@ -37,6 +38,7 @@ impl Kind {
             Kind::Emoji => ("Emoji & Symbols", "", ("face-slightly-smiling", YELLOW)),
             Kind::Quicklink => ("Quicklinks", "Quicklink", ("link", BLUE)),
             Kind::Snippet => ("Snippets", "Snippet", ("braces", YELLOW)),
+            Kind::System => ("System Actions", "System Action", ("settings", GRAY)),
             Kind::Setting => ("Settings", "", ("settings", GRAY)),
             Kind::Hotkey => ("Hotkeys", "", ("keyboard", GRAY)),
         };

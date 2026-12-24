@@ -18,6 +18,14 @@ pub trait AnswerSource {
     fn answer(&self, query: &str) -> Option<Item>;
 }
 
+pub struct FixedItems(pub Vec<Item>);
+
+impl ItemSource for FixedItems {
+    fn visit(&self, visit: &mut dyn FnMut(&Item)) {
+        self.0.iter().for_each(visit);
+    }
+}
+
 #[derive(Default)]
 pub struct Catalog {
     sources: Vec<Rc<dyn ItemSource>>,
