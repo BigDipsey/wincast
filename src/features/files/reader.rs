@@ -3,16 +3,18 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use crate::core::{Item, Preview, PreviewContent};
-use crate::platform::is_online_only;
+use crate::platform::{Thumbnail, is_online_only};
 
 const TEXT_BYTES: u64 = 3000;
 const MOVING_PICTURES: [&str; 2] = ["gif", "svg"];
 const PICTURES: [&str; 5] = ["png", "jpg", "jpeg", "webp", "bmp"];
 const BIGGEST_PICTURE: u64 = 15_000_000;
+const VIDEOS: [&str; 9] = ["mp4", "mkv", "mov", "avi", "webm", "wmv", "m4v", "mpg", "mpeg"];
 
 pub enum Content {
     Text(String),
     Picture(PathBuf),
+    Loading,
     Nothing,
 }
 
@@ -21,6 +23,7 @@ pub struct FileInfo {
     pub content: Content,
     size: String,
     changed: String,
+    length: Option<String>,
 }
 
 impl FileInfo {
@@ -35,13 +38,25 @@ impl FileInfo {
             content,
             size: data.map(|data| size(data.len())).unwrap_or_default(),
             changed: changed.unwrap_or_default(),
+            length: None,
         }
+    }
+
+    pub fn finish(&mut self, thumbnail: Thumbnail) {
+        self.length = thumbnail.length;
+        self.content = match thumbnail.picture {
+            Some(picture) => Content::Picture(picture),
+            None => picture(&self.path),
+        };
     }
 
     pub fn preview(&self, item: &Item) -> Preview {
         let content = match &self.content {
             Content::Text(text) => PreviewContent::Text(text.clone()),
-            Content::Picture(path) => PreviewContent::Picture { path: path.clone() },
+            Content::Picture(path) => {
+                PreviewContent::Picture { path: path.clone(), is_video: is_one_of(&self.path, &VIDEOS) }
+            }
+            Content::Loading => PreviewContent::Loading,
             Content::Nothing => PreviewContent::Nothing(item.icon),
         };
         let facts = vec![
@@ -50,6 +65,7 @@ impl FileInfo {
             ("Size", self.size.clone()),
             ("Changed", self.changed.clone()),
         ];
+        let facts = facts.into_iter().chain(self.length.clone().map(|length| ("Length", length))).collect();
         Preview { content, facts }
     }
 }
@@ -58,7 +74,7 @@ fn read_content(path: &Path) -> Content {
     if is_one_of(path, &MOVING_PICTURES) {
         return Content::Picture(path.to_path_buf());
     }
-    read_text(path).map_or_else(|| picture(path), Content::Text)
+    read_text(path).map_or(Content::Loading, Content::Text)
 }
 
 fn picture(path: &Path) -> Content {

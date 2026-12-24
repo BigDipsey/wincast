@@ -4,6 +4,8 @@ use gpui_kit::*;
 use crate::core::{Preview, PreviewContent};
 use crate::ui::theme::*;
 
+const PLAY: u32 = 0x000000a0;
+
 pub fn preview(preview: Preview) -> Div {
     let facts = preview.facts.into_iter().enumerate().map(|(at, (label, value))| {
         div()
@@ -37,10 +39,17 @@ fn content(content: PreviewContent) -> Div {
     let center = div().size_full().flex().flex_col().items_center().justify_center().gap_2().text_color(rgba(MUTED));
     match content {
         PreviewContent::Text(text) => div().size_full().overflow_hidden().child(text),
-        PreviewContent::Picture { path } => {
+        PreviewContent::Picture { path, is_video } => {
             let picture = img(path).max_w_full().max_h_full().object_fit(ObjectFit::ScaleDown).rounded(px(10.));
-            center.child(picture)
+            center.relative().child(picture).when(is_video, |center| center.child(play_button()))
         }
+        PreviewContent::Loading => center.child("Loading..."),
         PreviewContent::Nothing(icon) => center.child(tile(icon, 56.)).child("No preview"),
     }
+}
+
+fn play_button() -> Div {
+    let button = div().size(px(48.)).flex().items_center().justify_center().rounded_full().bg(rgba(PLAY));
+    let button = button.child(symbol("play").size(px(22.)).text_color(rgba(TEXT)));
+    div().absolute().inset_0().flex().items_center().justify_center().child(button)
 }

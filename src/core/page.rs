@@ -6,7 +6,8 @@ use crate::core::{Icon, Item, Launcher};
 
 pub enum PreviewContent {
     Text(String),
-    Picture { path: PathBuf },
+    Picture { path: PathBuf, is_video: bool },
+    Loading,
     Nothing(Icon),
 }
 
