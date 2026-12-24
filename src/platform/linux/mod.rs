@@ -1,6 +1,7 @@
 pub mod apps;
 pub mod clipboard;
 pub mod desktop_entry;
+pub mod icon_theme;
 pub mod instance;
 pub mod paste;
 pub mod screens;
