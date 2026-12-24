@@ -37,6 +37,7 @@ impl SettingRows for HotkeyRows {
             let mut row = Item::new(Kind::Hotkey, item.name.clone(), item.path.clone());
             row.description = hotkeys.of(&item.name).map(pretty_keys).unwrap_or_default();
             row.icon = item.icon;
+            row.has_file_icon = item.has_file_icon;
             row.trailing = Trailing::Keys;
             rows.push(row);
         };

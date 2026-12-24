@@ -50,6 +50,7 @@ pub struct Item {
     pub words: &'static str,
     pub setting: Option<&'static str>,
     pub trailing: Trailing,
+    pub has_file_icon: bool,
     pub can_have_hotkey: bool,
     pub key: String,
 }
@@ -68,6 +69,7 @@ impl Item {
             words: "",
             setting: None,
             trailing: Trailing::Label,
+            has_file_icon: false,
             can_have_hotkey: true,
         }
     }

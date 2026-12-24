@@ -4,12 +4,15 @@ mod menu;
 mod navigation;
 mod selection;
 
+use std::path::PathBuf;
 use std::rc::Rc;
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
 
 use crate::core::{Features, Item, KeyCapture, Page, Services};
+use crate::platform;
+use crate::ui::Icons;
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Reveal {
@@ -27,6 +30,7 @@ pub struct Launcher {
     pub selected: usize,
     pub reveal: Reveal,
     pub scroll: ScrollHandle,
+    pub icons: Icons,
     pub menu: Option<usize>,
     pub capture: Option<Rc<dyn KeyCapture>>,
     pub notice: Option<String>,
@@ -64,6 +68,7 @@ impl Launcher {
             selected: 0,
             reveal: Reveal::No,
             scroll: ScrollHandle::new(),
+            icons: Icons::default(),
             menu: None,
             capture: None,
             notice: None,
@@ -88,6 +93,8 @@ impl Launcher {
         let page = self.page.clone();
         self.results = page.find(&query, cx);
         self.stop_capture();
+        let missing = self.icons.missing(&self.results);
+        self.load_icons(missing, cx);
         self.menu = None;
         self.selected = 0;
         self.reveal = Reveal::Up;
@@ -105,5 +112,20 @@ impl Launcher {
         self.refresh(cx);
         self.selected = self.results.iter().position(wanted).unwrap_or(old);
         self.reveal = Reveal::No;
+    }
+
+    pub fn load_icons(&mut self, missing: Vec<PathBuf>, cx: &mut Context<Self>) {
+        if missing.is_empty() {
+            return;
+        }
+        let loading = cx.background_executor().spawn(async move { platform::load_icons(missing) });
+        cx.spawn(async move |this, cx| {
+            let icons = loading.await;
+            let _ = this.update(cx, |this, cx| {
+                this.icons.add(icons);
+                cx.notify();
+            });
+        })
+        .detach();
     }
 }

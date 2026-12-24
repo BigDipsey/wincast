@@ -32,8 +32,13 @@ impl ItemSource for AppSource {
 fn load(apps: Shared<Vec<Item>>, cx: &mut Context<Launcher>) {
     let finding = cx.background_executor().spawn(async { find_shortcuts() });
     cx.spawn(async move |launcher, cx| {
-        *apps.borrow_mut() = finding.await;
-        let _ = launcher.update(cx, |launcher, cx| launcher.refresh_from_background(cx));
+        let found = finding.await;
+        *apps.borrow_mut() = found.clone();
+        let _ = launcher.update(cx, |launcher, cx| {
+            launcher.refresh_from_background(cx);
+            let missing = launcher.icons.missing(&found);
+            launcher.load_icons(missing, cx);
+        });
     })
     .detach();
 }
@@ -47,7 +52,7 @@ fn find_shortcuts() -> Vec<Item> {
 }
 
 fn app(name: &str, path: PathBuf) -> Item {
-    Item { setting: Some(SETTING), ..Item::new(Kind::App, name, path) }
+    Item { setting: Some(SETTING), has_file_icon: true, ..Item::new(Kind::App, name, path) }
 }
 
 struct AppHandler;

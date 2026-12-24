@@ -66,7 +66,7 @@ fn row(launcher: &Launcher, index: usize, item: &Item, cx: &mut Context<Launcher
         .when(is_selected, |row| row.bg(rgba(SELECTED)))
         .when(!is_selected, |row| row.hover(|row| row.bg(rgba(HOVER))))
         .on_click(cx.listener(move |launcher, _, window, cx| open(launcher, index, window, cx)))
-        .child(tile(item.icon, 26.))
+        .child(launcher.icons.show(item, 26.))
         .child(name)
         .child(trailing(launcher, item))
 }
