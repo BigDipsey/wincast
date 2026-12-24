@@ -5,7 +5,7 @@ use crate::core::{Item, Launcher, Reveal, Trailing};
 use crate::platform::pretty_keys;
 use crate::ui::theme::*;
 
-pub fn list(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Stateful<Div> {
+pub fn list(launcher: &mut Launcher, is_narrow: bool, cx: &mut Context<Launcher>) -> Stateful<Div> {
     let mut rows = Vec::new();
     let mut section = "";
     let mut selected_row = 0;
@@ -17,7 +17,7 @@ pub fn list(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Stateful<Div
         if index == launcher.selected {
             selected_row = rows.len();
         }
-        let row = row(launcher, index, item, cx);
+        let row = row(launcher, index, item, is_narrow, cx);
         rows.push(row.into_any_element());
     }
     if rows.is_empty() {
@@ -43,8 +43,9 @@ fn title(section: &'static str, is_first: bool) -> Div {
     title.text_xs().font_weight(FontWeight::MEDIUM).text_color(rgba(MUTED)).child(section)
 }
 
-fn row(launcher: &Launcher, index: usize, item: &Item, cx: &mut Context<Launcher>) -> Stateful<Div> {
+fn row(launcher: &Launcher, index: usize, item: &Item, is_narrow: bool, cx: &mut Context<Launcher>) -> Stateful<Div> {
     let is_selected = index == launcher.selected;
+    let subtitle = div().flex_shrink_0().max_w(px(260.)).truncate().text_xs().text_color(rgba(FAINT));
     let name = div()
         .flex_1()
         .min_w_0()
@@ -52,7 +53,8 @@ fn row(launcher: &Launcher, index: usize, item: &Item, cx: &mut Context<Launcher
         .flex()
         .items_center()
         .gap_2()
-        .child(div().min_w_0().truncate().child(item.name.clone()));
+        .child(div().min_w_0().truncate().child(item.name.clone()))
+        .when(!is_narrow, |name| name.child(subtitle.child(item.subtitle.clone())));
     div()
         .id(index)
         .flex()
@@ -68,7 +70,7 @@ fn row(launcher: &Launcher, index: usize, item: &Item, cx: &mut Context<Launcher
         .on_click(cx.listener(move |launcher, _, window, cx| open(launcher, index, window, cx)))
         .child(launcher.icons.show(item, 26.))
         .child(name)
-        .child(trailing(launcher, item))
+        .when(!is_narrow, |row| row.child(trailing(launcher, item)))
 }
 
 fn open(launcher: &mut Launcher, index: usize, window: &mut Window, cx: &mut Context<Launcher>) {

@@ -8,6 +8,7 @@ pub type Icon = (&'static str, u32);
 pub enum Kind {
     Command,
     App,
+    File,
     Setting,
     Hotkey,
 }
@@ -23,6 +24,7 @@ impl Kind {
         let (section, label, icon) = match self {
             Kind::Command => ("Commands", "Command", ("terminal", GRAY)),
             Kind::App => ("Applications", "Application", ("app-window", GRAY)),
+            Kind::File => ("Files", "File", ("file-text", BLUE)),
             Kind::Setting => ("Settings", "", ("settings", GRAY)),
             Kind::Hotkey => ("Hotkeys", "", ("keyboard", GRAY)),
         };
@@ -45,6 +47,7 @@ pub struct Item {
     pub name: String,
     pub path: PathBuf,
     pub description: String,
+    pub subtitle: String,
     pub section: &'static str,
     pub icon: Icon,
     pub words: &'static str,
@@ -64,6 +67,7 @@ impl Item {
             name,
             path: path.into(),
             description: String::new(),
+            subtitle: String::new(),
             section: info.section,
             icon: info.icon,
             words: "",

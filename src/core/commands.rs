@@ -4,11 +4,14 @@ use gpui_kit::*;
 
 use crate::core::{Icon, Item, ItemHandler, ItemSource, Kind, Launcher, Shared};
 
+pub const FALLBACK: &str = "Use with...";
+
 type RunCommand = Rc<dyn Fn(String, &mut Launcher, &mut Window, &mut Context<Launcher>)>;
 
 #[derive(Clone)]
 pub struct Command {
     pub item: Item,
+    pub is_fallback: bool,
     pub is_suggested: bool,
     run: RunCommand,
 }
@@ -21,7 +24,7 @@ impl Command {
         run: impl Fn(String, &mut Launcher, &mut Window, &mut Context<Launcher>) + 'static,
     ) -> Self {
         let item = Item::builtin(Kind::Command, name, icon, words);
-        Command { item, is_suggested: true, run: Rc::new(run) }
+        Command { item, is_fallback: false, is_suggested: true, run: Rc::new(run) }
     }
 
     pub fn page(name: &str, icon: Icon, words: &'static str, page: &'static str) -> Self {
@@ -30,6 +33,11 @@ impl Command {
 
     pub fn setting(mut self, setting: &'static str) -> Self {
         self.item.setting = Some(setting);
+        self
+    }
+
+    pub fn fallback(mut self) -> Self {
+        self.is_fallback = true;
         self
     }
 
@@ -77,7 +85,7 @@ impl ItemHandler for CommandHandler {
 
     fn run(&self, item: &Item, launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
         let command = self.0.borrow().get(&item.name);
-        let text = String::new();
+        let text = if item.section == FALLBACK { launcher.query(cx) } else { String::new() };
         if let Some(command) = command {
             command.run(text, launcher, window, cx);
         }

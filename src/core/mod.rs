@@ -11,7 +11,7 @@ mod services;
 mod settings;
 
 pub use catalog::{Catalog, ItemSource};
-pub use commands::{Command, CommandHandler, CommandList, CommandSource};
+pub use commands::{Command, CommandHandler, CommandList, CommandSource, FALLBACK};
 pub use features::Features;
 pub use handler::{Action, ActionProvider, ItemHandler};
 pub use item::{Icon, Item, Kind, Trailing};

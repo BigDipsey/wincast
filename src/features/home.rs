@@ -1,6 +1,6 @@
 use gpui_kit::Context;
 
-use crate::core::{Command, Features, Item, Launcher, Page, Ranking, Services};
+use crate::core::{Command, FALLBACK, Features, Item, Launcher, Page, Ranking, Services};
 
 pub fn add(features: &mut Features, services: &Services) {
     features.page(HomePage { services: services.clone() });
@@ -38,7 +38,9 @@ impl HomePage {
                 ranking.offer(item, bonus);
             }
         });
-        ranking.finish()
+        let mut rows = ranking.finish();
+        rows.extend(self.commands(FALLBACK, |command| command.is_fallback));
+        rows
     }
 
     fn commands(&self, section: &'static str, wanted: impl Fn(&Command) -> bool) -> Vec<Item> {

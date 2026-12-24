@@ -28,7 +28,7 @@ impl Render for Launcher {
 }
 
 fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Div {
-    let list = list::list(launcher, cx);
+    let list = list::list(launcher, false, cx);
     div().flex_1().min_h_0().flex().child(list.flex_1().min_w_0())
 }
 

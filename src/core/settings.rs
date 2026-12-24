@@ -8,11 +8,12 @@ use crate::storage::Settings;
 const SECTIONS: [&str; 6] = ["General", "Launcher", "File Search", "Clipboard & Emoji", "AI", "Files"];
 const ON_OFF: [&str; 2] = ["On", "Off"];
 
+type Changed = Rc<dyn Fn(&str, &mut Launcher, &mut Context<Launcher>) -> Result<(), String>>;
 type Run = Rc<dyn Fn(&mut Launcher, &mut Context<Launcher>) -> Result<Option<String>, String>>;
 
 #[derive(Clone)]
 enum Behavior {
-    Choice { choices: Vec<&'static str>, default: &'static str },
+    Choice { choices: Vec<&'static str>, default: &'static str, changed: Option<Changed> },
     Action(Run),
 }
 
@@ -26,7 +27,7 @@ pub struct Setting {
 
 impl Setting {
     pub fn choice(section: &'static str, name: &'static str, icon: Icon, choices: &[&'static str]) -> Self {
-        let behavior = Behavior::Choice { choices: choices.to_vec(), default: choices[0] };
+        let behavior = Behavior::Choice { choices: choices.to_vec(), default: choices[0], changed: None };
         Setting { section, name, icon, behavior }
     }
 
@@ -43,16 +44,30 @@ impl Setting {
         Setting { section, name, icon, behavior: Behavior::Action(Rc::new(run)) }
     }
 
+    pub fn on_change(
+        mut self,
+        run: impl Fn(&str, &mut Launcher, &mut Context<Launcher>) -> Result<(), String> + 'static,
+    ) -> Self {
+        if let Behavior::Choice { changed, .. } = &mut self.behavior {
+            *changed = Some(Rc::new(run));
+        }
+        self
+    }
+
     pub fn change(&self, launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Result<Option<String>, String> {
         match &self.behavior {
             Behavior::Action(run) => run(launcher, cx),
-            Behavior::Choice { choices, default } => {
+            Behavior::Choice { choices, default, changed } => {
                 let settings = launcher.services.settings.clone();
                 let old = settings.borrow().get(self.name, default).to_string();
                 let at = choices.iter().position(|choice| *choice == old).unwrap_or(0);
                 let new = choices[(at + 1) % choices.len()];
                 settings.borrow_mut().set(self.name, new);
-                Ok(None)
+                let result = changed.as_ref().map_or(Ok(()), |changed| changed(new, launcher, cx));
+                if result.is_err() {
+                    settings.borrow_mut().set(self.name, &old);
+                }
+                result.map(|()| None)
             }
         }
     }
