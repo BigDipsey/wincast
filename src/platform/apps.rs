@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 #[cfg(windows)]
 mod shortcuts {
     use std::path::{Path, PathBuf};
@@ -48,6 +50,18 @@ mod shortcuts {
     pub fn start_app(path: &Path) -> Result<(), String> {
         open::that_detached(path).map_err(|error| format!("Could not open it: {error}"))
     }
+}
+
+const PROGRAM_ENDINGS: &[&str] = if cfg!(windows) { &[".exe", ".cmd", ".bat", ".msc", ""] } else { &[""] };
+
+pub fn find_program(name: &str) -> Option<PathBuf> {
+    if name.is_empty() || name.contains(['/', '\\']) {
+        return None;
+    }
+    let folders = std::env::var_os("PATH")?;
+    let files = std::env::split_paths(&folders)
+        .flat_map(|folder| PROGRAM_ENDINGS.iter().map(move |ending| folder.join(format!("{name}{ending}"))));
+    files.into_iter().find(|file| file.is_file())
 }
 
 #[cfg(not(windows))]

@@ -4,7 +4,7 @@ use crate::core::{
     Action, ActionProvider, AnswerSource, Catalog, Features, Item, ItemHandler, Kind, Launcher, Ranking, Services,
     Shared,
 };
-use crate::platform::start_as_admin;
+use crate::platform::{find_program, start_as_admin};
 use crate::storage::Usage;
 
 const OPTION: &str = " -a";
@@ -41,7 +41,10 @@ impl AnswerSource for AdminItems {
                 ranking.offer(item, bonus);
             }
         });
-        ranking.finish().iter().map(as_admin).collect()
+        let (files, mut items): (Vec<_>, Vec<_>) =
+            ranking.finish().into_iter().partition(|item| item.kind == Kind::File);
+        items.extend(find_program(name.trim()).map(|path| Item::new(Kind::Admin, name.trim(), path)));
+        items.iter().chain(&files).map(as_admin).collect()
     }
 }
 
@@ -102,7 +105,7 @@ mod tests {
 
     #[test]
     fn finds_what_can_be_started() {
-        assert_eq!(names("chrome -a"), ["chrome notes.txt", "Google Chrome"]);
+        assert_eq!(names("chrome -a"), ["Google Chrome", "chrome notes.txt"]);
     }
 
     #[test]

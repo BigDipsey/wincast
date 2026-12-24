@@ -24,7 +24,7 @@ Windows may warn about an unknown publisher, because the program is not signed.
 | --- | --- |
 | `Alt+Space` | open or close WinCast |
 | `Enter` | run the selected item |
-| name + ` -a` | start an app as administrator |
+| name + ` -a` | start an app, a file or any program like `cmd` as administrator |
 | `Ctrl+K` | show all actions |
 | `Ctrl+,` | open the settings |
 | `Tab` | ask Quick AI |

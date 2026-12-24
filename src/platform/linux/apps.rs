@@ -6,6 +6,7 @@ use std::process::{Command, Stdio};
 
 use super::desktop_entry::DesktopEntry;
 use super::system::output_of;
+use crate::platform::find_program;
 use crate::platform::walk::walk;
 
 const EXECUTABLE: u32 = 0o111;
@@ -106,6 +107,5 @@ pub fn start_program(program: &str, arguments: &[String], folder: &str) -> Resul
 }
 
 pub fn is_installed(program: &str) -> bool {
-    let folders = std::env::var_os("PATH").unwrap_or_default();
-    std::env::split_paths(&folders).any(|folder| folder.join(program).is_file())
+    find_program(program).is_some()
 }
