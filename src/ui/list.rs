@@ -42,7 +42,7 @@ fn title(section: &'static str, is_first: bool) -> Div {
     title.text_xs().font_weight(FontWeight::MEDIUM).text_color(rgba(MUTED)).child(section)
 }
 
-fn row(launcher: &Launcher, index: usize, item: &Item, _: &mut Context<Launcher>) -> Stateful<Div> {
+fn row(launcher: &Launcher, index: usize, item: &Item, cx: &mut Context<Launcher>) -> Stateful<Div> {
     let is_selected = index == launcher.selected;
     let name = div()
         .flex_1()
@@ -64,7 +64,13 @@ fn row(launcher: &Launcher, index: usize, item: &Item, _: &mut Context<Launcher>
         .text_sm()
         .when(is_selected, |row| row.bg(rgba(SELECTED)))
         .when(!is_selected, |row| row.hover(|row| row.bg(rgba(HOVER))))
+        .on_click(cx.listener(move |launcher, _, window, cx| open(launcher, index, window, cx)))
         .child(tile(item.icon, 26.))
         .child(name)
         .child(div().text_xs().text_color(rgba(MUTED)).child(item.kind.info().label))
+}
+
+fn open(launcher: &mut Launcher, index: usize, window: &mut Window, cx: &mut Context<Launcher>) {
+    launcher.selected = index;
+    launcher.submit(window, cx);
 }

@@ -1,5 +1,6 @@
 mod catalog;
 mod features;
+mod handler;
 mod item;
 mod launcher;
 mod page;
@@ -8,6 +9,7 @@ mod services;
 
 pub use catalog::Catalog;
 pub use features::Features;
+pub use handler::ItemHandler;
 pub use item::{Item, Kind};
 pub use launcher::{Launcher, Reveal};
 pub use page::Page;

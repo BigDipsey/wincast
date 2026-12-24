@@ -1,0 +1,23 @@
+use gpui_kit::*;
+
+use crate::core::{Item, Launcher};
+
+impl Launcher {
+    pub fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(item) = self.current().cloned() {
+            self.run(&item, window, cx);
+        }
+    }
+
+    pub fn run(&mut self, item: &Item, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(handler) = self.features.handlers.get(&item.kind).cloned() else { return };
+        if handler.is_permanent() {
+            self.services.usage.borrow_mut().add(&item.path);
+        }
+        handler.run(item, self, window, cx);
+    }
+
+    pub fn primary(&self) -> Option<&'static str> {
+        Some(self.features.handlers.get(&self.current()?.kind)?.primary())
+    }
+}

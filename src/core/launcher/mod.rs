@@ -1,3 +1,4 @@
+mod acting;
 mod navigation;
 mod selection;
 
@@ -33,6 +34,7 @@ impl Launcher {
         search.update(cx, |input, cx| input.focus(window, cx));
         let typing = cx.subscribe_in(&search, window, |this, _, event: &InputEvent, window, cx| match event {
             InputEvent::Change => this.typed(window, cx),
+            InputEvent::PressEnter { .. } => this.submit(window, cx),
             _ => {}
         });
 
