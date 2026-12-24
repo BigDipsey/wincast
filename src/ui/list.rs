@@ -2,6 +2,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::core::{Item, Launcher, Reveal, Trailing};
+use crate::platform::pretty_keys;
 use crate::ui::theme::*;
 
 pub fn list(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Stateful<Div> {
@@ -67,7 +68,7 @@ fn row(launcher: &Launcher, index: usize, item: &Item, cx: &mut Context<Launcher
         .on_click(cx.listener(move |launcher, _, window, cx| open(launcher, index, window, cx)))
         .child(tile(item.icon, 26.))
         .child(name)
-        .child(trailing(item))
+        .child(trailing(launcher, item))
 }
 
 fn open(launcher: &mut Launcher, index: usize, window: &mut Window, cx: &mut Context<Launcher>) {
@@ -76,12 +77,30 @@ fn open(launcher: &mut Launcher, index: usize, window: &mut Window, cx: &mut Con
     launcher.submit(window, cx);
 }
 
-fn trailing(item: &Item) -> Div {
+fn trailing(launcher: &Launcher, item: &Item) -> Div {
     let end = div().flex().flex_shrink_0().items_center().gap_1().text_xs().text_color(rgba(MUTED));
+    let field =
+        |color: u32| div().h(px(22.)).px_2().flex().items_center().rounded(px(6.)).border_1().border_color(rgba(color));
     match item.trailing {
         Trailing::Switch(on) => end.child(switch(on)),
         Trailing::Open => end.child(symbol("chevron-right").size(px(14.))),
         Trailing::Choice => end.child(item.description.clone()).child(symbol("chevrons-up-down").size(px(12.))),
-        Trailing::Label => end.child(div().ml_1().child(item.kind.info().label)),
+        Trailing::Keys if launcher.is_capturing(&item.name) => {
+            end.child(field(BLUE).text_color(rgba(TEXT)).child("Press keys..."))
+        }
+        Trailing::Keys if item.description.is_empty() => {
+            end.child(field(LINE).text_color(rgba(FAINT)).child("Record Hotkey"))
+        }
+        Trailing::Keys => end.children(keys(&item.description)),
+        Trailing::Label => end.children(hotkey(launcher, item)).child(div().ml_1().child(item.kind.info().label)),
     }
+}
+
+fn hotkey(launcher: &Launcher, item: &Item) -> Vec<Div> {
+    let hotkeys = launcher.services.hotkeys.borrow();
+    hotkeys.of(&item.name).filter(|_| item.can_have_hotkey).map(|set| keys(&pretty_keys(set))).unwrap_or_default()
+}
+
+fn keys(text: &str) -> Vec<Div> {
+    text.split(" + ").map(|name| key(name.to_string())).collect()
 }

@@ -1,5 +1,6 @@
 mod commands;
 mod home;
+mod hotkeys;
 mod quit;
 mod settings;
 
@@ -10,6 +11,7 @@ pub fn all(services: &Services) -> Features {
     home::add(&mut features, services);
     commands::add(&mut features, services);
     settings::add(&mut features, services);
+    hotkeys::add(&mut features, services);
     settings::add_actions(&mut features);
     quit::add(&mut features, services);
     features

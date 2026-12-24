@@ -20,4 +20,4 @@ pub use page::Page;
 pub use screen::KeyCapture;
 pub use search::Ranking;
 pub use services::{Services, Shared};
-pub use settings::{Setting, SettingList};
+pub use settings::{Setting, SettingList, SettingRows};

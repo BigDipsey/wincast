@@ -21,6 +21,19 @@ impl Launcher {
         handler.run(item, self, window, cx);
     }
 
+    pub fn run_by_name(&mut self, name: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let found = self.services.catalog.borrow().find_by_name(name);
+        let Some(item) = found else {
+            eprintln!("Nothing called {name}");
+            return;
+        };
+        self.go_to_start(window, cx);
+        self.run(&item, window, cx);
+        if !self.is_at_start() || self.notice.is_some() {
+            self.show(window);
+        }
+    }
+
     pub fn primary(&self) -> Option<&'static str> {
         Some(self.features.handlers.get(&self.current()?.kind)?.primary())
     }

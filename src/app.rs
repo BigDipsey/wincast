@@ -63,6 +63,8 @@ fn react(launcher: &mut Launcher, hotkey: u32, window: &mut Window, cx: &mut Con
         Some(LAUNCHER) => {
             launcher.open(window, cx);
         }
-        Some(_) => {}
+        Some(name) => {
+            launcher.run_by_name(name, window, cx);
+        }
     }
 }

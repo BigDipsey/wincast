@@ -8,6 +8,7 @@ pub type Icon = (&'static str, u32);
 pub enum Kind {
     Command,
     Setting,
+    Hotkey,
 }
 
 pub struct KindInfo {
@@ -21,6 +22,7 @@ impl Kind {
         let (section, label, icon) = match self {
             Kind::Command => ("Commands", "Command", ("terminal", GRAY)),
             Kind::Setting => ("Settings", "", ("settings", GRAY)),
+            Kind::Hotkey => ("Hotkeys", "", ("keyboard", GRAY)),
         };
         KindInfo { section, label, icon }
     }
@@ -32,6 +34,7 @@ pub enum Trailing {
     Switch(bool),
     Choice,
     Open,
+    Keys,
 }
 
 #[derive(Clone)]
@@ -45,6 +48,7 @@ pub struct Item {
     pub words: &'static str,
     pub setting: Option<&'static str>,
     pub trailing: Trailing,
+    pub can_have_hotkey: bool,
     pub key: String,
 }
 
@@ -62,6 +66,7 @@ impl Item {
             words: "",
             setting: None,
             trailing: Trailing::Label,
+            can_have_hotkey: true,
         }
     }
 

@@ -72,19 +72,28 @@ impl Setting {
     }
 }
 
+pub trait SettingRows {
+    fn rows(&self, query: &str) -> Vec<Item>;
+}
+
 pub struct SettingList {
     values: Shared<Settings>,
     list: Vec<Setting>,
+    more: Vec<Rc<dyn SettingRows>>,
 }
 
 impl SettingList {
     pub fn new(values: Shared<Settings>) -> Self {
-        SettingList { values, list: Vec::new() }
+        SettingList { values, list: Vec::new(), more: Vec::new() }
     }
 
     pub fn add(&mut self, setting: Setting) {
         self.list.push(setting);
         self.list.sort_by_key(|setting| SECTIONS.iter().position(|section| *section == setting.section));
+    }
+
+    pub fn add_rows(&mut self, rows: impl SettingRows + 'static) {
+        self.more.push(Rc::new(rows));
     }
 
     pub fn get(&self, name: &str) -> Option<Setting> {
@@ -98,6 +107,8 @@ impl SettingList {
             .list
             .iter()
             .filter(|setting| format!("{} {}", setting.section, setting.name).to_lowercase().contains(&query));
-        found.map(|setting| setting.row(&values)).collect()
+        let mut rows: Vec<Item> = found.map(|setting| setting.row(&values)).collect();
+        rows.extend(self.more.iter().flat_map(|more| more.rows(&query)));
+        rows
     }
 }
