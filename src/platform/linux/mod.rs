@@ -1,4 +1,5 @@
 pub mod apps;
+pub mod clipboard;
 pub mod desktop_entry;
 pub mod instance;
 pub mod paste;
