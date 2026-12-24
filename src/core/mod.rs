@@ -1,3 +1,4 @@
+mod catalog;
 mod item;
 mod search;
 
