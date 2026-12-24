@@ -24,6 +24,10 @@ impl Command {
         Command { item, is_suggested: true, run: Rc::new(run) }
     }
 
+    pub fn page(name: &str, icon: Icon, words: &'static str, page: &'static str) -> Self {
+        Self::new(name, icon, words, move |text, launcher, window, cx| launcher.go_to(page, text, window, cx))
+    }
+
     pub fn not_suggested(mut self) -> Self {
         self.is_suggested = false;
         self

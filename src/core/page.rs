@@ -9,6 +9,14 @@ pub trait Page {
 
     fn find(&self, query: &str, cx: &mut Context<Launcher>) -> Vec<Item>;
 
+    fn title(&self) -> String {
+        self.name().to_string()
+    }
+
+    fn prefix(&self) -> Option<&'static str> {
+        None
+    }
+
     fn empty_text(&self, _query: &str) -> &'static str {
         "No results"
     }

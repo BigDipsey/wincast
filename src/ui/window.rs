@@ -1,4 +1,4 @@
-use gpui_kit::component::input::{IndentInline, MoveDown, MoveUp};
+use gpui_kit::component::input::{Backspace, IndentInline, MoveDown, MoveUp};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -17,7 +17,7 @@ impl Render for Launcher {
         let frame = div().relative().size_full().flex().flex_col().overflow_hidden().rounded(px(CORNER));
         let frame = frame.bg(rgba(BG)).text_color(rgba(TEXT)).border_1().border_color(rgba(LINE));
         with_keys(frame, cx)
-            .child(header::header(self))
+            .child(header::header(self, cx))
             .child(body(self, cx).mb(px(48.)))
             .child(footer::fade(WIDTH))
             .child(footer::menu_button(cx))
@@ -34,6 +34,11 @@ fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Div {
 fn with_keys(frame: Div, cx: &mut Context<Launcher>) -> Div {
     frame
         .on_action(cx.listener(|launcher, _: &ToggleActions, _, cx| launcher.toggle_menu(cx)))
+        .capture_action(cx.listener(|launcher, _: &Backspace, window, cx| {
+            if launcher.backspace(window, cx) {
+                cx.stop_propagation();
+            }
+        }))
         .capture_action(cx.listener(|_, _: &IndentInline, _, cx| {
             cx.stop_propagation();
         }))

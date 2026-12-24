@@ -2,15 +2,55 @@ use std::rc::Rc;
 
 use gpui_kit::*;
 
-use crate::core::Launcher;
+use crate::core::{Launcher, Page};
 
 impl Launcher {
     pub fn is_at_start(&self) -> bool {
         Rc::ptr_eq(&self.page, &self.features.pages[0])
     }
 
-    pub fn typed(&mut self, _: &mut Window, cx: &mut Context<Self>) {
+    pub fn go_to(&mut self, name: &str, text: String, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(page) = self.features.pages.iter().find(|page| page.name() == name).cloned() {
+            self.go_to_page(page, text, window, cx);
+        }
+    }
+
+    pub fn go_to_page(&mut self, page: Rc<dyn Page>, text: String, window: &mut Window, cx: &mut Context<Self>) {
+        self.page = page;
+        self.set_text(text, window, cx);
+        self.update_placeholder(window, cx);
         self.refresh(cx);
+    }
+
+    pub fn go_to_start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.go_to_page(self.features.pages[0].clone(), String::new(), window, cx);
+    }
+
+    pub fn backspace(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if !self.query(cx).is_empty() || self.is_at_start() {
+            return false;
+        }
+        self.go_to_start(window, cx);
+        true
+    }
+
+    pub fn typed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.is_at_start() {
+            let text = self.query(cx);
+            let found =
+                self.features.pages.iter().find_map(|page| Some((page.clone(), text.strip_prefix(page.prefix()?)?)));
+            if let Some((page, rest)) = found {
+                return self.go_to_page(page, rest.to_string(), window, cx);
+            }
+        }
+        self.refresh(cx);
+    }
+
+    pub fn set_text(&self, text: String, window: &mut Window, cx: &mut Context<Self>) {
+        self.search.update(cx, |input, cx| {
+            input.set_value(text, window, cx);
+            input.focus(window, cx);
+        });
     }
 
     pub fn update_placeholder(&self, window: &mut Window, cx: &mut Context<Self>) {
