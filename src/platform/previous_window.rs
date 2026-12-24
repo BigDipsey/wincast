@@ -34,13 +34,6 @@ mod windows {
 }
 
 #[cfg(not(windows))]
-mod other {
-    pub fn remember_window() {}
-
-    pub fn paste() {}
-}
-
-#[cfg(not(windows))]
-pub use other::*;
+pub use crate::platform::linux::paste::{paste, remember_window};
 #[cfg(windows)]
 pub use windows::*;
