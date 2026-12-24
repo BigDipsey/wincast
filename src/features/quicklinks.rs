@@ -6,7 +6,7 @@ use gpui_kit::{Context, Window};
 use crate::core::{
     Action, AnswerSource, Command, Features, Item, ItemHandler, Kind, Launcher, Page, Services, Setting, shared,
 };
-use crate::features::library::{Book, BookPage, BookSource};
+use crate::features::library::{Book, BookPage, BookSource, create_command, edit_actions};
 use crate::features::web::encode;
 use crate::storage::{Entry, EntryList};
 use crate::ui::theme::BLUE;
@@ -17,13 +17,18 @@ const PLACES: [&str; 2] = ["{argument}", "{query}"];
 pub fn add(features: &mut Features, services: &Services) {
     let book = Rc::new(Book {
         kind: Kind::Quicklink,
+        noun: "Quicklink",
         title: NAME,
         placeholder: "Search quicklinks...",
+        text_label: "Link",
+        example: "https://github.com/search?q={argument}",
+        has_many_lines: false,
         icon: |entry| (if wants_argument(entry) { "search" } else { "link" }, BLUE),
         entries: shared(EntryList::load("quicklinks.json", examples())),
     });
     let mut commands = services.commands.borrow_mut();
     commands.add(Command::page("Search Quicklinks", ("link", BLUE), "", NAME).setting(NAME));
+    commands.add(create_command(&book, "Create Quicklink", ("link-2", BLUE)));
     services.setting_list.borrow_mut().add(Setting::switch("Launcher", NAME, ("link", BLUE)));
     services.catalog.borrow_mut().add(BookSource(book.clone()));
     services.catalog.borrow_mut().add_answers(Keywords(book.clone()));
@@ -99,7 +104,8 @@ impl ItemHandler for QuicklinkHandler {
     }
 
     fn actions(&self, item: &Item) -> Vec<Action> {
-        vec![Action::copy("Copy Link", item.description.clone())]
+        let copy = Action::copy("Copy Link", item.description.clone());
+        [copy].into_iter().chain(edit_actions(&self.0, item)).collect()
     }
 }
 

@@ -33,4 +33,18 @@ impl EntryList {
     pub fn get(&self, name: &str) -> Option<&Entry> {
         self.entries.iter().find(|entry| entry.name == name)
     }
+
+    pub fn save(&mut self, old_name: Option<&str>, entry: Entry) {
+        let old = self.entries.iter_mut().find(|entry| Some(entry.name.as_str()) == old_name);
+        match old {
+            Some(old) => *old = entry,
+            None => self.entries.push(entry),
+        }
+        files::write_json(self.file, &self.entries);
+    }
+
+    pub fn remove(&mut self, name: &str) {
+        self.entries.retain(|entry| entry.name != name);
+        files::write_json(self.file, &self.entries);
+    }
 }
