@@ -94,6 +94,12 @@ impl Launcher {
         cx.notify();
     }
 
+    pub fn refresh_from_background(&mut self, cx: &mut Context<Self>) {
+        if self.page.follows_background_changes() {
+            self.refresh(cx);
+        }
+    }
+
     pub fn refresh_and_select(&mut self, wanted: impl Fn(&Item) -> bool, cx: &mut Context<Self>) {
         let old = self.selected;
         self.refresh(cx);

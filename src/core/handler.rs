@@ -1,3 +1,4 @@
+use std::path::Path;
 use std::rc::Rc;
 
 use gpui_kit::*;
@@ -20,6 +21,19 @@ impl Action {
         run: impl Fn(&mut Launcher, &mut Window, &mut Context<Launcher>) + 'static,
     ) -> Self {
         Action { name, icon, run: Rc::new(run) }
+    }
+
+    pub fn show_in_explorer(path: &Path) -> Self {
+        let path = path.to_path_buf();
+        Self::new("Show in Explorer", "folder-open", move |launcher, window, cx| {
+            cx.reveal_path(&path);
+            launcher.hide(window);
+        })
+    }
+
+    pub fn copy(name: &'static str, text: impl Into<String>) -> Self {
+        let text = text.into();
+        Self::new(name, "copy", move |launcher, _, cx| launcher.copy(text.clone(), cx))
     }
 }
 

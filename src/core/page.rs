@@ -20,4 +20,8 @@ pub trait Page {
     fn empty_text(&self, _query: &str) -> &'static str {
         "No results"
     }
+
+    fn follows_background_changes(&self) -> bool {
+        true
+    }
 }

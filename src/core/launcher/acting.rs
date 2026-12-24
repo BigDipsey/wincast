@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use gpui_kit::*;
 
 use crate::core::{Item, Launcher};
@@ -54,5 +56,22 @@ impl Launcher {
     pub fn say(&mut self, notice: impl Into<String>, cx: &mut Context<Self>) {
         self.notice = Some(notice.into());
         cx.notify();
+    }
+
+    pub fn finish(&mut self, result: Result<(), String>, window: &mut Window, cx: &mut Context<Self>) {
+        match result {
+            Ok(()) => self.hide(window),
+            Err(error) => self.say(error, cx),
+        }
+    }
+
+    pub fn open_target(&mut self, target: &Path, window: &mut Window, cx: &mut Context<Self>) {
+        let result = open::that_detached(target).map_err(|error| format!("Could not open it: {error}"));
+        self.finish(result, window, cx);
+    }
+
+    pub fn copy(&mut self, text: String, cx: &mut Context<Self>) {
+        cx.write_to_clipboard(ClipboardItem::new_string(text));
+        self.say("Copied to Clipboard", cx);
     }
 }

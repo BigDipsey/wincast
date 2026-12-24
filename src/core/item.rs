@@ -7,6 +7,7 @@ pub type Icon = (&'static str, u32);
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Kind {
     Command,
+    App,
     Setting,
     Hotkey,
 }
@@ -21,6 +22,7 @@ impl Kind {
     pub fn info(self) -> KindInfo {
         let (section, label, icon) = match self {
             Kind::Command => ("Commands", "Command", ("terminal", GRAY)),
+            Kind::App => ("Applications", "Application", ("app-window", GRAY)),
             Kind::Setting => ("Settings", "", ("settings", GRAY)),
             Kind::Hotkey => ("Hotkeys", "", ("keyboard", GRAY)),
         };
@@ -72,5 +74,9 @@ impl Item {
 
     pub fn builtin(kind: Kind, name: &str, icon: Icon, words: &'static str) -> Self {
         Item { icon, words, ..Item::new(kind, name, format!("wincast:{name}")) }
+    }
+
+    pub fn id(&self) -> String {
+        self.path.to_string_lossy().into_owned()
     }
 }

@@ -53,6 +53,10 @@ impl Page for SettingsPage {
     fn find(&self, query: &str, _: &mut Context<Launcher>) -> Vec<Item> {
         self.0.borrow().rows(query)
     }
+
+    fn follows_background_changes(&self) -> bool {
+        false
+    }
 }
 
 struct SettingHandler(Shared<SettingList>);

@@ -19,5 +19,5 @@ pub use launcher::{Launcher, Reveal};
 pub use page::Page;
 pub use screen::KeyCapture;
 pub use search::Ranking;
-pub use services::{Services, Shared};
+pub use services::{Services, Shared, shared};
 pub use settings::{Setting, SettingList, SettingRows};
