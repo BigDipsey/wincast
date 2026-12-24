@@ -1,0 +1,47 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            file: wincast-windows-x64.zip
+            rustflags: -C target-feature=+crt-static
+          - os: ubuntu-22.04
+            file: wincast-linux-x64.tar.gz
+            rustflags: ""
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      RUSTFLAGS: ${{ matrix.rustflags }}
+      FILE: ${{ matrix.file }}
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: rustup update stable && rustup default stable
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake clang libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb1-dev libxkbcommon-x11-dev
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked
+      - if: runner.os == 'Windows'
+        run: 7z a "$FILE" ./target/release/wincast.exe LICENSE NOTICE.md README.md
+      - if: runner.os == 'Linux'
+        run: tar -czf "$FILE" -C target/release wincast -C ../.. LICENSE NOTICE.md README.md
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          gh release view "$TAG" || gh release create "$TAG" --verify-tag --generate-notes || gh release view "$TAG"
+          gh release upload "$TAG" "$FILE" --clobber
