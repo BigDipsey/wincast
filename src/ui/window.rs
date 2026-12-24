@@ -63,8 +63,11 @@ fn with_keys(frame: Div, cx: &mut Context<Launcher>) -> Div {
                 cx.stop_propagation();
             }
         }))
-        .capture_action(cx.listener(|_, _: &IndentInline, _, cx| {
+        .capture_action(cx.listener(|launcher, _: &IndentInline, window, cx| {
             cx.stop_propagation();
+            if let Some(command) = launcher.tab_command().filter(|_| launcher.screen.is_none()) {
+                command.run(launcher.query(cx), launcher, window, cx);
+            }
         }))
         .capture_action(cx.listener(|launcher, _: &MoveUp, _, cx| select(launcher, false, cx)))
         .capture_action(cx.listener(|launcher, _: &MoveDown, _, cx| select(launcher, true, cx)))

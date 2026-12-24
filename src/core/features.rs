@@ -13,6 +13,7 @@ pub struct Features {
     pub handlers: HashMap<Kind, Rc<dyn ItemHandler>>,
     pub actions: Vec<Rc<dyn ActionProvider>>,
     pub starts: Vec<Start>,
+    pub tab_command: Option<&'static str>,
 }
 
 impl Features {

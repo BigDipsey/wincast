@@ -17,7 +17,14 @@ pub fn header(launcher: &Launcher, cx: &mut Context<Launcher>) -> Div {
         None => Some(launcher.page.title()),
     };
     let label = label.map(chip);
-    header.children(label).child(div().flex_1().min_w_0().child(Input::new(&launcher.search).appearance(false)))
+    let tab_command = launcher.tab_command().filter(|_| launcher.is_at_start());
+    header
+        .children(label)
+        .child(div().flex_1().min_w_0().child(Input::new(&launcher.search).appearance(false)))
+        .when_some(tab_command, |header, command| {
+            let hint = div().text_xs().font_weight(FontWeight::MEDIUM).text_color(rgba(MUTED)).child(command.item.name);
+            header.child(hint).child(key_icon("arrow-right-to-line"))
+        })
 }
 
 fn back_button(launcher: &Launcher, cx: &mut Context<Launcher>) -> Stateful<Div> {

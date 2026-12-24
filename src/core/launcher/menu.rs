@@ -1,6 +1,6 @@
 use gpui_kit::*;
 
-use crate::core::{Action, Launcher};
+use crate::core::{Action, Command, Launcher};
 
 impl Launcher {
     pub fn toggle_menu(&mut self, cx: &mut Context<Self>) {
@@ -39,5 +39,10 @@ impl Launcher {
         if let Some(action) = action {
             (action.run)(self, window, cx);
         }
+    }
+
+    pub fn tab_command(&self) -> Option<Command> {
+        let command = self.services.commands.borrow().get(self.features.tab_command?)?;
+        self.services.settings.borrow().allows(&command.item).then_some(command)
     }
 }
