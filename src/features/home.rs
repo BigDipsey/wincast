@@ -1,6 +1,6 @@
 use gpui_kit::Context;
 
-use crate::core::{Features, Item, Launcher, Page, Ranking, Services};
+use crate::core::{Command, Features, Item, Launcher, Page, Ranking, Services};
 
 pub fn add(features: &mut Features, services: &Services) {
     features.page(HomePage { services: services.clone() });
@@ -26,7 +26,7 @@ impl Page for HomePage {
 
 impl HomePage {
     fn start(&self) -> Vec<Item> {
-        Vec::new()
+        self.commands("Suggestions", |command| command.is_suggested)
     }
 
     fn search(&self, query: &str) -> Vec<Item> {
@@ -37,5 +37,11 @@ impl HomePage {
             ranking.offer(item, bonus);
         });
         ranking.finish()
+    }
+
+    fn commands(&self, section: &'static str, wanted: impl Fn(&Command) -> bool) -> Vec<Item> {
+        let commands = self.services.commands.borrow();
+        let found = commands.all().iter().filter(|command| wanted(command));
+        found.map(|command| Item { section, ..command.item.clone() }).collect()
     }
 }
