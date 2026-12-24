@@ -1,22 +1,27 @@
+use std::rc::Rc;
+
 use gpui_kit::{Context, Window};
 
 use crate::core::{Features, FixedItems, Item, ItemHandler, Kind, Launcher, Services, Setting};
+use crate::platform::{SystemSettings, system_settings};
 use crate::ui::theme::*;
 
-const SETTING: &str = "Windows settings";
+const SETTING: &str = if cfg!(windows) { "Windows settings" } else { "System settings" };
+const SCHEME: &str = "ms-settings:";
 
 pub fn add(features: &mut Features, services: &Services) {
-    let pages = PAGES.iter().map(|(name, icon, color, words, page)| Item {
-        path: format!("ms-settings:{page}").into(),
+    let system = system_settings();
+    let pages = PAGES.iter().filter(|page| system.has(page.4)).map(|(name, icon, color, words, page)| Item {
+        path: format!("{SCHEME}{page}").into(),
         setting: Some(SETTING),
         ..Item::builtin(Kind::Page, name, (icon, *color), words)
     });
     services.catalog.borrow_mut().add(FixedItems(pages.collect()));
     services.setting_list.borrow_mut().add(Setting::switch("Launcher", SETTING, ("settings", GRAY)));
-    features.handler(Kind::Page, PageHandler);
+    features.handler(Kind::Page, PageHandler(system));
 }
 
-struct PageHandler;
+struct PageHandler(Rc<dyn SystemSettings>);
 
 impl ItemHandler for PageHandler {
     fn primary(&self) -> &'static str {
@@ -24,7 +29,9 @@ impl ItemHandler for PageHandler {
     }
 
     fn run(&self, item: &Item, launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
-        launcher.open_target(&item.path, window, cx);
+        let id = item.id();
+        let page = id.strip_prefix(SCHEME).unwrap_or(&id);
+        launcher.finish(self.0.open(page), window, cx);
     }
 }
 
