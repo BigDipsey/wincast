@@ -5,6 +5,8 @@ use gpui_kit::*;
 
 use crate::core::{Item, Launcher};
 
+const SHOW_FILE: &str = if cfg!(windows) { "Show in Explorer" } else { "Show in File Manager" };
+
 type RunAction = Rc<dyn Fn(&mut Launcher, &mut Window, &mut Context<Launcher>)>;
 
 #[derive(Clone)]
@@ -31,7 +33,7 @@ impl Action {
 
     pub fn show_in_explorer(path: &Path) -> Self {
         let path = path.to_path_buf();
-        Self::new("Show in Explorer", "folder-open", move |launcher, window, cx| {
+        Self::new(SHOW_FILE, "folder-open", move |launcher, window, cx| {
             cx.reveal_path(&path);
             launcher.hide(window);
         })
