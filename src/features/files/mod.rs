@@ -1,14 +1,14 @@
 mod page;
 mod reader;
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use gpui_kit::{Context, Window};
 
 use crate::core::{
     Action, Command, Features, Item, ItemHandler, ItemSource, Kind, Launcher, Services, Setting, Shared, shared,
 };
-use crate::features::walk::walk;
+use crate::platform::{user_folder, walk};
 use crate::storage::Settings;
 use crate::ui::theme::*;
 use page::FilesPage;
@@ -70,9 +70,8 @@ fn load(files: Files, launcher: &mut Launcher, cx: &mut Context<Launcher>) {
 }
 
 fn chosen_folders(settings: &Settings) -> Vec<PathBuf> {
-    let Some(home) = std::env::var_os("USERPROFILE") else { return Vec::new() };
     let chosen = FOLDERS.iter().filter(|(_, setting, _)| settings.is_on(setting));
-    chosen.map(|(folder, ..)| Path::new(&home).join(folder)).collect()
+    chosen.filter_map(|(folder, ..)| user_folder(folder)).collect()
 }
 
 fn find(folders: &[PathBuf]) -> Vec<Item> {

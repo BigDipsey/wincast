@@ -3,8 +3,10 @@ use std::path::PathBuf;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
+use crate::platform::config_folder;
+
 pub fn folder() -> PathBuf {
-    let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
+    let base = config_folder().unwrap_or_else(std::env::temp_dir);
     let folder = base.join("wincast");
     let _ = std::fs::create_dir_all(&folder);
     folder

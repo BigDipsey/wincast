@@ -16,7 +16,6 @@ mod settings;
 mod snippets;
 mod system;
 mod units;
-mod walk;
 mod web;
 mod window_management;
 mod windows_settings;

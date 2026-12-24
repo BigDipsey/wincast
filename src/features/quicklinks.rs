@@ -51,12 +51,12 @@ fn wants_argument(entry: &Entry) -> bool {
 
 fn link(text: &str, argument: &str) -> String {
     let mut link = text.trim().to_string();
-    let is_file = link.contains(":\\") || link.starts_with(['\\', '~']);
+    let is_file = link.contains(":\\") || link.starts_with(['\\', '/', '~']);
     if !link.contains(':') && !is_file {
         link = format!("https://{link}");
     }
-    if let (Some(rest), Some(home)) = (link.strip_prefix('~'), std::env::var_os("USERPROFILE")) {
-        link = format!("{}{rest}", home.to_string_lossy());
+    if let (Some(rest), Some(home)) = (link.strip_prefix('~'), std::env::home_dir()) {
+        link = format!("{}{rest}", home.display());
     }
     let argument = if is_file { argument.to_string() } else { encode(argument) };
     PLACES.iter().fold(link, |link, place| link.replace(place, &argument))
@@ -148,5 +148,6 @@ mod tests {
     fn completes_addresses_but_not_files() {
         assert_eq!(link("github.com", ""), "https://github.com");
         assert_eq!(link("C:\\Users", ""), "C:\\Users");
+        assert_eq!(link("/home", ""), "/home");
     }
 }

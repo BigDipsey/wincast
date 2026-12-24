@@ -4,7 +4,7 @@ use std::rc::Rc;
 use gpui_kit::{Context, Window};
 
 use crate::core::{Action, Features, Item, ItemHandler, ItemSource, Kind, Launcher, Services, Setting, Shared, shared};
-use crate::features::walk::walk;
+use crate::platform::walk;
 use crate::platform::{AppSwitcher, app_switcher};
 use crate::ui::theme::*;
 
