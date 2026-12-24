@@ -1,4 +1,5 @@
 mod acting;
+mod capture;
 mod menu;
 mod navigation;
 mod selection;
@@ -8,7 +9,7 @@ use std::rc::Rc;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
 
-use crate::core::{Features, Item, Page, Services};
+use crate::core::{Features, Item, KeyCapture, Page, Services};
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Reveal {
@@ -27,6 +28,7 @@ pub struct Launcher {
     pub reveal: Reveal,
     pub scroll: ScrollHandle,
     pub menu: Option<usize>,
+    pub capture: Option<Rc<dyn KeyCapture>>,
     pub notice: Option<String>,
     _subscriptions: Vec<Subscription>,
 }
@@ -42,9 +44,14 @@ impl Launcher {
         });
         let focus = cx.observe_window_activation(window, |this, window, cx| {
             if !window.is_window_active() {
+                this.stop_capture();
                 this.hide(window);
                 cx.notify();
             }
+        });
+        let view = cx.weak_entity();
+        let keys = cx.intercept_keystrokes(move |event, window, cx| {
+            let _ = view.update(cx, |this, cx| this.intercept(&event.keystroke, window, cx));
         });
 
         let starts = std::mem::take(&mut features.starts);
@@ -58,8 +65,9 @@ impl Launcher {
             reveal: Reveal::No,
             scroll: ScrollHandle::new(),
             menu: None,
+            capture: None,
             notice: None,
-            _subscriptions: vec![typing, focus],
+            _subscriptions: vec![typing, focus, keys],
         };
         starts.into_iter().for_each(|start| start(&mut this, cx));
         this.update_placeholder(window, cx);
@@ -79,6 +87,7 @@ impl Launcher {
         let query = self.query(cx);
         let page = self.page.clone();
         self.results = page.find(&query, cx);
+        self.stop_capture();
         self.menu = None;
         self.selected = 0;
         self.reveal = Reveal::Up;
