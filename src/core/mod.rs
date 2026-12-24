@@ -9,7 +9,7 @@ mod services;
 pub use catalog::Catalog;
 pub use features::Features;
 pub use item::{Item, Kind};
-pub use launcher::Launcher;
+pub use launcher::{Launcher, Reveal};
 pub use page::Page;
 pub use search::Ranking;
 pub use services::Services;

@@ -1,14 +1,34 @@
+use gpui_kit::component::input::{IndentInline, MoveDown, MoveUp};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::core::Launcher;
-use crate::ui::header;
 use crate::ui::theme::*;
+use crate::ui::{header, list};
 
 impl Render for Launcher {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let frame = div().relative().size_full().flex().flex_col().overflow_hidden().rounded(px(CORNER));
         let frame = frame.bg(rgba(BG)).text_color(rgba(TEXT)).border_1().border_color(rgba(LINE));
-        frame.child(header::header(self))
+        with_keys(frame, cx).child(header::header(self)).child(body(self, cx).mb(px(48.)))
     }
+}
+
+fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Div {
+    let list = list::list(launcher, cx);
+    div().flex_1().min_h_0().flex().child(list.flex_1().min_w_0())
+}
+
+fn with_keys(frame: Div, cx: &mut Context<Launcher>) -> Div {
+    frame
+        .capture_action(cx.listener(|_, _: &IndentInline, _, cx| {
+            cx.stop_propagation();
+        }))
+        .capture_action(cx.listener(|launcher, _: &MoveUp, _, cx| select(launcher, false, cx)))
+        .capture_action(cx.listener(|launcher, _: &MoveDown, _, cx| select(launcher, true, cx)))
+}
+
+fn select(launcher: &mut Launcher, down: bool, cx: &mut Context<Launcher>) {
+    cx.stop_propagation();
+    launcher.select(down, cx);
 }
