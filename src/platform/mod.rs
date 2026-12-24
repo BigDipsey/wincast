@@ -7,6 +7,7 @@ mod icon_files;
 #[cfg(windows)]
 mod keyboard;
 mod previous_window;
+mod process;
 mod system_control;
 mod thumbnail;
 mod window;
@@ -21,6 +22,7 @@ pub use cloud_files::is_online_only;
 pub use hotkeys::{Hotkeys, LAUNCHER, pressed_hotkeys, pretty_keys};
 pub use icon_files::{IconFile, load_icons};
 pub use previous_window::{paste, remember_window};
+pub use process::is_only_instance;
 pub use system_control::{SystemAction, SystemControl, system_control};
 pub use thumbnail::{Thumbnail, load_thumbnail};
 pub use window::set_visible;
