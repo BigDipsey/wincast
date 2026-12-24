@@ -1,12 +1,14 @@
 use gpui_kit::Context;
 
 use crate::core::{Command, FALLBACK, Features, Item, Launcher, Page, Ranking, Services};
+use crate::features::favorites::Favorites;
 
 pub fn add(features: &mut Features, services: &Services) {
-    features.page(HomePage { services: services.clone() });
+    features.page(HomePage { favorites: Favorites::new(services), services: services.clone() });
 }
 
 struct HomePage {
+    favorites: Favorites,
     services: Services,
 }
 
@@ -26,7 +28,10 @@ impl Page for HomePage {
 
 impl HomePage {
     fn start(&self) -> Vec<Item> {
-        self.commands("Suggestions", |command| command.is_suggested)
+        let mut rows = self.favorites.items();
+        let suggestions = self.commands("Suggestions", |command| command.is_suggested);
+        rows.extend(suggestions.into_iter().filter(|item| !self.favorites.contains(item)));
+        rows
     }
 
     fn search(&self, query: &str) -> Vec<Item> {

@@ -54,6 +54,18 @@ impl Catalog {
         found
     }
 
+    pub fn find_by_ids(&self, ids: &[String]) -> Vec<Item> {
+        let mut found = vec![None; ids.len()];
+        if !ids.is_empty() {
+            self.visit(&mut |item, _| {
+                if let Some(at) = ids.iter().position(|id| item.path.as_os_str() == id.as_str()) {
+                    found[at].get_or_insert_with(|| item.clone());
+                }
+            });
+        }
+        found.into_iter().flatten().collect()
+    }
+
     pub fn answers(&self, query: &str) -> Vec<Item> {
         self.answers.iter().filter_map(|source| source.answer(query)).collect()
     }
