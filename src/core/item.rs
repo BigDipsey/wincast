@@ -11,6 +11,7 @@ pub enum Kind {
     File,
     Web,
     Calc,
+    Clip,
     Setting,
     Hotkey,
 }
@@ -29,6 +30,7 @@ impl Kind {
             Kind::File => ("Files", "File", ("file-text", BLUE)),
             Kind::Web => ("Web", "Web", ("globe", BLUE)),
             Kind::Calc => ("Calculator", "", ("calculator", ORANGE)),
+            Kind::Clip => ("Clipboard History", "", ("clipboard", GRAY)),
             Kind::Setting => ("Settings", "", ("settings", GRAY)),
             Kind::Hotkey => ("Hotkeys", "", ("keyboard", GRAY)),
         };
@@ -60,6 +62,7 @@ pub struct Item {
     pub has_file_icon: bool,
     pub is_card: bool,
     pub can_have_hotkey: bool,
+    pub swatch: Option<u32>,
     pub key: String,
 }
 
@@ -81,6 +84,7 @@ impl Item {
             has_file_icon: false,
             is_card: false,
             can_have_hotkey: true,
+            swatch: None,
         }
     }
 

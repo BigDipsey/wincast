@@ -1,5 +1,6 @@
 mod apps;
 mod calculator;
+mod clipboard;
 mod commands;
 mod files;
 mod home;
@@ -21,6 +22,7 @@ pub fn all(services: &Services) -> Features {
     web::add(&mut features, services);
     calculator::add(&mut features, services);
     units::add(services);
+    clipboard::add(&mut features, services);
     settings::add(&mut features, services);
     hotkeys::add(&mut features, services);
     settings::add_actions(&mut features);

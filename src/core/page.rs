@@ -2,13 +2,25 @@ use std::path::PathBuf;
 
 use gpui_kit::*;
 
-use crate::core::{Icon, Item, Launcher};
+use crate::core::{Icon, Item, Launcher, hex_color};
+
+const LONGEST_PREVIEW: usize = 3000;
 
 pub enum PreviewContent {
     Text(String),
+    Color(u32),
     Picture { path: PathBuf, is_video: bool },
     Loading,
     Nothing(Icon),
+}
+
+impl PreviewContent {
+    pub fn of_text(text: &str) -> Self {
+        match hex_color(text) {
+            Some(color) => PreviewContent::Color(color),
+            None => PreviewContent::Text(text.chars().take(LONGEST_PREVIEW).collect()),
+        }
+    }
 }
 
 pub struct Preview {

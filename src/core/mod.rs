@@ -1,4 +1,5 @@
 mod catalog;
+mod color;
 mod commands;
 mod features;
 mod handler;
@@ -11,6 +12,7 @@ mod services;
 mod settings;
 
 pub use catalog::{AnswerSource, Catalog, ItemSource};
+pub use color::hex_color;
 pub use commands::{Command, CommandHandler, CommandList, CommandSource, FALLBACK};
 pub use features::Features;
 pub use handler::{Action, ActionProvider, ItemHandler};

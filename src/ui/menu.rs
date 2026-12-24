@@ -24,7 +24,7 @@ pub fn menu(launcher: &Launcher, highlighted: usize, cx: &mut Context<Launcher>)
 }
 
 fn row(at: usize, action: Action, is_highlighted: bool, cx: &mut Context<Launcher>) -> Stateful<Div> {
-    let (text, icon) = (TEXT, SOFT);
+    let (text, icon) = if action.is_destructive { (RED, RED) } else { (TEXT, SOFT) };
     div()
         .id(("action", at))
         .flex()

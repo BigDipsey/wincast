@@ -39,6 +39,7 @@ fn content(content: PreviewContent) -> Div {
     let center = div().size_full().flex().flex_col().items_center().justify_center().gap_2().text_color(rgba(MUTED));
     match content {
         PreviewContent::Text(text) => div().size_full().overflow_hidden().child(text),
+        PreviewContent::Color(color) => div().size_full().rounded(px(10.)).bg(rgba(color)),
         PreviewContent::Picture { path, is_video } => {
             let picture = img(path).max_w_full().max_h_full().object_fit(ObjectFit::ScaleDown).rounded(px(10.));
             center.relative().child(picture).when(is_video, |center| center.child(play_button()))

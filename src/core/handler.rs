@@ -11,6 +11,7 @@ type RunAction = Rc<dyn Fn(&mut Launcher, &mut Window, &mut Context<Launcher>)>;
 pub struct Action {
     pub name: &'static str,
     pub icon: &'static str,
+    pub is_destructive: bool,
     pub run: RunAction,
 }
 
@@ -20,7 +21,12 @@ impl Action {
         icon: &'static str,
         run: impl Fn(&mut Launcher, &mut Window, &mut Context<Launcher>) + 'static,
     ) -> Self {
-        Action { name, icon, run: Rc::new(run) }
+        Action { name, icon, is_destructive: false, run: Rc::new(run) }
+    }
+
+    pub fn destructive(mut self) -> Self {
+        self.is_destructive = true;
+        self
     }
 
     pub fn show_in_explorer(path: &Path) -> Self {

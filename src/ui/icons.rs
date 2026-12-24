@@ -32,6 +32,9 @@ impl Icons {
         if let Some(Some(png)) = self.0.get(&item.path) {
             return square.child(img(png.clone()).size(px(size)));
         }
-        tile(item.icon, size)
+        match item.swatch {
+            Some(color) => square.rounded(px(size * 0.24)).border_1().border_color(rgba(LINE)).bg(rgba(color)),
+            None => tile(item.icon, size),
+        }
     }
 }
