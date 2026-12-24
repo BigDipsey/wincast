@@ -3,7 +3,6 @@ use std::rc::Rc;
 use crate::platform::window_layout::Placement;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-#[cfg_attr(not(windows), allow(dead_code))]
 pub enum WindowAction {
     Place(Placement),
     Maximize,
@@ -21,17 +20,7 @@ pub fn window_control() -> Rc<dyn WindowControl> {
     #[cfg(windows)]
     return Rc::new(windows::WindowsWindows::default());
     #[cfg(not(windows))]
-    return Rc::new(Unsupported);
-}
-
-#[cfg(not(windows))]
-struct Unsupported;
-
-#[cfg(not(windows))]
-impl WindowControl for Unsupported {
-    fn run(&self, _: WindowAction) -> Result<(), String> {
-        Err("This only works on Windows".to_string())
-    }
+    return Rc::new(crate::platform::linux::window_control::X11WindowControl::default());
 }
 
 #[cfg(windows)]

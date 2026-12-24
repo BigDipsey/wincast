@@ -17,7 +17,6 @@ mod thumbnail;
 mod walk;
 mod window;
 mod window_control;
-#[cfg_attr(not(windows), allow(dead_code))]
 mod window_layout;
 
 pub use app_switcher::{AppSwitcher, app_switcher};
