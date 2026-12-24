@@ -2,6 +2,7 @@
 
 mod app;
 mod core;
+mod storage;
 mod ui;
 
 fn main() {
