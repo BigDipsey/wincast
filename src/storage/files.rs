@@ -20,6 +20,10 @@ pub fn write(file: &str, text: &str) {
     }
 }
 
+pub fn remove(file: &str) {
+    let _ = std::fs::remove_file(folder().join(file));
+}
+
 pub fn read_json<T: DeserializeOwned + Default>(file: &str) -> Option<T> {
     let text = read(file)?;
     Some(serde_json::from_str(&text).unwrap_or_else(|error| {

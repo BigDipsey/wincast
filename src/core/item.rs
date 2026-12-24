@@ -7,6 +7,7 @@ pub type Icon = (&'static str, u32);
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Kind {
     Command,
+    Setting,
 }
 
 pub struct KindInfo {
@@ -19,9 +20,18 @@ impl Kind {
     pub fn info(self) -> KindInfo {
         let (section, label, icon) = match self {
             Kind::Command => ("Commands", "Command", ("terminal", GRAY)),
+            Kind::Setting => ("Settings", "", ("settings", GRAY)),
         };
         KindInfo { section, label, icon }
     }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Trailing {
+    Label,
+    Switch(bool),
+    Choice,
+    Open,
 }
 
 #[derive(Clone)]
@@ -33,6 +43,8 @@ pub struct Item {
     pub section: &'static str,
     pub icon: Icon,
     pub words: &'static str,
+    pub setting: Option<&'static str>,
+    pub trailing: Trailing,
     pub key: String,
 }
 
@@ -48,6 +60,8 @@ impl Item {
             section: info.section,
             icon: info.icon,
             words: "",
+            setting: None,
+            trailing: Trailing::Label,
         }
     }
 

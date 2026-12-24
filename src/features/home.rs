@@ -30,18 +30,20 @@ impl HomePage {
     }
 
     fn search(&self, query: &str) -> Vec<Item> {
-        let usage = self.services.usage.borrow();
+        let (settings, usage) = (self.services.settings.borrow(), self.services.usage.borrow());
         let catalog = self.services.catalog.borrow();
         let mut ranking = Ranking::new(query, &usage);
         catalog.visit(&mut |item, bonus| {
-            ranking.offer(item, bonus);
+            if settings.allows(item) {
+                ranking.offer(item, bonus);
+            }
         });
         ranking.finish()
     }
 
     fn commands(&self, section: &'static str, wanted: impl Fn(&Command) -> bool) -> Vec<Item> {
-        let commands = self.services.commands.borrow();
-        let found = commands.all().iter().filter(|command| wanted(command));
+        let (settings, commands) = (self.services.settings.borrow(), self.services.commands.borrow());
+        let found = commands.all().iter().filter(|command| wanted(command) && settings.allows(&command.item));
         found.map(|command| Item { section, ..command.item.clone() }).collect()
     }
 }

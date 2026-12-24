@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use crate::core::{Catalog, CommandList};
+use crate::core::{Catalog, CommandList, SettingList};
 use crate::platform::Hotkeys;
 use crate::storage::{Settings, Usage};
 
@@ -18,12 +18,14 @@ pub struct Services {
     pub catalog: Shared<Catalog>,
     pub commands: Shared<CommandList>,
     pub hotkeys: Shared<Hotkeys>,
+    pub setting_list: Shared<SettingList>,
 }
 
 impl Services {
     pub fn load() -> Self {
         let settings = shared(Settings::load());
         Services {
+            setting_list: shared(SettingList::new(settings.clone())),
             settings,
             usage: shared(Usage::load()),
             catalog: shared(Catalog::default()),

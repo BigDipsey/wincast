@@ -1,6 +1,7 @@
 mod commands;
 mod home;
 mod quit;
+mod settings;
 
 use crate::core::{Features, Services};
 
@@ -8,6 +9,8 @@ pub fn all(services: &Services) -> Features {
     let mut features = Features::default();
     home::add(&mut features, services);
     commands::add(&mut features, services);
+    settings::add(&mut features, services);
+    settings::add_actions(&mut features);
     quit::add(&mut features, services);
     features
 }

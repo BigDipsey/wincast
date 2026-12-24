@@ -28,6 +28,11 @@ impl Command {
         Self::new(name, icon, words, move |text, launcher, window, cx| launcher.go_to(page, text, window, cx))
     }
 
+    pub fn setting(mut self, setting: &'static str) -> Self {
+        self.item.setting = Some(setting);
+        self
+    }
+
     pub fn not_suggested(mut self) -> Self {
         self.is_suggested = false;
         self

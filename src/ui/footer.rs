@@ -41,6 +41,12 @@ pub fn menu_button(cx: &mut Context<Launcher>) -> Stateful<Div> {
         .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(cx)))
 }
 
+pub fn status(launcher: &Launcher) -> Option<Div> {
+    let text = div().max_w(px(400.)).truncate().child(launcher.notice.clone()?);
+    let place = div().absolute().bottom(px(8.)).left(px(54.)).h(px(36.)).flex().items_center();
+    Some(place.text_xs().text_color(rgba(MUTED)).child(text))
+}
+
 pub fn fade(width: f32) -> Div {
     let (clear, solid) = (rgba(BG & 0xffffff00), rgba(BG | 0xff));
     let gradient = linear_gradient(180., linear_color_stop(clear, 0.), linear_color_stop(solid, 1.));

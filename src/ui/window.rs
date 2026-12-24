@@ -6,10 +6,10 @@ use crate::core::Launcher;
 use crate::ui::theme::*;
 use crate::ui::{footer, header, list, menu};
 
-actions!(wincast, [ToggleActions]);
+actions!(wincast, [ToggleActions, OpenSettings]);
 
 pub fn key_bindings() -> Vec<KeyBinding> {
-    vec![KeyBinding::new("ctrl-k", ToggleActions, None)]
+    vec![KeyBinding::new("ctrl-k", ToggleActions, None), KeyBinding::new("ctrl-,", OpenSettings, None)]
 }
 
 impl Render for Launcher {
@@ -21,6 +21,7 @@ impl Render for Launcher {
             .child(body(self, cx).mb(px(48.)))
             .child(footer::fade(WIDTH))
             .child(footer::menu_button(cx))
+            .children(footer::status(self))
             .children(footer::bar(self, cx))
             .children(self.menu.map(|highlighted| menu::menu(self, highlighted, cx)))
     }
@@ -34,6 +35,9 @@ fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Div {
 fn with_keys(frame: Div, cx: &mut Context<Launcher>) -> Div {
     frame
         .on_action(cx.listener(|launcher, _: &ToggleActions, _, cx| launcher.toggle_menu(cx)))
+        .on_action(
+            cx.listener(|launcher, _: &OpenSettings, window, cx| launcher.go_to("Settings", String::new(), window, cx)),
+        )
         .capture_action(cx.listener(|launcher, _: &Escape, window, cx| {
             cx.stop_propagation();
             launcher.back(window, cx);

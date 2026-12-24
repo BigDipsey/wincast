@@ -27,6 +27,7 @@ pub struct Launcher {
     pub reveal: Reveal,
     pub scroll: ScrollHandle,
     pub menu: Option<usize>,
+    pub notice: Option<String>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -57,6 +58,7 @@ impl Launcher {
             reveal: Reveal::No,
             scroll: ScrollHandle::new(),
             menu: None,
+            notice: None,
             _subscriptions: vec![typing, focus],
         };
         starts.into_iter().for_each(|start| start(&mut this, cx));
@@ -81,5 +83,12 @@ impl Launcher {
         self.selected = 0;
         self.reveal = Reveal::Up;
         cx.notify();
+    }
+
+    pub fn refresh_and_select(&mut self, wanted: impl Fn(&Item) -> bool, cx: &mut Context<Self>) {
+        let old = self.selected;
+        self.refresh(cx);
+        self.selected = self.results.iter().position(wanted).unwrap_or(old);
+        self.reveal = Reveal::No;
     }
 }

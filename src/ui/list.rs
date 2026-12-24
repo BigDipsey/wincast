@@ -1,7 +1,7 @@
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use crate::core::{Item, Launcher, Reveal};
+use crate::core::{Item, Launcher, Reveal, Trailing};
 use crate::ui::theme::*;
 
 pub fn list(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Stateful<Div> {
@@ -67,11 +67,21 @@ fn row(launcher: &Launcher, index: usize, item: &Item, cx: &mut Context<Launcher
         .on_click(cx.listener(move |launcher, _, window, cx| open(launcher, index, window, cx)))
         .child(tile(item.icon, 26.))
         .child(name)
-        .child(div().text_xs().text_color(rgba(MUTED)).child(item.kind.info().label))
+        .child(trailing(item))
 }
 
 fn open(launcher: &mut Launcher, index: usize, window: &mut Window, cx: &mut Context<Launcher>) {
     launcher.menu = None;
     launcher.selected = index;
     launcher.submit(window, cx);
+}
+
+fn trailing(item: &Item) -> Div {
+    let end = div().flex().flex_shrink_0().items_center().gap_1().text_xs().text_color(rgba(MUTED));
+    match item.trailing {
+        Trailing::Switch(on) => end.child(switch(on)),
+        Trailing::Open => end.child(symbol("chevron-right").size(px(14.))),
+        Trailing::Choice => end.child(item.description.clone()).child(symbol("chevrons-up-down").size(px(12.))),
+        Trailing::Label => end.child(div().ml_1().child(item.kind.info().label)),
+    }
 }

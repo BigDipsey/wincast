@@ -1,0 +1,103 @@
+use std::rc::Rc;
+
+use gpui_kit::*;
+
+use crate::core::{Icon, Item, Kind, Launcher, Shared, Trailing};
+use crate::storage::Settings;
+
+const SECTIONS: [&str; 6] = ["General", "Launcher", "File Search", "Clipboard & Emoji", "AI", "Files"];
+const ON_OFF: [&str; 2] = ["On", "Off"];
+
+type Run = Rc<dyn Fn(&mut Launcher, &mut Context<Launcher>) -> Result<Option<String>, String>>;
+
+#[derive(Clone)]
+enum Behavior {
+    Choice { choices: Vec<&'static str>, default: &'static str },
+    Action(Run),
+}
+
+#[derive(Clone)]
+pub struct Setting {
+    pub section: &'static str,
+    pub name: &'static str,
+    icon: Icon,
+    behavior: Behavior,
+}
+
+impl Setting {
+    pub fn choice(section: &'static str, name: &'static str, icon: Icon, choices: &[&'static str]) -> Self {
+        let behavior = Behavior::Choice { choices: choices.to_vec(), default: choices[0] };
+        Setting { section, name, icon, behavior }
+    }
+
+    pub fn switch(section: &'static str, name: &'static str, icon: Icon) -> Self {
+        Self::choice(section, name, icon, &ON_OFF)
+    }
+
+    pub fn action(
+        section: &'static str,
+        name: &'static str,
+        icon: Icon,
+        run: impl Fn(&mut Launcher, &mut Context<Launcher>) -> Result<Option<String>, String> + 'static,
+    ) -> Self {
+        Setting { section, name, icon, behavior: Behavior::Action(Rc::new(run)) }
+    }
+
+    pub fn change(&self, launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Result<Option<String>, String> {
+        match &self.behavior {
+            Behavior::Action(run) => run(launcher, cx),
+            Behavior::Choice { choices, default } => {
+                let settings = launcher.services.settings.clone();
+                let old = settings.borrow().get(self.name, default).to_string();
+                let at = choices.iter().position(|choice| *choice == old).unwrap_or(0);
+                let new = choices[(at + 1) % choices.len()];
+                settings.borrow_mut().set(self.name, new);
+                Ok(None)
+            }
+        }
+    }
+
+    fn row(&self, settings: &Settings) -> Item {
+        let mut row = Item::new(Kind::Setting, self.name, "");
+        row.section = self.section;
+        row.icon = self.icon;
+        row.trailing = match &self.behavior {
+            Behavior::Action(_) => Trailing::Open,
+            Behavior::Choice { choices, default, .. } => {
+                row.description = settings.get(self.name, default).to_string();
+                if *choices == ON_OFF { Trailing::Switch(row.description == "On") } else { Trailing::Choice }
+            }
+        };
+        row
+    }
+}
+
+pub struct SettingList {
+    values: Shared<Settings>,
+    list: Vec<Setting>,
+}
+
+impl SettingList {
+    pub fn new(values: Shared<Settings>) -> Self {
+        SettingList { values, list: Vec::new() }
+    }
+
+    pub fn add(&mut self, setting: Setting) {
+        self.list.push(setting);
+        self.list.sort_by_key(|setting| SECTIONS.iter().position(|section| *section == setting.section));
+    }
+
+    pub fn get(&self, name: &str) -> Option<Setting> {
+        self.list.iter().find(|setting| setting.name == name).cloned()
+    }
+
+    pub fn rows(&self, query: &str) -> Vec<Item> {
+        let query = query.trim().to_lowercase();
+        let values = self.values.borrow();
+        let found = self
+            .list
+            .iter()
+            .filter(|setting| format!("{} {}", setting.section, setting.name).to_lowercase().contains(&query));
+        found.map(|setting| setting.row(&values)).collect()
+    }
+}

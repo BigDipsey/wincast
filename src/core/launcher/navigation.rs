@@ -27,7 +27,7 @@ impl Launcher {
     }
 
     pub fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let closes = false;
+        let closes = self.services.settings.borrow().get("Escape key", "Go back") == "Close";
         if self.close_popups(cx) {
             return;
         }

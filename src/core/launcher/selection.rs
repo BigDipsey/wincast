@@ -5,6 +5,7 @@ use crate::core::Launcher;
 
 impl Launcher {
     pub fn select(&mut self, down: bool, cx: &mut Context<Self>) {
+        self.notice = None;
         if let Some(entry) = self.menu {
             self.menu = Some(next(entry, self.actions().len(), down));
             return cx.notify();

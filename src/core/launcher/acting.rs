@@ -37,4 +37,9 @@ impl Launcher {
     pub fn hide(&self, window: &mut Window) {
         platform::set_visible(window, false);
     }
+
+    pub fn say(&mut self, notice: impl Into<String>, cx: &mut Context<Self>) {
+        self.notice = Some(notice.into());
+        cx.notify();
+    }
 }

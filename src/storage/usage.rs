@@ -21,4 +21,9 @@ impl Usage {
         *self.0.entry(path.to_string_lossy().into_owned()).or_insert(0) += 1;
         files::write_json(FILE, &self.0);
     }
+
+    pub fn clear(&mut self) {
+        self.0.clear();
+        files::remove(FILE);
+    }
 }

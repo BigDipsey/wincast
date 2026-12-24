@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+use crate::core::Item;
 use crate::storage::files;
 
 const FILE: &str = "settings.json";
@@ -14,6 +15,14 @@ impl Settings {
 
     pub fn get<'a>(&'a self, name: &str, default: &'a str) -> &'a str {
         self.0.get(name).map(String::as_str).unwrap_or(default)
+    }
+
+    pub fn is_on(&self, name: &str) -> bool {
+        self.get(name, "On") == "On"
+    }
+
+    pub fn allows(&self, item: &Item) -> bool {
+        item.setting.is_none_or(|setting| self.is_on(setting))
     }
 
     pub fn set(&mut self, name: &str, value: &str) {
