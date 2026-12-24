@@ -9,6 +9,7 @@ pub enum Kind {
     Command,
     App,
     File,
+    Calc,
     Setting,
     Hotkey,
 }
@@ -25,6 +26,7 @@ impl Kind {
             Kind::Command => ("Commands", "Command", ("terminal", GRAY)),
             Kind::App => ("Applications", "Application", ("app-window", GRAY)),
             Kind::File => ("Files", "File", ("file-text", BLUE)),
+            Kind::Calc => ("Calculator", "", ("calculator", ORANGE)),
             Kind::Setting => ("Settings", "", ("settings", GRAY)),
             Kind::Hotkey => ("Hotkeys", "", ("keyboard", GRAY)),
         };
@@ -54,6 +56,7 @@ pub struct Item {
     pub setting: Option<&'static str>,
     pub trailing: Trailing,
     pub has_file_icon: bool,
+    pub is_card: bool,
     pub can_have_hotkey: bool,
     pub key: String,
 }
@@ -74,6 +77,7 @@ impl Item {
             setting: None,
             trailing: Trailing::Label,
             has_file_icon: false,
+            is_card: false,
             can_have_hotkey: true,
         }
     }

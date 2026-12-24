@@ -5,6 +5,8 @@ use crate::core::{Item, Launcher, Reveal, Trailing};
 use crate::platform::pretty_keys;
 use crate::ui::theme::*;
 
+const CARD_SELECTED: u32 = 0xffffff24;
+
 pub fn list(launcher: &mut Launcher, is_narrow: bool, cx: &mut Context<Launcher>) -> Stateful<Div> {
     let mut rows = Vec::new();
     let mut section = "";
@@ -17,7 +19,8 @@ pub fn list(launcher: &mut Launcher, is_narrow: bool, cx: &mut Context<Launcher>
         if index == launcher.selected {
             selected_row = rows.len();
         }
-        let row = row(launcher, index, item, is_narrow, cx);
+        let row =
+            if item.is_card { card(launcher, index, item, cx) } else { row(launcher, index, item, is_narrow, cx) };
         rows.push(row.into_any_element());
     }
     if rows.is_empty() {
@@ -105,4 +108,26 @@ fn hotkey(launcher: &Launcher, item: &Item) -> Vec<Div> {
 
 fn keys(text: &str) -> Vec<Div> {
     text.split(" + ").map(|name| key(name.to_string())).collect()
+}
+
+fn card(launcher: &Launcher, index: usize, item: &Item, cx: &mut Context<Launcher>) -> Stateful<Div> {
+    let side = |text: &str, label: &'static str| {
+        let label = div().px_2().rounded(px(5.)).bg(rgba(SELECTED)).text_xs().text_color(rgba(MUTED)).child(label);
+        let text = div().max_w_full().truncate().text_xl().font_weight(FontWeight::SEMIBOLD).child(text.to_string());
+        div().flex_1().min_w_0().flex().flex_col().items_center().gap_2().child(text).child(label)
+    };
+    let color = if index == launcher.selected { CARD_SELECTED } else { CELL };
+    div()
+        .id(index)
+        .flex()
+        .flex_shrink_0()
+        .items_center()
+        .h(px(100.))
+        .px_4()
+        .rounded(px(10.))
+        .bg(rgba(color))
+        .on_click(cx.listener(move |launcher, _, window, cx| open(launcher, index, window, cx)))
+        .child(side(&item.name, "Question"))
+        .child(symbol("arrow-right").size(px(16.)).text_color(rgba(FAINT)))
+        .child(side(&item.description, "Answer"))
 }

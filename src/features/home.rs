@@ -38,7 +38,9 @@ impl HomePage {
                 ranking.offer(item, bonus);
             }
         });
-        let mut rows = ranking.finish();
+        let mut rows = catalog.answers(query);
+        rows.retain(|item| settings.allows(item));
+        rows.extend(ranking.finish());
         rows.extend(self.commands(FALLBACK, |command| command.is_fallback));
         rows
     }

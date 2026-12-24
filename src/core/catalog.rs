@@ -14,14 +14,23 @@ pub trait ItemSource {
     }
 }
 
+pub trait AnswerSource {
+    fn answer(&self, query: &str) -> Option<Item>;
+}
+
 #[derive(Default)]
 pub struct Catalog {
     sources: Vec<Rc<dyn ItemSource>>,
+    answers: Vec<Rc<dyn AnswerSource>>,
 }
 
 impl Catalog {
     pub fn add(&mut self, source: impl ItemSource + 'static) {
         self.sources.push(Rc::new(source));
+    }
+
+    pub fn add_answers(&mut self, answers: impl AnswerSource + 'static) {
+        self.answers.push(Rc::new(answers));
     }
 
     pub fn visit(&self, visit: &mut dyn FnMut(&Item, i32)) {
@@ -43,5 +52,9 @@ impl Catalog {
             }
         });
         found
+    }
+
+    pub fn answers(&self, query: &str) -> Vec<Item> {
+        self.answers.iter().filter_map(|source| source.answer(query)).collect()
     }
 }

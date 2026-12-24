@@ -10,7 +10,7 @@ mod search;
 mod services;
 mod settings;
 
-pub use catalog::{Catalog, ItemSource};
+pub use catalog::{AnswerSource, Catalog, ItemSource};
 pub use commands::{Command, CommandHandler, CommandList, CommandSource, FALLBACK};
 pub use features::Features;
 pub use handler::{Action, ActionProvider, ItemHandler};
