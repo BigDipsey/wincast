@@ -71,6 +71,7 @@ fn row(launcher: &Launcher, index: usize, item: &Item, cx: &mut Context<Launcher
 }
 
 fn open(launcher: &mut Launcher, index: usize, window: &mut Window, cx: &mut Context<Launcher>) {
+    launcher.menu = None;
     launcher.selected = index;
     launcher.submit(window, cx);
 }

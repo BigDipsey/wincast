@@ -1,0 +1,43 @@
+use gpui_kit::prelude::*;
+use gpui_kit::*;
+
+use crate::core::{Action, Launcher};
+use crate::ui::theme::*;
+
+pub fn menu(launcher: &Launcher, highlighted: usize, cx: &mut Context<Launcher>) -> Div {
+    let actions = launcher.actions().into_iter().enumerate();
+    let rows: Vec<_> = actions.map(|(at, action)| row(at, action, at == highlighted, cx)).collect();
+    div()
+        .absolute()
+        .bottom(px(52.))
+        .right(px(8.))
+        .w(px(280.))
+        .p(px(6.))
+        .rounded(px(16.))
+        .shadow_lg()
+        .bg(rgba(PILL))
+        .border_1()
+        .border_color(rgba(LINE))
+        .text_sm()
+        .occlude()
+        .children(rows)
+}
+
+fn row(at: usize, action: Action, is_highlighted: bool, cx: &mut Context<Launcher>) -> Stateful<Div> {
+    let (text, icon) = (TEXT, SOFT);
+    div()
+        .id(("action", at))
+        .flex()
+        .items_center()
+        .gap(px(10.))
+        .h(px(34.))
+        .px(px(10.))
+        .rounded(px(10.))
+        .text_color(rgba(text))
+        .when(is_highlighted, |row| row.bg(rgba(SELECTED)))
+        .hover(|row| row.bg(rgba(SELECTED)))
+        .child(symbol(action.icon).size(px(15.)).text_color(rgba(icon)))
+        .child(div().flex_1().child(action.name))
+        .when(at == 0, |row| row.child(key_icon("corner-down-left")))
+        .on_click(cx.listener(move |launcher, _, window, cx| launcher.run_action(at, window, cx)))
+}

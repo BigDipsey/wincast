@@ -1,4 +1,5 @@
 mod acting;
+mod menu;
 mod navigation;
 mod selection;
 
@@ -25,6 +26,7 @@ pub struct Launcher {
     pub selected: usize,
     pub reveal: Reveal,
     pub scroll: ScrollHandle,
+    pub menu: Option<usize>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -48,6 +50,7 @@ impl Launcher {
             selected: 0,
             reveal: Reveal::No,
             scroll: ScrollHandle::new(),
+            menu: None,
             _subscriptions: vec![typing],
         };
         starts.into_iter().for_each(|start| start(&mut this, cx));
@@ -68,6 +71,7 @@ impl Launcher {
         let query = self.query(cx);
         let page = self.page.clone();
         self.results = page.find(&query, cx);
+        self.menu = None;
         self.selected = 0;
         self.reveal = Reveal::Up;
         cx.notify();

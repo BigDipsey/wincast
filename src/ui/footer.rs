@@ -13,8 +13,32 @@ pub fn bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
         .child(div().font_weight(FontWeight::SEMIBOLD).child(launcher.primary()?))
         .child(key_icon("corner-down-left"))
         .on_click(cx.listener(|launcher, _, window, cx| launcher.submit(window, cx)));
+    let actions = div()
+        .id("actions")
+        .flex()
+        .items_center()
+        .gap_1()
+        .child(div().mr_1().text_color(rgba(MUTED)).child("Actions"))
+        .child(key("Ctrl"))
+        .child(key("K"))
+        .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(cx)));
     let bar = pill(div().right(px(8.))).px_3().items_center().gap_4().text_xs().child(open);
-    Some(bar)
+    Some(bar.child(actions))
+}
+
+pub fn menu_button(cx: &mut Context<Launcher>) -> Stateful<Div> {
+    let line = |width: f32| div().w(px(width)).h(px(1.5)).rounded_full().bg(rgba(MUTED));
+    pill(div().left(px(8.)))
+        .id("menu")
+        .flex_col()
+        .justify_center()
+        .gap(px(4.))
+        .pl(px(10.))
+        .w(px(36.))
+        .hover(|button| button.bg(rgba(PILL_HOVER)))
+        .child(line(14.))
+        .child(line(9.))
+        .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(cx)))
 }
 
 pub fn fade(width: f32) -> Div {

@@ -3,7 +3,7 @@ use std::rc::Rc;
 
 use gpui_kit::*;
 
-use crate::core::{ItemHandler, Kind, Launcher, Page};
+use crate::core::{ActionProvider, ItemHandler, Kind, Launcher, Page};
 
 type Start = Box<dyn FnOnce(&mut Launcher, &mut Context<Launcher>)>;
 
@@ -11,6 +11,7 @@ type Start = Box<dyn FnOnce(&mut Launcher, &mut Context<Launcher>)>;
 pub struct Features {
     pub pages: Vec<Rc<dyn Page>>,
     pub handlers: HashMap<Kind, Rc<dyn ItemHandler>>,
+    pub actions: Vec<Rc<dyn ActionProvider>>,
     pub starts: Vec<Start>,
 }
 
@@ -21,6 +22,10 @@ impl Features {
 
     pub fn handler(&mut self, kind: Kind, handler: impl ItemHandler + 'static) {
         self.handlers.insert(kind, Rc::new(handler));
+    }
+
+    pub fn actions(&mut self, provider: impl ActionProvider + 'static) {
+        self.actions.push(Rc::new(provider));
     }
 
     pub fn on_start(&mut self, start: impl FnOnce(&mut Launcher, &mut Context<Launcher>) + 'static) {

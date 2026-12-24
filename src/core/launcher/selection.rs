@@ -5,6 +5,10 @@ use crate::core::Launcher;
 
 impl Launcher {
     pub fn select(&mut self, down: bool, cx: &mut Context<Self>) {
+        if let Some(entry) = self.menu {
+            self.menu = Some(next(entry, self.actions().len(), down));
+            return cx.notify();
+        }
         self.selected = next(self.selected, self.results.len(), down);
         self.reveal = if down && self.selected > 0 { Reveal::Down } else { Reveal::Up };
         cx.notify();

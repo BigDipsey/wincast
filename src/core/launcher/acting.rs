@@ -4,6 +4,9 @@ use crate::core::{Item, Launcher};
 
 impl Launcher {
     pub fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(entry) = self.menu {
+            return self.run_action(entry, window, cx);
+        }
         if let Some(item) = self.current().cloned() {
             self.run(&item, window, cx);
         }

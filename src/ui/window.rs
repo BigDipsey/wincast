@@ -4,7 +4,13 @@ use gpui_kit::*;
 
 use crate::core::Launcher;
 use crate::ui::theme::*;
-use crate::ui::{footer, header, list};
+use crate::ui::{footer, header, list, menu};
+
+actions!(wincast, [ToggleActions]);
+
+pub fn key_bindings() -> Vec<KeyBinding> {
+    vec![KeyBinding::new("ctrl-k", ToggleActions, None)]
+}
 
 impl Render for Launcher {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -14,7 +20,9 @@ impl Render for Launcher {
             .child(header::header(self))
             .child(body(self, cx).mb(px(48.)))
             .child(footer::fade(WIDTH))
+            .child(footer::menu_button(cx))
             .children(footer::bar(self, cx))
+            .children(self.menu.map(|highlighted| menu::menu(self, highlighted, cx)))
     }
 }
 
@@ -25,6 +33,7 @@ fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Div {
 
 fn with_keys(frame: Div, cx: &mut Context<Launcher>) -> Div {
     frame
+        .on_action(cx.listener(|launcher, _: &ToggleActions, _, cx| launcher.toggle_menu(cx)))
         .capture_action(cx.listener(|_, _: &IndentInline, _, cx| {
             cx.stop_propagation();
         }))

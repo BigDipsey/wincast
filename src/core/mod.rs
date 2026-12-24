@@ -9,7 +9,7 @@ mod services;
 
 pub use catalog::Catalog;
 pub use features::Features;
-pub use handler::ItemHandler;
+pub use handler::{Action, ActionProvider, ItemHandler};
 pub use item::{Item, Kind};
 pub use launcher::{Launcher, Reveal};
 pub use page::Page;
