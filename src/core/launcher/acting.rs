@@ -17,7 +17,7 @@ impl Launcher {
 
     pub fn run(&mut self, item: &Item, window: &mut Window, cx: &mut Context<Self>) {
         let Some(handler) = self.features.handlers.get(&item.kind).cloned() else { return };
-        if handler.is_permanent() {
+        if handler.counts_usage() {
             self.services.usage.borrow_mut().add(&item.path);
         }
         handler.run(item, self, window, cx);

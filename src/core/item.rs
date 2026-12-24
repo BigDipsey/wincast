@@ -12,6 +12,7 @@ pub enum Kind {
     Web,
     Calc,
     Clip,
+    Emoji,
     Setting,
     Hotkey,
 }
@@ -31,6 +32,7 @@ impl Kind {
             Kind::Web => ("Web", "Web", ("globe", BLUE)),
             Kind::Calc => ("Calculator", "", ("calculator", ORANGE)),
             Kind::Clip => ("Clipboard History", "", ("clipboard", GRAY)),
+            Kind::Emoji => ("Emoji & Symbols", "", ("face-slightly-smiling", YELLOW)),
             Kind::Setting => ("Settings", "", ("settings", GRAY)),
             Kind::Hotkey => ("Hotkeys", "", ("keyboard", GRAY)),
         };

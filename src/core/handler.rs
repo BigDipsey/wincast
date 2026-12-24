@@ -55,6 +55,10 @@ pub trait ItemHandler {
     fn is_permanent(&self) -> bool {
         true
     }
+
+    fn counts_usage(&self) -> bool {
+        self.is_permanent()
+    }
 }
 
 pub trait ActionProvider {

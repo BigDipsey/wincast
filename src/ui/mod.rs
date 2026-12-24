@@ -8,6 +8,6 @@ mod preview;
 pub mod theme;
 mod window;
 
-pub use grid::Grid;
+pub use grid::{COLUMNS, Grid};
 pub use icons::Icons;
 pub use window::key_bindings;
