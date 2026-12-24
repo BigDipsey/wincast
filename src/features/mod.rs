@@ -6,6 +6,7 @@ mod home;
 mod hotkeys;
 mod quit;
 mod settings;
+mod units;
 mod walk;
 
 use crate::core::{Features, Services};
@@ -17,6 +18,7 @@ pub fn all(services: &Services) -> Features {
     commands::add(&mut features, services);
     files::add(&mut features, services);
     calculator::add(&mut features, services);
+    units::add(services);
     settings::add(&mut features, services);
     hotkeys::add(&mut features, services);
     settings::add_actions(&mut features);
