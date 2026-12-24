@@ -1,0 +1,73 @@
+mod navigation;
+mod selection;
+
+use std::rc::Rc;
+
+use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::*;
+
+use crate::core::{Features, Item, Page, Services};
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Reveal {
+    No,
+    Up,
+    Down,
+}
+
+pub struct Launcher {
+    pub services: Services,
+    pub features: Features,
+    pub search: Entity<InputState>,
+    pub page: Rc<dyn Page>,
+    pub results: Vec<Item>,
+    pub selected: usize,
+    pub reveal: Reveal,
+    pub scroll: ScrollHandle,
+    _subscriptions: Vec<Subscription>,
+}
+
+impl Launcher {
+    pub fn new(services: Services, mut features: Features, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let search = cx.new(|cx| InputState::new(window, cx));
+        search.update(cx, |input, cx| input.focus(window, cx));
+        let typing = cx.subscribe_in(&search, window, |this, _, event: &InputEvent, window, cx| match event {
+            InputEvent::Change => this.typed(window, cx),
+            _ => {}
+        });
+
+        let starts = std::mem::take(&mut features.starts);
+        let mut this = Launcher {
+            services,
+            page: features.pages[0].clone(),
+            features,
+            search,
+            results: Vec::new(),
+            selected: 0,
+            reveal: Reveal::No,
+            scroll: ScrollHandle::new(),
+            _subscriptions: vec![typing],
+        };
+        starts.into_iter().for_each(|start| start(&mut this, cx));
+        this.update_placeholder(window, cx);
+        this.refresh(cx);
+        this
+    }
+
+    pub fn query(&self, cx: &App) -> String {
+        self.search.read(cx).value().to_string()
+    }
+
+    pub fn current(&self) -> Option<&Item> {
+        self.results.get(self.selected)
+    }
+
+    pub fn refresh(&mut self, cx: &mut Context<Self>) {
+        let query = self.query(cx);
+        let page = self.page.clone();
+        self.results = page.find(&query, cx);
+        self.selected = 0;
+        self.reveal = Reveal::Up;
+        cx.notify();
+    }
+}

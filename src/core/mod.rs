@@ -1,5 +1,15 @@
 mod catalog;
+mod features;
 mod item;
+mod launcher;
+mod page;
 mod search;
+mod services;
 
+pub use catalog::Catalog;
+pub use features::Features;
 pub use item::{Item, Kind};
+pub use launcher::Launcher;
+pub use page::Page;
+pub use search::Ranking;
+pub use services::Services;

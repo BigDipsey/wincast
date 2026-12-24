@@ -2,9 +2,11 @@ use gpui_kit::component::{Theme, ThemeMode};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use crate::ui::theme::{BG, CORNER, HEIGHT, LINE, WIDTH};
+use crate::core::{Launcher, Services};
+use crate::features;
+use crate::ui::theme::{HEIGHT, WIDTH};
 
-type Opened = gpui_kit::Result<(AnyWindowHandle, Entity<Blank>)>;
+type Opened = gpui_kit::Result<(AnyWindowHandle, Entity<Launcher>)>;
 
 pub fn run() {
     gpui_kit::application().with_assets(gpui_kit::assets::AllAssets).run(move |cx| {
@@ -23,13 +25,9 @@ fn open_window(cx: &mut App) -> Task<Opened> {
         window_background: WindowBackgroundAppearance::Transparent,
         ..Default::default()
     };
-    gpui_kit::open_window(options, cx, |_, cx| cx.new(|_| Blank))
-}
-
-struct Blank;
-
-impl Render for Blank {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        div().size_full().rounded(px(CORNER)).bg(rgba(BG)).border_1().border_color(rgba(LINE))
-    }
+    gpui_kit::open_window(options, cx, |window, cx| {
+        let services = Services::load();
+        let features = features::all(&services);
+        cx.new(|cx| Launcher::new(services, features, window, cx))
+    })
 }

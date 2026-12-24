@@ -2,6 +2,7 @@
 
 mod app;
 mod core;
+mod features;
 mod storage;
 mod ui;
 
