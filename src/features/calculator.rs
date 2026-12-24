@@ -19,8 +19,8 @@ pub fn answer(question: &str, answer: String) -> Item {
 struct Calculator;
 
 impl AnswerSource for Calculator {
-    fn answer(&self, query: &str) -> Option<Item> {
-        Some(answer(query.trim(), pretty(eval(query)?)))
+    fn answers(&self, query: &str) -> Vec<Item> {
+        eval(query).map(|value| answer(query.trim(), pretty(value))).into_iter().collect()
     }
 }
 

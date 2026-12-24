@@ -15,7 +15,7 @@ pub trait ItemSource {
 }
 
 pub trait AnswerSource {
-    fn answer(&self, query: &str) -> Option<Item>;
+    fn answers(&self, query: &str) -> Vec<Item>;
 }
 
 pub struct FixedItems(pub Vec<Item>);
@@ -75,6 +75,6 @@ impl Catalog {
     }
 
     pub fn answers(&self, query: &str) -> Vec<Item> {
-        self.answers.iter().filter_map(|source| source.answer(query)).collect()
+        self.answers.iter().flat_map(|source| source.answers(query)).collect()
     }
 }

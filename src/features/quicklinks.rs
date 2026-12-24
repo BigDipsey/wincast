@@ -76,7 +76,13 @@ fn filled(entry: &Entry, argument: &str) -> Item {
 struct Keywords(Rc<Book>);
 
 impl AnswerSource for Keywords {
-    fn answer(&self, query: &str) -> Option<Item> {
+    fn answers(&self, query: &str) -> Vec<Item> {
+        self.find(query).into_iter().collect()
+    }
+}
+
+impl Keywords {
+    fn find(&self, query: &str) -> Option<Item> {
         let (word, argument) = query.trim_start().split_once(' ')?;
         let argument = argument.trim();
         let entries = self.0.entries.borrow();

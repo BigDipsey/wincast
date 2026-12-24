@@ -8,8 +8,8 @@ pub fn add(services: &Services) {
 struct UnitConverter;
 
 impl AnswerSource for UnitConverter {
-    fn answer(&self, query: &str) -> Option<Item> {
-        convert(query).map(|(question, result)| answer(&question, result))
+    fn answers(&self, query: &str) -> Vec<Item> {
+        convert(query).map(|(question, result)| answer(&question, result)).into_iter().collect()
     }
 }
 

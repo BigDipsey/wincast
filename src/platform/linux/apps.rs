@@ -6,6 +6,7 @@ use std::process::{Command, Stdio};
 use super::desktop_entry::DesktopEntry;
 use crate::platform::walk::walk;
 
+const DISPLAY: [&str; 4] = ["DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR"];
 const TERMINALS: [(&str, &str); 7] = [
     ("xdg-terminal-exec", ""),
     ("gnome-terminal", "--"),
@@ -45,6 +46,22 @@ pub fn installed_apps() -> Vec<(String, PathBuf)> {
 }
 
 pub fn start_app(path: &Path) -> Result<(), String> {
+    let (arguments, folder) = command_of(path)?;
+    let (program, arguments) = arguments.split_first().ok_or("The app has no command")?;
+    start_program(program, arguments, &folder)
+}
+
+pub fn start_as_admin(path: &Path) -> Result<(), String> {
+    if !is_installed("pkexec") {
+        return Err("pkexec is not installed".to_string());
+    }
+    let (command, folder) = command_of(path)?;
+    let display = DISPLAY.iter().filter_map(|name| Some(format!("{name}={}", std::env::var(name).ok()?)));
+    let arguments: Vec<String> = std::iter::once("env".to_string()).chain(display).chain(command).collect();
+    start_program("pkexec", &arguments, &folder)
+}
+
+fn command_of(path: &Path) -> Result<(Vec<String>, String), String> {
     let entry = DesktopEntry::read(path).ok_or("The app is not installed anymore")?;
     let mut arguments = entry.arguments();
     if entry.needs_terminal {
@@ -52,8 +69,7 @@ pub fn start_app(path: &Path) -> Result<(), String> {
         let prefix = [terminal, option].into_iter().filter(|word| !word.is_empty()).map(|word| word.to_string());
         arguments.splice(0..0, prefix.collect::<Vec<_>>());
     }
-    let (program, arguments) = arguments.split_first().ok_or("The app has no command")?;
-    start_program(program, arguments, &entry.folder)
+    Ok((arguments, entry.folder))
 }
 
 pub fn start_program(program: &str, arguments: &[String], folder: &str) -> Result<(), String> {

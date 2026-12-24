@@ -8,6 +8,7 @@ pub type Icon = (&'static str, u32);
 pub enum Kind {
     Command,
     App,
+    AdminApp,
     File,
     Web,
     Calc,
@@ -33,6 +34,7 @@ impl Kind {
         let (section, label, icon) = match self {
             Kind::Command => ("Commands", "Command", ("terminal", GRAY)),
             Kind::App => ("Applications", "Application", ("app-window", GRAY)),
+            Kind::AdminApp => ("Run as Administrator", "Administrator", ("shield", RED)),
             Kind::File => ("Files", "File", ("file-text", BLUE)),
             Kind::Web => ("Web", "Web", ("globe", BLUE)),
             Kind::Calc => ("Calculator", "", ("calculator", ORANGE)),

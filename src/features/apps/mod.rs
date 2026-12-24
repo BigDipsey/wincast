@@ -1,3 +1,5 @@
+mod admin;
+
 use std::path::PathBuf;
 use std::rc::Rc;
 
@@ -13,6 +15,7 @@ const SWITCH: &str = "Switch to open apps";
 pub fn add(features: &mut Features, services: &Services) {
     let apps = shared(Vec::new());
     services.catalog.borrow_mut().add(AppSource(apps.clone()));
+    admin::add(features, services, apps.clone());
     let mut settings = services.setting_list.borrow_mut();
     settings.add(Setting::switch("Launcher", SETTING, ("layout-grid", BLUE)));
     settings.add(Setting::switch("Launcher", SWITCH, ("app-window", BLUE)));
@@ -74,6 +77,7 @@ impl ItemHandler for AppHandler {
             launcher.services.usage.borrow_mut().add(&path);
             launcher.finish(start_app(&path), window, cx);
         }));
+        actions.push(admin::action(item));
         actions.extend([Action::show_in_explorer(&item.path), Action::copy("Copy Path", item.id())]);
         actions
     }

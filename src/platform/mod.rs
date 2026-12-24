@@ -21,7 +21,7 @@ mod window_control;
 mod window_layout;
 
 pub use app_switcher::{AppSwitcher, app_switcher};
-pub use apps::{installed_apps, start_app};
+pub use apps::{installed_apps, start_app, start_as_admin};
 pub use autostart::set_autostart;
 pub use clipboard::clipboard_version;
 pub use cloud_files::is_online_only;
