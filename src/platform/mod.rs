@@ -9,6 +9,9 @@ mod previous_window;
 mod system_control;
 mod thumbnail;
 mod window;
+mod window_control;
+#[cfg_attr(not(windows), allow(dead_code))]
+mod window_layout;
 
 pub use app_switcher::{AppSwitcher, app_switcher};
 pub use clipboard::clipboard_version;
@@ -19,3 +22,5 @@ pub use previous_window::{paste, remember_window};
 pub use system_control::{SystemAction, SystemControl, system_control};
 pub use thumbnail::{Thumbnail, load_thumbnail};
 pub use window::set_visible;
+pub use window_control::{WindowAction, WindowControl, window_control};
+pub use window_layout::Placement;

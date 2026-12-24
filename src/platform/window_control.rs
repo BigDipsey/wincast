@@ -78,9 +78,13 @@ mod windows {
             let screen = unsafe { MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST) };
             let mut old_places = self.old_places.borrow_mut();
             let new = match action {
-                WindowAction::Restore => old_places.remove(&(window as isize)).ok_or("This window was not moved yet")?,
+                WindowAction::Restore => {
+                    old_places.remove(&(window as isize)).ok_or("This window was not moved yet")?
+                }
                 WindowAction::NextDisplay => place_on_other_screen(now, area(screen), area(other_screen(screen, 1)?)),
-                WindowAction::PreviousDisplay => place_on_other_screen(now, area(screen), area(other_screen(screen, -1)?)),
+                WindowAction::PreviousDisplay => {
+                    place_on_other_screen(now, area(screen), area(other_screen(screen, -1)?))
+                }
                 WindowAction::Place(placement) => place(placement, area(screen), now),
                 WindowAction::Maximize | WindowAction::Minimize => return Ok(()),
             };

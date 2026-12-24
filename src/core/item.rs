@@ -17,6 +17,7 @@ pub enum Kind {
     Snippet,
     System,
     Page,
+    Window,
     Setting,
     Hotkey,
 }
@@ -41,6 +42,7 @@ impl Kind {
             Kind::Snippet => ("Snippets", "Snippet", ("braces", YELLOW)),
             Kind::System => ("System Actions", "System Action", ("settings", GRAY)),
             Kind::Page => ("System Settings", "System Setting", ("settings", GRAY)),
+            Kind::Window => ("Window Management", "Window", ("app-window", CYAN)),
             Kind::Setting => ("Settings", "", ("settings", GRAY)),
             Kind::Hotkey => ("Hotkeys", "", ("keyboard", GRAY)),
         };
