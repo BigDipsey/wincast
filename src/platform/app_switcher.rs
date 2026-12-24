@@ -9,7 +9,7 @@ pub fn app_switcher() -> Rc<dyn AppSwitcher> {
     #[cfg(windows)]
     return Rc::new(WindowsApps);
     #[cfg(not(windows))]
-    return Rc::new(Unsupported);
+    return Rc::new(crate::platform::linux::switcher::X11Windows);
 }
 
 #[cfg(windows)]
@@ -21,16 +21,6 @@ impl AppSwitcher for WindowsApps {
         unsafe {
             find::program(shortcut).and_then(|program| find::window(&program)).is_some_and(|window| find::show(window))
         }
-    }
-}
-
-#[cfg(not(windows))]
-struct Unsupported;
-
-#[cfg(not(windows))]
-impl AppSwitcher for Unsupported {
-    fn switch_to(&self, _: &Path) -> bool {
-        false
     }
 }
 
