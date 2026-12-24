@@ -74,4 +74,10 @@ impl Launcher {
         cx.write_to_clipboard(ClipboardItem::new_string(text));
         self.say("Copied to Clipboard", cx);
     }
+
+    pub fn paste(&mut self, text: String, window: &mut Window, cx: &mut Context<Self>) {
+        cx.write_to_clipboard(ClipboardItem::new_string(text));
+        platform::paste();
+        self.hide(window);
+    }
 }

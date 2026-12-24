@@ -61,9 +61,11 @@ fn react(launcher: &mut Launcher, hotkey: u32, window: &mut Window, cx: &mut Con
         None => {}
         Some(LAUNCHER) if window.is_window_active() => launcher.hide(window),
         Some(LAUNCHER) => {
+            platform::remember_window();
             launcher.open(window, cx);
         }
         Some(name) => {
+            platform::remember_window();
             launcher.run_by_name(name, window, cx);
         }
     }
