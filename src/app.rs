@@ -1,3 +1,4 @@
+use async_channel::Receiver;
 use gpui_kit::component::{Theme, ThemeMode};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -5,20 +6,20 @@ use gpui_kit::*;
 use crate::core::{Launcher, Services};
 use crate::features;
 use crate::platform;
-use crate::platform::LAUNCHER;
+use crate::platform::{LAUNCHER, Signal};
 use crate::ui;
 use crate::ui::theme::{HEIGHT, WIDTH};
 
 type Opened = gpui_kit::Result<(AnyWindowHandle, Entity<Launcher>)>;
 
-pub fn run(is_hidden: bool) {
+pub fn run(is_hidden: bool, signals: Receiver<Signal>) {
     platform::application().with_assets(gpui_kit::assets::AllAssets).run(move |cx| {
         gpui_kit::init(cx);
         cx.bind_keys(ui::key_bindings());
         Theme::change(ThemeMode::Dark, None, cx);
         Theme::global_mut(cx).tokens.background = transparent_black().into();
         let opening = open_window(is_hidden, cx);
-        watch(opening, cx);
+        watch(opening, signals, cx);
     });
 }
 
@@ -43,8 +44,7 @@ fn open_window(is_hidden: bool, cx: &mut App) -> Task<Opened> {
     })
 }
 
-fn watch(opening: Task<Opened>, cx: &mut App) {
-    let pressed = platform::pressed_hotkeys();
+fn watch(opening: Task<Opened>, signals: Receiver<Signal>, cx: &mut App) {
     cx.spawn(async move |cx| {
         let (window, launcher) = match opening.await {
             Ok(opened) => opened,
@@ -54,16 +54,19 @@ fn watch(opening: Task<Opened>, cx: &mut App) {
                 return;
             }
         };
-        while let Ok(id) = pressed.recv().await {
-            let _ =
-                window.update(cx, |_, window, cx| launcher.update(cx, |launcher, cx| react(launcher, id, window, cx)));
+        while let Ok(signal) = signals.recv().await {
+            let _ = window
+                .update(cx, |_, window, cx| launcher.update(cx, |launcher, cx| react(launcher, signal, window, cx)));
         }
     })
     .detach();
 }
 
-fn react(launcher: &mut Launcher, hotkey: u32, window: &mut Window, cx: &mut Context<Launcher>) {
-    let name = launcher.services.hotkeys.borrow().name(hotkey).map(str::to_string);
+fn react(launcher: &mut Launcher, signal: Signal, window: &mut Window, cx: &mut Context<Launcher>) {
+    let name = match signal {
+        Signal::Hotkey(id) => launcher.services.hotkeys.borrow().name(id).map(str::to_string),
+        Signal::Toggle => Some(LAUNCHER.to_string()),
+    };
     match name.as_deref() {
         None => {}
         Some(LAUNCHER) if platform::is_focused(window) => launcher.hide(window),

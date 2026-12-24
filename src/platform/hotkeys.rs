@@ -3,18 +3,17 @@ use std::collections::HashMap;
 use global_hotkey::hotkey::{Code, HotKey, Modifiers};
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
 
+use crate::platform::Signal;
 use crate::storage::{load_hotkeys, save_hotkeys};
 
 pub const LAUNCHER: &str = "WinCast";
 
-pub fn pressed_hotkeys() -> async_channel::Receiver<u32> {
-    let (sender, receiver) = async_channel::unbounded();
+pub fn send_hotkeys(signals: async_channel::Sender<Signal>) {
     GlobalHotKeyEvent::set_event_handler(Some(move |event: GlobalHotKeyEvent| {
         if event.state == HotKeyState::Pressed {
-            let _ = sender.try_send(event.id);
+            let _ = signals.try_send(Signal::Hotkey(event.id));
         }
     }));
-    receiver
 }
 
 pub fn pretty_keys(keys: &str) -> String {

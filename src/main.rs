@@ -8,10 +8,12 @@ mod storage;
 mod ui;
 
 fn main() {
-    if !platform::is_only_instance() {
+    let is_hidden = std::env::args().any(|argument| argument == "--hidden");
+    let (sender, signals) = async_channel::unbounded();
+    if !platform::claim_instance(sender.clone(), is_hidden) {
         println!("WinCast is already running");
         return;
     }
-    let is_hidden = std::env::args().any(|argument| argument == "--hidden");
-    app::run(is_hidden);
+    platform::send_hotkeys(sender);
+    app::run(is_hidden, signals);
 }

@@ -1,14 +1,23 @@
+pub enum Signal {
+    Hotkey(u32),
+    #[cfg_attr(windows, allow(dead_code))]
+    Toggle,
+}
+
 #[cfg(windows)]
 mod windows {
+    use async_channel::Sender;
     use windows_sys::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError};
     use windows_sys::Win32::System::Threading::CreateMutexW;
     use windows_sys::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MessageBoxW};
+
+    use super::Signal;
 
     fn wide(text: &str) -> Vec<u16> {
         text.encode_utf16().chain([0]).collect()
     }
 
-    pub fn is_only_instance() -> bool {
+    pub fn claim_instance(_: Sender<Signal>, _: bool) -> bool {
         let name = wide("WinCast is running");
         unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
         unsafe { GetLastError() != ERROR_ALREADY_EXISTS }
@@ -21,10 +30,8 @@ mod windows {
 }
 
 #[cfg(not(windows))]
-mod other {
-    pub fn is_only_instance() -> bool {
-        true
-    }
+mod linux {
+    pub use crate::platform::linux::instance::claim_instance;
 
     pub fn show_error(text: &str) {
         eprintln!("{text}");
@@ -32,6 +39,6 @@ mod other {
 }
 
 #[cfg(not(windows))]
-pub use other::*;
+pub use linux::*;
 #[cfg(windows)]
 pub use windows::*;
