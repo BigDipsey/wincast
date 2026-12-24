@@ -2,6 +2,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use crate::core::{Catalog, CommandList};
+use crate::platform::Hotkeys;
 use crate::storage::{Settings, Usage};
 
 pub type Shared<T> = Rc<RefCell<T>>;
@@ -16,6 +17,7 @@ pub struct Services {
     pub usage: Shared<Usage>,
     pub catalog: Shared<Catalog>,
     pub commands: Shared<CommandList>,
+    pub hotkeys: Shared<Hotkeys>,
 }
 
 impl Services {
@@ -26,6 +28,7 @@ impl Services {
             usage: shared(Usage::load()),
             catalog: shared(Catalog::default()),
             commands: shared(CommandList::default()),
+            hotkeys: shared(Hotkeys::load()),
         }
     }
 }

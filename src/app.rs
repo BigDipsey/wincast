@@ -4,6 +4,8 @@ use gpui_kit::*;
 
 use crate::core::{Launcher, Services};
 use crate::features;
+use crate::platform;
+use crate::platform::LAUNCHER;
 use crate::ui;
 use crate::ui::theme::{HEIGHT, WIDTH};
 
@@ -15,7 +17,8 @@ pub fn run() {
         cx.bind_keys(ui::key_bindings());
         Theme::change(ThemeMode::Dark, None, cx);
         Theme::global_mut(cx).tokens.background = transparent_black().into();
-        open_window(cx).detach();
+        let opening = open_window(cx);
+        watch(opening, cx);
     });
 }
 
@@ -32,4 +35,34 @@ fn open_window(cx: &mut App) -> Task<Opened> {
         let features = features::all(&services);
         cx.new(|cx| Launcher::new(services, features, window, cx))
     })
+}
+
+fn watch(opening: Task<Opened>, cx: &mut App) {
+    let pressed = platform::pressed_hotkeys();
+    cx.spawn(async move |cx| {
+        let (window, launcher) = match opening.await {
+            Ok(opened) => opened,
+            Err(error) => {
+                eprintln!("could not open the window: {error:#}");
+                return;
+            }
+        };
+        while let Ok(id) = pressed.recv().await {
+            let _ =
+                window.update(cx, |_, window, cx| launcher.update(cx, |launcher, cx| react(launcher, id, window, cx)));
+        }
+    })
+    .detach();
+}
+
+fn react(launcher: &mut Launcher, hotkey: u32, window: &mut Window, cx: &mut Context<Launcher>) {
+    let name = launcher.services.hotkeys.borrow().name(hotkey).map(str::to_string);
+    match name.as_deref() {
+        None => {}
+        Some(LAUNCHER) if window.is_window_active() => launcher.hide(window),
+        Some(LAUNCHER) => {
+            launcher.open(window, cx);
+        }
+        Some(_) => {}
+    }
 }

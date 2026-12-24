@@ -25,6 +25,15 @@ impl Launcher {
         Some(self.features.handlers.get(&self.current()?.kind)?.primary())
     }
 
+    pub fn open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.go_to_start(window, cx);
+        self.show(window);
+    }
+
+    pub fn show(&self, window: &mut Window) {
+        platform::set_visible(window, true);
+    }
+
     pub fn hide(&self, window: &mut Window) {
         platform::set_visible(window, false);
     }
