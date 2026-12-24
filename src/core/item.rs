@@ -16,6 +16,7 @@ pub enum Kind {
     Quicklink,
     Snippet,
     System,
+    Page,
     Setting,
     Hotkey,
 }
@@ -39,6 +40,7 @@ impl Kind {
             Kind::Quicklink => ("Quicklinks", "Quicklink", ("link", BLUE)),
             Kind::Snippet => ("Snippets", "Snippet", ("braces", YELLOW)),
             Kind::System => ("System Actions", "System Action", ("settings", GRAY)),
+            Kind::Page => ("System Settings", "System Setting", ("settings", GRAY)),
             Kind::Setting => ("Settings", "", ("settings", GRAY)),
             Kind::Hotkey => ("Hotkeys", "", ("keyboard", GRAY)),
         };

@@ -16,6 +16,7 @@ mod system;
 mod units;
 mod walk;
 mod web;
+mod windows_settings;
 
 use crate::core::{Features, Services};
 
@@ -31,6 +32,7 @@ pub fn all(services: &Services) -> Features {
     clipboard::add(&mut features, services);
     emoji::add(&mut features, services);
     system::add(&mut features, services);
+    windows_settings::add(&mut features, services);
     quicklinks::add(&mut features, services);
     snippets::add(&mut features, services);
     favorites::add(&mut features, services);
