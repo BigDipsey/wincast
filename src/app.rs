@@ -45,7 +45,8 @@ fn watch(opening: Task<Opened>, cx: &mut App) {
         let (window, launcher) = match opening.await {
             Ok(opened) => opened,
             Err(error) => {
-                eprintln!("could not open the window: {error:#}");
+                platform::show_error(&format!("WinCast could not open its window.\n\n{error:#}"));
+                cx.update(|cx| cx.quit());
                 return;
             }
         };
