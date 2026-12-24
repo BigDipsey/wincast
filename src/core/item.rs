@@ -14,6 +14,7 @@ pub enum Kind {
     Clip,
     Emoji,
     Quicklink,
+    Snippet,
     Setting,
     Hotkey,
 }
@@ -35,6 +36,7 @@ impl Kind {
             Kind::Clip => ("Clipboard History", "", ("clipboard", GRAY)),
             Kind::Emoji => ("Emoji & Symbols", "", ("face-slightly-smiling", YELLOW)),
             Kind::Quicklink => ("Quicklinks", "Quicklink", ("link", BLUE)),
+            Kind::Snippet => ("Snippets", "Snippet", ("braces", YELLOW)),
             Kind::Setting => ("Settings", "", ("settings", GRAY)),
             Kind::Hotkey => ("Hotkeys", "", ("keyboard", GRAY)),
         };
