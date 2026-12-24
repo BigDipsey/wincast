@@ -42,8 +42,9 @@ impl ItemHandler for AnswerHandler {
 }
 
 fn eval(input: &str) -> Option<f64> {
+    let input = input.to_lowercase().replace("mod", "%");
     let chars: Vec<char> = input.chars().filter(|c| !c.is_whitespace()).collect();
-    if chars.len() > LONGEST_SUM || !chars.iter().skip(1).any(|c| "+-*/".contains(*c)) {
+    if chars.len() > LONGEST_SUM || !chars.iter().skip(1).any(|c| "+-*/%".contains(*c)) {
         return None;
     }
     let mut at = 0;
@@ -63,10 +64,14 @@ fn sum(c: &[char], at: &mut usize) -> Option<f64> {
 
 fn product(c: &[char], at: &mut usize) -> Option<f64> {
     let mut value = number(c, at)?;
-    while let Some(&op @ ('*' | '/')) = c.get(*at) {
+    while let Some(&op @ ('*' | '/' | '%')) = c.get(*at) {
         *at += 1;
         let next = number(c, at)?;
-        value = if op == '*' { value * next } else { value / next };
+        value = match op {
+            '*' => value * next,
+            '/' => value / next,
+            _ => value % next,
+        };
     }
     Some(value)
 }
@@ -107,6 +112,15 @@ mod tests {
         assert_eq!(eval("2+3*4"), Some(14.0));
         assert_eq!(eval("(2 + 3) * 4"), Some(20.0));
         assert_eq!(eval("-5+2"), Some(-3.0));
+    }
+
+    #[test]
+    fn finds_the_rest_of_a_division() {
+        assert_eq!(eval("17 % 5"), Some(2.0));
+        assert_eq!(eval("17 mod 5 + 1"), Some(3.0));
+        assert_eq!(eval("17 % 0"), None);
+        assert_eq!(eval("20%"), None);
+        assert_eq!(eval("model"), None);
     }
 
     #[test]
