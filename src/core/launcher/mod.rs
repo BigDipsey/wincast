@@ -54,7 +54,7 @@ impl Launcher {
             _ => {}
         });
         let focus = cx.observe_window_activation(window, |this, window, cx| {
-            if !window.is_window_active() {
+            if !platform::is_focused(window) {
                 this.stop_capture();
                 this.hide(window);
                 cx.notify();

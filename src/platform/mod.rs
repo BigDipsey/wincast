@@ -33,6 +33,6 @@ pub use process::{is_only_instance, show_error};
 pub use system_control::{SystemAction, SystemControl, system_control};
 pub use thumbnail::{Thumbnail, load_thumbnail};
 pub use walk::walk;
-pub use window::set_visible;
+pub use window::{application, is_focused, prepare_window, set_visible, window_kind};
 pub use window_control::{WindowAction, WindowControl, window_control};
 pub use window_layout::Placement;

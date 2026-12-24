@@ -12,7 +12,7 @@ use crate::ui::theme::{HEIGHT, WIDTH};
 type Opened = gpui_kit::Result<(AnyWindowHandle, Entity<Launcher>)>;
 
 pub fn run(is_hidden: bool) {
-    gpui_kit::application().with_assets(gpui_kit::assets::AllAssets).run(move |cx| {
+    platform::application().with_assets(gpui_kit::assets::AllAssets).run(move |cx| {
         gpui_kit::init(cx);
         cx.bind_keys(ui::key_bindings());
         Theme::change(ThemeMode::Dark, None, cx);
@@ -26,13 +26,17 @@ fn open_window(is_hidden: bool, cx: &mut App) -> Task<Opened> {
     let options = WindowOptions {
         titlebar: None,
         window_bounds: Some(WindowBounds::centered(None, size(px(WIDTH), px(HEIGHT)), cx)),
-        kind: WindowKind::PopUp,
+        kind: platform::window_kind(),
+        app_id: Some("wincast".to_string()),
+        window_decorations: Some(WindowDecorations::Client),
         show: !is_hidden,
         focus: !is_hidden,
         window_background: WindowBackgroundAppearance::Transparent,
         ..Default::default()
     };
-    gpui_kit::open_window(options, cx, |window, cx| {
+    gpui_kit::open_window(options, cx, move |window, cx| {
+        window.set_window_title(LAUNCHER);
+        platform::prepare_window(window, is_hidden);
         let services = Services::load();
         let features = features::all(&services);
         cx.new(|cx| Launcher::new(services, features, window, cx))
@@ -62,7 +66,7 @@ fn react(launcher: &mut Launcher, hotkey: u32, window: &mut Window, cx: &mut Con
     let name = launcher.services.hotkeys.borrow().name(hotkey).map(str::to_string);
     match name.as_deref() {
         None => {}
-        Some(LAUNCHER) if window.is_window_active() => launcher.hide(window),
+        Some(LAUNCHER) if platform::is_focused(window) => launcher.hide(window),
         Some(LAUNCHER) => {
             platform::remember_window();
             launcher.open(window, cx);
