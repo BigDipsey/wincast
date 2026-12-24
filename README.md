@@ -3,6 +3,8 @@
 A fast launcher for Windows and Linux, written in Rust with [gpui-kit](https://crates.io/crates/gpui-kit).
 Press `Alt+Space`, type a few letters and press `Enter`.
 
+![WinCast with its start page](docs/images/start.png)
+
 ## Download
 
 Get the newest version from the [releases](https://github.com/BigDipsey/wincast/releases), unpack it and start `wincast`.
@@ -17,6 +19,22 @@ Windows may warn about an unknown publisher, because the program is not signed.
 - System actions, system settings and window management
 - Quick AI: chat with Claude
 - Your own hotkey for almost every item
+
+## Screenshots
+
+| Apps and their actions | Files with a preview |
+| --- | --- |
+| ![An app with the open actions menu](docs/images/apps.png) | ![File search with the preview of a video](docs/images/files.png) |
+
+| Calculator | Emoji |
+| --- | --- |
+| ![A sum with its result](docs/images/calculator.png) | ![Emoji search for heart](docs/images/emoji.png) |
+
+| Clipboard history | Window management |
+| --- | --- |
+| ![Clipboard history with a copied color](docs/images/clipboard.png) | ![Commands that move a window](docs/images/windows.png) |
+
+The screenshots show the Linux version. It looks the same on Windows, except for the fonts, the emoji and the icons of apps and files.
 
 ## Keys
 
