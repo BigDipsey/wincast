@@ -48,10 +48,9 @@ pub fn all(services: &Services) -> Features {
     autostart::add(services);
     #[cfg(windows)]
     win_key::add(services);
-    look::add(&mut features, services);
     settings::add(&mut features, services);
+    look::add(&mut features, services);
     hotkeys::add(&mut features, services);
-    settings::add_actions(&mut features);
     quit::add(&mut features, services);
     features
 }

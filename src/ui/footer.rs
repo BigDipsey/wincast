@@ -1,7 +1,7 @@
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use crate::core::{Launcher, Layout};
+use crate::core::{Launcher, Layout, Menu};
 use crate::ui::theme::*;
 
 const PILL: f32 = 36.;
@@ -25,7 +25,7 @@ pub fn bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
         .child(div().mr_1().text_color(rgba(theme().muted)).child("Actions"))
         .child(key("Ctrl"))
         .child(key("K"))
-        .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(cx)));
+        .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(Menu::Item, cx)));
     let bar =
         pill(div().right(px(side(8., PILL / 2., 8. + PILL / 2.)))).px_3().items_center().gap_4().text_xs().child(open);
     Some(bar.when(launcher.has_field(), |bar| bar.child(actions)))
@@ -43,7 +43,7 @@ pub fn menu_button(cx: &mut Context<Launcher>) -> Stateful<Div> {
         .hover(|button| button.bg(rgba(theme().pill_hover)))
         .child(line(14.))
         .child(line(9.))
-        .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(cx)))
+        .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(Menu::App, cx)))
 }
 
 pub fn status(launcher: &Launcher) -> Option<Div> {

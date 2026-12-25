@@ -13,6 +13,7 @@ pub struct Features {
     pub pages: Vec<Rc<dyn Page>>,
     pub handlers: HashMap<Kind, Rc<dyn ItemHandler>>,
     pub actions: Vec<Rc<dyn ActionProvider>>,
+    pub app_actions: Vec<Rc<dyn ActionProvider>>,
     pub starts: Vec<Start>,
     pub opens: Vec<Open>,
     pub tab_command: Option<&'static str>,
@@ -29,6 +30,10 @@ impl Features {
 
     pub fn actions(&mut self, provider: impl ActionProvider + 'static) {
         self.actions.push(Rc::new(provider));
+    }
+
+    pub fn app_actions(&mut self, provider: impl ActionProvider + 'static) {
+        self.app_actions.push(Rc::new(provider));
     }
 
     pub fn on_open(&mut self, open: impl Fn(&mut Launcher, &mut Context<Launcher>) + 'static) {

@@ -1,15 +1,15 @@
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use crate::core::{Action, Launcher};
+use crate::core::{Action, Launcher, Menu};
 use crate::ui::theme::*;
 
 pub fn menu(launcher: &Launcher, highlighted: usize, cx: &mut Context<Launcher>) -> Div {
     let actions = launcher.actions().into_iter().enumerate();
     let rows: Vec<_> = actions.map(|(at, action)| row(at, action, at == highlighted, cx)).collect();
-    at_bar(div().absolute(), 52.)
-        .right(px(8.))
-        .w(px(280.))
+    let menu = at_bar(div().absolute(), 52.);
+    let menu = if launcher.menu_kind == Menu::App { menu.left(px(8.)) } else { menu.right(px(8.)) };
+    menu.w(px(280.))
         .p(px(6.))
         .rounded(px(16.))
         .shadow_lg()

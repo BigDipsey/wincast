@@ -14,6 +14,7 @@ pub fn add(features: &mut Features, services: &Services) {
     let command = Command::page(NAME, ("settings", GRAY), "einstellungen hotkeys preferences", PAGE);
     services.commands.borrow_mut().add(command);
     features.page(SettingsPage(services.setting_list.clone()));
+    features.app_actions(OpenSettings);
     features.handler(Kind::Setting, SettingHandler(services.setting_list.clone()));
 
     let mut settings = services.setting_list.borrow_mut();
@@ -25,10 +26,6 @@ pub fn add(features: &mut Features, services: &Services) {
     settings.add(Setting::action("Files", "Open settings folder", ("folder-open", BLUE), |_, _| {
         open::that_detached(storage::folder()).map(|()| None).map_err(|error| error.to_string())
     }));
-}
-
-pub fn add_actions(features: &mut Features) {
-    features.actions(OpenSettings);
 }
 
 struct OpenSettings;

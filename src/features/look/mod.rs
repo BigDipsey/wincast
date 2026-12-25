@@ -5,7 +5,7 @@ use std::cell::Cell;
 
 use gpui_kit::Context;
 
-use crate::core::{Command, Features, Kind, Launcher, Services, Setting};
+use crate::core::{Action, ActionProvider, Command, Features, Item, Kind, Launcher, Services, Setting};
 use crate::storage::{Look, look_changed, look_file, save_look};
 use crate::ui::theme::{ORANGE, PINK, load_theme, look};
 use options::OPTIONS;
@@ -27,6 +27,7 @@ pub fn add(features: &mut Features, services: &Services) {
         features.page(OptionPage(option));
     }
     features.handler(Kind::Look, ChoiceHandler);
+    features.app_actions(ChangeTheme);
     settings.add(Setting::action(SECTION, "Edit theme file", ("file-pen", PINK), |_, _| edit().map(|()| None)));
     settings.add(Setting::action(SECTION, "Reset theme", ("rotate-ccw", ORANGE), |_, cx| {
         save_look(&Look::default());
@@ -40,6 +41,16 @@ pub fn add(features: &mut Features, services: &Services) {
             reload(launcher, cx);
         }
     });
+}
+
+struct ChangeTheme;
+
+impl ActionProvider for ChangeTheme {
+    fn actions(&self, _: Option<&Item>) -> Vec<Action> {
+        vec![Action::new("Change Theme", "palette", |launcher, window, cx| {
+            launcher.go_to(OPTIONS[0].name, String::new(), window, cx);
+        })]
+    }
 }
 
 fn reload(launcher: &mut Launcher, cx: &mut Context<Launcher>) {

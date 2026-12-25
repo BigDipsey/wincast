@@ -17,7 +17,7 @@ pub use commands::{Command, CommandHandler, CommandList, CommandSource, FALLBACK
 pub use features::Features;
 pub use handler::{Action, ActionProvider, ItemHandler};
 pub use item::{Icon, Item, Kind, Trailing};
-pub use launcher::{Launcher, Question, Reveal};
+pub use launcher::{Launcher, Menu, Question, Reveal};
 pub use page::{Layout, Page, Preview, PreviewContent};
 pub use screen::{Header, KeyCapture, Screen};
 pub use search::Ranking;

@@ -2,19 +2,31 @@ use gpui_kit::*;
 
 use crate::core::{Action, Command, Launcher};
 
+#[derive(Clone, Copy, PartialEq)]
+pub enum Menu {
+    Item,
+    App,
+}
+
 impl Launcher {
-    pub fn toggle_menu(&mut self, cx: &mut Context<Self>) {
-        if self.question.is_some() {
+    pub fn toggle_menu(&mut self, kind: Menu, cx: &mut Context<Self>) {
+        if self.question.is_some() || (kind == Menu::Item && !self.has_field()) {
             return;
         }
-        if !self.has_field() {
-            return;
-        }
-        self.menu = if self.menu.is_some() { None } else { Some(0) };
+        let is_open = self.menu.is_some() && self.menu_kind == kind;
+        self.menu_kind = kind;
+        self.menu = if is_open || self.actions().is_empty() { None } else { Some(0) };
         cx.notify();
     }
 
     pub fn actions(&self) -> Vec<Action> {
+        match self.menu_kind {
+            Menu::Item => self.item_actions(),
+            Menu::App => self.features.app_actions.iter().flat_map(|provider| provider.actions(None)).collect(),
+        }
+    }
+
+    fn item_actions(&self) -> Vec<Action> {
         let mut actions = Vec::new();
         let mut permanent = None;
         let item = self.current().filter(|_| self.screen.is_none());
