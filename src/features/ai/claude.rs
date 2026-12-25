@@ -4,21 +4,17 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 
 use serde_json::{Value, json};
 
-use super::{Assistant, Piece, Turn};
+use super::{Assistant, Piece, answered};
+use crate::storage::Turn;
 
 const ADDRESS: &str = "https://api.anthropic.com/v1/messages";
 const VERSION: &str = "2023-06-01";
 const KEY: &str = "ANTHROPIC_API_KEY";
 const LONGEST_ANSWER: u32 = 1024;
-const MODELS: [&str; 3] = ["Haiku", "Sonnet", "Opus"];
 
 pub struct Claude;
 
 impl Assistant for Claude {
-    fn models(&self) -> &'static [&'static str] {
-        &MODELS
-    }
-
     fn ask(&self, turns: &[Turn], model: &str) -> Receiver<Piece> {
         let (messages, model) = (messages(turns), model_id(model));
         let (sender, receiver) = channel();
@@ -41,8 +37,7 @@ fn model_id(name: &str) -> &'static str {
 
 fn messages(turns: &[Turn]) -> Vec<Value> {
     let Some((last, old)) = turns.split_last() else { return Vec::new() };
-    let answered = old.iter().filter(|turn| !turn.has_failed && !turn.answer.is_empty());
-    let mut messages: Vec<Value> = answered
+    let mut messages: Vec<Value> = answered(old)
         .flat_map(|turn| {
             let question = json!({ "role": "user", "content": turn.question });
             [question, json!({ "role": "assistant", "content": turn.answer })]

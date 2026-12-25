@@ -17,7 +17,7 @@ Windows may warn about an unknown publisher, because the program is not signed.
 - Search the web, calculate and convert units
 - Clipboard history, emoji, quicklinks and snippets
 - System actions like volume, brightness, night light and screenshots, system settings and window management
-- Quick AI: chat with Claude
+- Quick AI: chat with Claude, with all your chats saved and searchable
 - Your own hotkey for almost every item
 
 ## Screenshots
