@@ -1,3 +1,5 @@
+use std::time::{Duration, Instant};
+
 use gpui_kit::*;
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use x11rb::errors::ReplyError;
@@ -9,6 +11,9 @@ use super::screens::screen_with_pointer;
 use super::x11::{Desktop, desktop};
 use crate::platform::window_layout::{Placement, Rect, place};
 
+const WITHDRAWN: u32 = 0;
+const PAUSE: Duration = Duration::from_millis(2);
+const LONGEST_WAIT: Duration = Duration::from_millis(500);
 const NO_DECORATIONS: [u32; 5] = [0b10, 0, 0, 0, 0];
 const STATES: [&str; 3] = ["_NET_WM_STATE_ABOVE", "_NET_WM_STATE_SKIP_TASKBAR", "_NET_WM_STATE_SKIP_PAGER"];
 
@@ -26,7 +31,9 @@ pub fn window_kind() -> WindowKind {
 
 pub fn prepare_window(window: &mut gpui_kit::Window, is_hidden: bool) {
     if let Some((desktop, id)) = desktop().zip(window_id(window)) {
+        wait_until_managed(desktop, id, true);
         let result = hide(desktop, id).and_then(|()| describe(desktop, id));
+        wait_until_managed(desktop, id, false);
         report(if is_hidden { result } else { result.and_then(|()| show(desktop, id)) });
     }
 }
@@ -76,6 +83,17 @@ fn hide(desktop: &Desktop, window: u32) -> Result<(), ReplyError> {
     };
     let mask = EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY;
     desktop.server.send_event(false, desktop.root, mask, event)?.check()
+}
+
+fn wait_until_managed(desktop: &Desktop, window: u32, is_managed: bool) {
+    let start = Instant::now();
+    while desktop.has_window_manager() && start.elapsed() < LONGEST_WAIT {
+        let state = desktop.numbers(window, "WM_STATE").first().copied().unwrap_or(WITHDRAWN);
+        if (state != WITHDRAWN) == is_managed {
+            return;
+        }
+        std::thread::sleep(PAUSE);
+    }
 }
 
 fn describe(desktop: &Desktop, window: u32) -> Result<(), ReplyError> {

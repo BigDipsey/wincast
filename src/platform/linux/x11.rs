@@ -63,6 +63,10 @@ impl Desktop {
         self.numbers(self.root, "_NET_ACTIVE_WINDOW").first().copied().filter(|window| *window != 0)
     }
 
+    pub fn has_window_manager(&self) -> bool {
+        !self.numbers(self.root, "_NET_SUPPORTING_WM_CHECK").is_empty()
+    }
+
     pub fn activate(&self, window: Window) -> Result<(), ReplyError> {
         self.send(window, "_NET_ACTIVE_WINDOW", [FROM_A_PAGER, 0, 0, 0, 0])
     }
