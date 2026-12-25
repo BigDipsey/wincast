@@ -7998,6 +7998,7 @@ dependencies = [
  "global-hotkey",
  "gpui-kit",
  "image",
+ "libc",
  "open",
  "raw-window-handle",
  "serde",

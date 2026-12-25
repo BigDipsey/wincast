@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use async_channel::Receiver;
 use gpui_kit::component::{Theme, ThemeMode};
 use gpui_kit::prelude::*;
@@ -9,6 +11,9 @@ use crate::platform;
 use crate::platform::{LAUNCHER, Signal};
 use crate::ui;
 use crate::ui::theme::{HEIGHT, WIDTH};
+
+const RESPONSES: usize = 10;
+const RESPONSE_PAUSE: Duration = Duration::from_millis(20);
 
 type Opened = gpui_kit::Result<(AnyWindowHandle, Entity<Launcher>)>;
 
@@ -56,16 +61,26 @@ fn watch(opening: Task<Opened>, signals: Receiver<Signal>, cx: &mut App) {
         };
         while let Ok(signal) = signals.recv().await {
             let _ = window
-                .update(cx, |_, window, cx| launcher.update(cx, |launcher, cx| react(launcher, signal, window, cx)));
+                .update(cx, |_, window, cx| launcher.update(cx, |launcher, cx| react(launcher, &signal, window, cx)));
+            if let Signal::Toggle(answer) = signal {
+                prove_response(cx).await;
+                let _ = answer.send(());
+            }
         }
     })
     .detach();
 }
 
-fn react(launcher: &mut Launcher, signal: Signal, window: &mut Window, cx: &mut Context<Launcher>) {
+async fn prove_response(cx: &AsyncApp) {
+    for _ in 0..RESPONSES {
+        cx.background_executor().timer(RESPONSE_PAUSE).await;
+    }
+}
+
+fn react(launcher: &mut Launcher, signal: &Signal, window: &mut Window, cx: &mut Context<Launcher>) {
     let name = match signal {
-        Signal::Hotkey(id) => launcher.services.hotkeys.borrow().name(id).map(str::to_string),
-        Signal::Toggle => Some(LAUNCHER.to_string()),
+        Signal::Hotkey(id) => launcher.services.hotkeys.borrow().name(*id).map(str::to_string),
+        Signal::Toggle(_) => Some(LAUNCHER.to_string()),
     };
     match name.as_deref() {
         None => {}

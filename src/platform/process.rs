@@ -1,7 +1,9 @@
+use std::sync::mpsc::Sender as Answer;
+
 pub enum Signal {
     Hotkey(u32),
     #[cfg_attr(windows, allow(dead_code))]
-    Toggle,
+    Toggle(Answer<()>),
 }
 
 #[cfg(windows)]
@@ -20,7 +22,11 @@ mod windows {
     pub fn claim_instance(_: Sender<Signal>, _: bool) -> bool {
         let name = wide("WinCast is running");
         unsafe { CreateMutexW(std::ptr::null(), 0, name.as_ptr()) };
-        unsafe { GetLastError() != ERROR_ALREADY_EXISTS }
+        let is_first = unsafe { GetLastError() != ERROR_ALREADY_EXISTS };
+        if !is_first {
+            println!("WinCast is already running");
+        }
+        is_first
     }
 
     pub fn wait_for_desktop(_: &Receiver<Signal>) {}
