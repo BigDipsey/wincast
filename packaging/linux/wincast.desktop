@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=WinCast
+Comment=Start apps, find files and run commands
+Comment[de]=Apps starten, Dateien finden und Befehle ausführen
+Exec=wincast
+Icon=wincast
+Terminal=false
+Categories=Utility;
+Keywords=launcher;search;
+StartupWMClass=wincast

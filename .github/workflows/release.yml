@@ -14,10 +14,10 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            file: wincast-windows-x64.zip
+            files: wincast-windows-setup.exe wincast-windows-x64.zip
             rustflags: -C target-feature=+crt-static
           - os: ubuntu-22.04
-            file: wincast-linux-x64.tar.gz
+            files: wincast-linux-x64.deb wincast-linux-x64.rpm wincast-linux-x64.tar.gz
             rustflags: ""
     runs-on: ${{ matrix.os }}
     defaults:
@@ -25,7 +25,7 @@ jobs:
         shell: bash
     env:
       RUSTFLAGS: ${{ matrix.rustflags }}
-      FILE: ${{ matrix.file }}
+      FILES: ${{ matrix.files }}
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ github.ref_name }}
     steps:
@@ -34,14 +34,32 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake clang libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb1-dev libxkbcommon-x11-dev
+          sudo apt-get install -y cmake clang libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb1-dev libxkbcommon-x11-dev rpm
       - run: cargo test --release --locked
       - run: cargo build --release --locked
       - if: runner.os == 'Windows'
-        run: 7z a "$FILE" ./target/release/wincast.exe LICENSE NOTICE.md README.md
+        run: |
+          7z a wincast-windows-x64.zip ./target/release/wincast.exe LICENSE NOTICE.md README.md
+          nsis="/c/Program Files (x86)/NSIS/makensis.exe"
+          [ -f "$nsis" ] || choco install nsis --yes --no-progress
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          "$nsis" -WX "-DVERSION=$version" packaging/windows/wincast.nsi
+          mv target/wincast-windows-setup.exe .
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $folder = "$env:LOCALAPPDATA\Programs\WinCast"
+          Start-Process .\wincast-windows-setup.exe /S -Wait
+          if (-not (Test-Path "$folder\wincast.exe")) { throw "WinCast was not installed" }
+          Start-Process "$folder\uninstall.exe" /S -Wait
+          Start-Sleep 5
+          if (Test-Path "$folder\wincast.exe") { throw "WinCast was not removed" }
       - if: runner.os == 'Linux'
-        run: tar -czf "$FILE" -C target/release wincast -C ../.. LICENSE NOTICE.md README.md
+        run: |
+          sh packaging/linux/build.sh target/release/wincast .
+          sudo apt-get install -y ./wincast-linux-x64.deb
+          test -x /usr/bin/wincast
       - if: startsWith(github.ref, 'refs/tags/')
         run: |
           gh release view "$TAG" || gh release create "$TAG" --verify-tag --generate-notes || gh release view "$TAG"
-          gh release upload "$TAG" "$FILE" --clobber
+          gh release upload "$TAG" $FILES --clobber

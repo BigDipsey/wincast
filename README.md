@@ -7,8 +7,17 @@ Press `Alt+Space`, type a few letters and press `Enter`.
 
 ## Download
 
-Get the newest version from the [releases](https://github.com/BigDipsey/wincast/releases), unpack it and start `wincast`.
-Windows may warn about an unknown publisher, because the program is not signed.
+Get the newest version from the [releases](https://github.com/BigDipsey/wincast/releases):
+
+| System | File | How to install |
+| --- | --- | --- |
+| Windows | `wincast-windows-setup.exe` | open it, no administrator rights needed |
+| Ubuntu, Debian | `wincast-linux-x64.deb` | `sudo apt install ./wincast-linux-x64.deb` |
+| Fedora | `wincast-linux-x64.rpm` | `sudo dnf install ./wincast-linux-x64.rpm` |
+| Other Linux | `wincast-linux-x64.tar.gz` | unpack it and run `./install.sh` |
+
+`wincast-windows-x64.zip` holds the program without an installer. Windows may warn about an unknown publisher, because WinCast is
+not signed.
 
 ## Features
 
@@ -83,6 +92,9 @@ On Linux `cargo build --release` is enough. Ubuntu needs these packages first:
 sudo apt install cmake clang libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb1-dev libxkbcommon-x11-dev
 ```
 
+`makensis packaging/windows/wincast.nsi` builds the Windows installer with [NSIS](https://nsis.sourceforge.io), and
+`packaging/linux/build.sh` builds the Linux packages.
+
 Web results need a key in `BRAVE_API_KEY`, Quick AI needs one in `ANTHROPIC_API_KEY`. Set them with `setx` on Windows or in
 `~/.profile` on Linux.
 
@@ -105,6 +117,7 @@ Web results need a key in `BRAVE_API_KEY`, Quick AI needs one in `ANTHROPIC_API_
 | `src/ui` | everything that is drawn |
 | `src/platform` | everything that talks to Windows or Linux |
 | `src/storage` | everything that is saved on disk |
+| `packaging` | the icon and the installers for Windows and Linux |
 
 A new feature is a new module in `src/features` with an `add` function, plus one line in `src/features/mod.rs`.
 It implements only the traits it needs:

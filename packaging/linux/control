@@ -1,0 +1,14 @@
+Package: wincast
+Version: @VERSION@
+Architecture: amd64
+Maintainer: BigDipsey <elvis.bruhin@gmail.com>
+Installed-Size: @SIZE@
+Section: utils
+Priority: optional
+Homepage: https://github.com/BigDipsey/wincast
+Depends: libc6 (>= 2.35), libgcc-s1, libfontconfig1, libxcb1, libxkbcommon0, libxkbcommon-x11-0
+Recommends: libegl1, libvulkan1, xdg-utils
+Suggests: ddcutil, ffmpeg, playerctl, poppler-utils
+Description: Fast launcher for your desktop
+ Start apps, find files, calculate, search the web and control your
+ computer from one search field.
