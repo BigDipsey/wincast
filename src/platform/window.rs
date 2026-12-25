@@ -35,9 +35,10 @@ mod windows {
         move_window(hwnd, size, spot);
         unsafe { ShowWindowAsync(hwnd, SW_SHOW) };
         window.activate_window();
-        window.on_next_frame(move |window, _| {
+        window.on_next_frame(move |window, cx| {
             if let Some(hwnd) = handle(window) {
                 move_window(hwnd, size, spot);
+                window.bounds_changed(cx);
             }
         });
     }
