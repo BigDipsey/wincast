@@ -9,7 +9,7 @@ use crate::core::{
     Action, Command, Features, Item, ItemHandler, Kind, Launcher, Page, Preview, PreviewContent, Services, Shared,
     shared,
 };
-use crate::ui::theme::BLUE;
+use crate::ui::theme::{BLUE, ORANGE};
 use brave::Brave;
 
 const NAME: &str = "Web";
@@ -29,6 +29,8 @@ pub struct WebResult {
 }
 
 pub trait SearchEngine {
+    fn help(&self) -> &'static str;
+
     fn start(&self, words: String, cx: &App) -> Task<Result<Vec<WebResult>, String>>;
 }
 
@@ -59,7 +61,7 @@ impl WebPage {
             let result = cx.update(|cx| engine.start(words.clone(), cx)).await;
             let rows = match result {
                 Ok(results) => results.into_iter().map(row).chain([google(&words)]).collect(),
-                Err(error) => vec![Item { subtitle: error, ..google(&words) }],
+                Err(error) => vec![google(&words), problem(&error, engine.help())],
             };
             *found.borrow_mut() = Some(Found { words, rows });
             let _ = launcher.update(cx, |launcher, cx| launcher.refresh_page(NAME, cx));
@@ -115,6 +117,11 @@ fn row(result: WebResult) -> Item {
         description: result.description,
         ..Item::new(Kind::Web, result.title, result.url)
     }
+}
+
+fn problem(error: &str, help: &str) -> Item {
+    let icon = ("triangle-alert", ORANGE);
+    Item { subtitle: help.to_string(), icon, ..Item::new(Kind::Web, format!("No web results: {error}"), help) }
 }
 
 fn google(words: &str) -> Item {

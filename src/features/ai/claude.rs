@@ -5,6 +5,7 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use serde_json::{Value, json};
 
 use super::{Assistant, Piece, answered};
+use crate::platform::user_variable;
 use crate::storage::Turn;
 
 const ADDRESS: &str = "https://api.anthropic.com/v1/messages";
@@ -48,7 +49,7 @@ fn messages(turns: &[Turn]) -> Vec<Value> {
 }
 
 fn stream(messages: Vec<Value>, model: &str, sender: &Sender<Piece>) -> Result<(), Box<dyn Error>> {
-    let key = std::env::var(KEY).map_err(|_| format!("{KEY} is not set"))?;
+    let key = user_variable(KEY).ok_or_else(|| format!("{KEY} is not set"))?;
     let request = ureq::post(ADDRESS).header("x-api-key", &key).header("anthropic-version", VERSION);
     let body = json!({ "model": model, "max_tokens": LONGEST_ANSWER, "stream": true, "messages": messages });
     let mut response = request.send_json(body)?;

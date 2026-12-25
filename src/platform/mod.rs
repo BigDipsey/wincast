@@ -24,6 +24,7 @@ mod screens;
 mod system_control;
 mod system_settings;
 mod thumbnail;
+mod variables;
 #[cfg(windows)]
 mod volume;
 mod walk;
@@ -47,6 +48,7 @@ pub use process::{Signal, claim_instance, show_error, wait_for_desktop};
 pub use system_control::{SystemAction, SystemControl, system_control};
 pub use system_settings::{SystemSettings, system_settings};
 pub use thumbnail::{Thumbnail, load_thumbnail};
+pub use variables::user_variable;
 pub use walk::walk;
 #[cfg(windows)]
 pub use win_key::set_win_key;
