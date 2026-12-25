@@ -29,7 +29,7 @@ pub use folders::{config_folder, user_folder};
 pub use hotkeys::{Hotkeys, LAUNCHER, pretty_keys, send_hotkeys};
 pub use icon_files::{IconFile, load_icons};
 pub use previous_window::{paste, remember_window};
-pub use process::{Signal, claim_instance, show_error};
+pub use process::{Signal, claim_instance, show_error, wait_for_desktop};
 pub use system_control::{SystemAction, SystemControl, system_control};
 pub use system_settings::{SystemSettings, system_settings};
 pub use thumbnail::{Thumbnail, load_thumbnail};

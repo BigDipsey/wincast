@@ -14,6 +14,9 @@ fn main() {
         println!("WinCast is already running");
         return;
     }
+    if is_hidden {
+        platform::wait_for_desktop(&signals);
+    }
     platform::send_hotkeys(sender);
     app::run(is_hidden, signals);
 }

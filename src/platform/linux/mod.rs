@@ -6,6 +6,7 @@ pub mod instance;
 pub mod paste;
 pub mod screens;
 pub mod settings;
+pub mod startup;
 pub mod switcher;
 pub mod system;
 pub mod thumbnail;

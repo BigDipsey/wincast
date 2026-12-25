@@ -6,7 +6,7 @@ pub enum Signal {
 
 #[cfg(windows)]
 mod windows {
-    use async_channel::Sender;
+    use async_channel::{Receiver, Sender};
     use windows_sys::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError};
     use windows_sys::Win32::System::Threading::CreateMutexW;
     use windows_sys::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MessageBoxW};
@@ -23,6 +23,8 @@ mod windows {
         unsafe { GetLastError() != ERROR_ALREADY_EXISTS }
     }
 
+    pub fn wait_for_desktop(_: &Receiver<Signal>) {}
+
     pub fn show_error(text: &str) {
         let (text, title) = (wide(text), wide("WinCast"));
         unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_ICONERROR) };
@@ -32,6 +34,7 @@ mod windows {
 #[cfg(not(windows))]
 mod linux {
     pub use crate::platform::linux::instance::claim_instance;
+    pub use crate::platform::linux::startup::wait_for_desktop;
 
     pub fn show_error(text: &str) {
         eprintln!("{text}");
