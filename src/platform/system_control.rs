@@ -19,6 +19,8 @@ pub enum SystemAction {
     SetVolume(usize),
     Brightness(Level),
     ToggleNightLight,
+    CaptureScreen,
+    CaptureArea,
     ShowDesktop,
     ToggleAppearance,
     OpenRecycleBin,
@@ -50,7 +52,7 @@ mod windows {
     use super::{SystemAction, SystemControl};
     use crate::platform::brightness::set_brightness;
     use crate::platform::command::output_of;
-    use crate::platform::keyboard::{press, press_with};
+    use crate::platform::keyboard::{press, press_with, release};
     use crate::platform::night_light::toggle_night_light;
     use crate::platform::volume::set_volume;
 
@@ -82,6 +84,8 @@ mod windows {
                 SystemAction::SetVolume(percent) => return set_volume(percent),
                 SystemAction::Brightness(level) => return set_brightness(level),
                 SystemAction::ToggleNightLight => return toggle_night_light(),
+                SystemAction::CaptureScreen => capture_screen(),
+                SystemAction::CaptureArea => return capture_area(),
                 SystemAction::ShowDesktop => press_with(VK_LWIN, VK_D),
                 SystemAction::ToggleAppearance => return toggle_appearance(),
                 SystemAction::OpenRecycleBin => return open_recycle_bin(),
@@ -93,6 +97,15 @@ mod windows {
 
     fn press_often(code: VIRTUAL_KEY, times: usize) {
         (0..times).for_each(|_| press(code));
+    }
+
+    fn capture_screen() {
+        release(&[VK_MENU, VK_SHIFT, VK_CONTROL]);
+        press_with(VK_LWIN, VK_SNAPSHOT);
+    }
+
+    fn capture_area() -> Result<(), String> {
+        open::that_detached("ms-screenclip:").map_err(|error| format!("Could not start it: {error}"))
     }
 
     fn open_recycle_bin() -> Result<(), String> {

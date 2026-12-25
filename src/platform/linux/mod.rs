@@ -7,6 +7,7 @@ pub mod instance;
 pub mod night_light;
 pub mod paste;
 pub mod screens;
+pub mod screenshot;
 pub mod settings;
 pub mod startup;
 pub mod switcher;

@@ -20,14 +20,18 @@ pub fn press_with(modifier: VIRTUAL_KEY, code: VIRTUAL_KEY) {
     key(modifier, false);
 }
 
+pub fn release(keys: &[VIRTUAL_KEY]) {
+    for held in keys {
+        if unsafe { GetAsyncKeyState(*held as i32) } < 0 {
+            key(*held, false);
+        }
+    }
+}
+
 pub fn press_paste_soon() {
     std::thread::spawn(|| {
         std::thread::sleep(Duration::from_millis(150));
-        for held in [VK_MENU, VK_SHIFT, VK_LWIN, VK_RWIN] {
-            if unsafe { GetAsyncKeyState(held as i32) } < 0 {
-                key(held, false);
-            }
-        }
+        release(&[VK_MENU, VK_SHIFT, VK_LWIN, VK_RWIN]);
         press_with(VK_CONTROL, VK_V);
     });
 }
