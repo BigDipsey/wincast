@@ -33,7 +33,7 @@ impl Render for Launcher {
             .child(header::header(self, cx))
             .child(body)
             .child(footer::fade(list_width))
-            .child(footer::menu_button(cx))
+            .children(self.screen.is_none().then(|| footer::menu_button(cx)))
             .children(footer::status(self))
             .children(footer::bar(self, cx))
             .children(self.menu.map(|highlighted| menu::menu(self, highlighted, cx)))

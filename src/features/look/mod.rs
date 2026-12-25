@@ -8,8 +8,10 @@ use gpui_kit::Context;
 use crate::core::{Action, ActionProvider, Command, Features, Item, Kind, Launcher, Services, Setting};
 use crate::storage::{Look, look_changed, look_file, save_look};
 use crate::ui::theme::{ORANGE, PINK, load_theme, look};
-use options::OPTIONS;
 use page::{ChoiceHandler, OptionPage};
+
+pub use options::{LookOption, OPTIONS, palette_colors};
+pub use page::apply;
 
 const SECTION: &str = "Appearance";
 const EDIT: &str = "Edit Theme";

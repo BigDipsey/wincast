@@ -16,7 +16,7 @@ const RESPONSE_PAUSE: Duration = Duration::from_millis(20);
 
 type Opened = gpui_kit::Result<(AnyWindowHandle, Entity<Launcher>)>;
 
-pub fn run(is_hidden: bool, signals: Receiver<Signal>) {
+pub fn run(is_hidden: bool, wants_setup: bool, signals: Receiver<Signal>) {
     platform::application().with_assets(gpui_kit::assets::AllAssets).run(move |cx| {
         gpui_kit::init(cx);
         cx.bind_keys(ui::key_bindings());
@@ -24,7 +24,7 @@ pub fn run(is_hidden: bool, signals: Receiver<Signal>) {
             eprintln!("{error}");
         }
         let opening = open_window(is_hidden, cx);
-        watch(opening, signals, cx);
+        watch(opening, wants_setup, signals, cx);
     });
 }
 
@@ -49,7 +49,7 @@ fn open_window(is_hidden: bool, cx: &mut App) -> Task<Opened> {
     })
 }
 
-fn watch(opening: Task<Opened>, signals: Receiver<Signal>, cx: &mut App) {
+fn watch(opening: Task<Opened>, wants_setup: bool, signals: Receiver<Signal>, cx: &mut App) {
     cx.spawn(async move |cx| {
         let (window, launcher) = match opening.await {
             Ok(opened) => opened,
@@ -59,6 +59,12 @@ fn watch(opening: Task<Opened>, signals: Receiver<Signal>, cx: &mut App) {
                 return;
             }
         };
+        if wants_setup {
+            let start = |launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>| {
+                launcher.run_by_name(features::SETUP, window, cx);
+            };
+            let _ = window.update(cx, |_, window, cx| launcher.update(cx, |launcher, cx| start(launcher, window, cx)));
+        }
         while let Ok(signal) = signals.recv().await {
             let _ = window
                 .update(cx, |_, window, cx| launcher.update(cx, |launcher, cx| react(launcher, &signal, window, cx)));

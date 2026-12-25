@@ -51,6 +51,9 @@ impl Launcher {
     }
 
     pub fn open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.screen.as_ref().is_some_and(|screen| screen.is_kept()) {
+            return self.show(window);
+        }
         self.go_to_start(window, cx);
         for open in self.features.opens.clone() {
             open(self, cx);

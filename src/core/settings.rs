@@ -71,7 +71,12 @@ impl Setting {
         self
     }
 
-    pub fn change(&self, launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Result<Option<String>, String> {
+    pub fn change(
+        &self,
+        is_forward: bool,
+        launcher: &mut Launcher,
+        cx: &mut Context<Launcher>,
+    ) -> Result<Option<String>, String> {
         match &self.behavior {
             Behavior::Action(run) => run(launcher, cx),
             Behavior::Page(_) => Ok(None),
@@ -79,7 +84,8 @@ impl Setting {
                 let settings = launcher.services.settings.clone();
                 let old = settings.borrow().get(self.name, default).to_string();
                 let at = choices.iter().position(|choice| *choice == old).unwrap_or(0);
-                let new = choices[(at + 1) % choices.len()];
+                let step = if is_forward { 1 } else { choices.len() - 1 };
+                let new = choices[(at + step) % choices.len()];
                 settings.borrow_mut().set(self.name, new);
                 let result = changed.as_ref().map_or(Ok(()), |changed| changed(new, launcher, cx));
                 if result.is_err() {
@@ -90,7 +96,11 @@ impl Setting {
         }
     }
 
-    fn row(&self, settings: &Settings) -> Item {
+    pub fn is_choice(&self) -> bool {
+        matches!(self.behavior, Behavior::Choice { .. })
+    }
+
+    pub fn row(&self, settings: &Settings) -> Item {
         let mut row = Item::new(Kind::Setting, self.name, "");
         row.section = self.section;
         row.icon = self.icon;
@@ -131,6 +141,10 @@ impl SettingList {
 
     pub fn add_rows(&mut self, rows: impl SettingRows + 'static) {
         self.more.push(Rc::new(rows));
+    }
+
+    pub fn choices(&self) -> Vec<Setting> {
+        self.list.iter().filter(|setting| setting.is_choice()).cloned().collect()
     }
 
     pub fn get(&self, name: &str) -> Option<Setting> {

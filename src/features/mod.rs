@@ -14,6 +14,7 @@ mod look;
 mod quicklinks;
 mod quit;
 mod settings;
+mod setup;
 mod snippets;
 mod system;
 mod system_settings;
@@ -24,6 +25,8 @@ mod win_key;
 mod window_management;
 
 use crate::core::{Features, Services};
+
+pub use setup::NAME as SETUP;
 
 pub fn all(services: &Services) -> Features {
     let mut features = Features::default();
@@ -49,6 +52,7 @@ pub fn all(services: &Services) -> Features {
     settings::add(&mut features, services);
     look::add(&mut features, services);
     hotkeys::add(&mut features, services);
+    setup::add(services);
     quit::add(&mut features, services);
     features
 }

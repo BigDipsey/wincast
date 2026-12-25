@@ -67,6 +67,26 @@ fn note(is_current: bool, is_default: bool) -> &'static str {
     }
 }
 
+pub fn apply(
+    option: &LookOption,
+    value: &str,
+    launcher: &Launcher,
+    window: &mut Window,
+    cx: &mut Context<Launcher>,
+) -> Result<(), String> {
+    let old = theme();
+    let result = load_look().and_then(|mut look| {
+        option.change(&mut look, value);
+        save_look(&look);
+        load_theme(cx)
+    });
+    let new = theme();
+    if (old.size(), old.spot) != (new.size(), new.spot) {
+        launcher.show(window);
+    }
+    result
+}
+
 pub struct ChoiceHandler;
 
 impl ItemHandler for ChoiceHandler {
@@ -80,16 +100,7 @@ impl ItemHandler for ChoiceHandler {
 
     fn run(&self, item: &Item, launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
         let Some(option) = OPTIONS.iter().find(|option| option.name == item.section) else { return };
-        let old = theme();
-        let result = load_look().and_then(|mut look| {
-            option.change(&mut look, &item.id());
-            save_look(&look);
-            load_theme(cx)
-        });
-        let new = theme();
-        if (old.size(), old.spot) != (new.size(), new.spot) {
-            launcher.show(window);
-        }
+        let result = apply(option, &item.id(), launcher, window, cx);
         launcher.refresh_and_select(|row| row.kind == Kind::Look && row.path == item.path, cx);
         if let Err(error) = result {
             launcher.say(error, cx);

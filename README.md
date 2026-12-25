@@ -16,6 +16,11 @@ Get the newest version from the [releases](https://github.com/BigDipsey/wincast/
 | Fedora | `wincast-linux-x64.rpm` | `sudo dnf install ./wincast-linux-x64.rpm` |
 | Other Linux | `wincast-linux-x64.tar.gz` | unpack it and run `./install.sh` |
 
+WinCast opens a short setup when you start it for the first time: pick a theme, change how it looks and choose what it can do. Run
+`Set Up WinCast` to go through it again.
+
+![The first step of the setup with six themes](docs/images/setup.png)
+
 `wincast-windows-x64.zip` holds the program without an installer. Windows may warn about an unknown publisher, because WinCast is
 not signed.
 

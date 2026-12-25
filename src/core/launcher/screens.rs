@@ -12,6 +12,13 @@ impl Launcher {
         cx.notify();
     }
 
+    pub fn leave_screen(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.screen.as_ref().is_some_and(|screen| screen.back()) {
+            return cx.notify();
+        }
+        self.close_screen(window, cx);
+    }
+
     pub fn close_screen(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.screen = None;
         self.set_text(self.query(cx), window, cx);

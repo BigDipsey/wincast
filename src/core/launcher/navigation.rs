@@ -47,7 +47,7 @@ impl Launcher {
             return;
         }
         if self.screen.is_some() {
-            return self.close_screen(window, cx);
+            return self.leave_screen(window, cx);
         }
         if closes || (self.is_at_start() && self.query(cx).is_empty()) {
             self.hide(window);

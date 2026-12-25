@@ -17,6 +17,14 @@ pub trait Screen {
         false
     }
 
+    fn back(&self) -> bool {
+        false
+    }
+
+    fn is_kept(&self) -> bool {
+        false
+    }
+
     fn render(&self, cx: &mut Context<Launcher>) -> Div;
 }
 

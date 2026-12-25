@@ -251,9 +251,24 @@ impl LookOption {
         (self.read)(text.trim()).filter(|value| self.choices.iter().all(|choice| choice.1 != value))
     }
 
+    pub fn next(&self, look: &Look, is_forward: bool) -> &'static str {
+        let (value, count) = (self.value(look), self.choices.len());
+        let at = self.choices.iter().position(|choice| choice.1 == value);
+        let next = match (at, is_forward) {
+            (Some(at), true) => (at + 1) % count,
+            (Some(at), false) => (at + count - 1) % count,
+            (None, _) => 0,
+        };
+        self.choices[next].1
+    }
+
     pub fn change(&self, look: &mut Look, value: &str) {
         (self.set)(look, value);
     }
+}
+
+pub fn palette_colors(name: &str) -> Option<[&'static str; 5]> {
+    PALETTES.iter().find(|palette| palette.name == name).map(|palette| palette.colors)
 }
 
 fn colors_of(look: &mut Look) -> [&mut String; 5] {
@@ -319,6 +334,16 @@ mod tests {
                 assert_eq!((option.value(&look).as_str(), option.label(&look).as_str()), (*value, *label));
             }
         }
+    }
+
+    #[test]
+    fn goes_around_the_choices() {
+        let (corners, mut look) = (option("Corners"), Look::default());
+        assert_eq!([corners.next(&look, true), corners.next(&look, false)], ["45", "16"]);
+        look.corner_radius = 45.;
+        assert_eq!(corners.next(&look, true), "0");
+        look.corner_radius = 33.;
+        assert_eq!(corners.next(&look, true), "0");
     }
 
     #[test]

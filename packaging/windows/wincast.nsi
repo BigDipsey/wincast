@@ -27,6 +27,7 @@ Name "${NAME}"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\${NAME}"
 InstallDirRegKey HKCU "${UNINSTALL}" "InstallLocation"
+AutoCloseWindow true
 BrandingText "${NAME} ${VERSION}"
 
 VIProductVersion "${VERSION}.0"
@@ -39,11 +40,9 @@ VIAddVersionKey LegalCopyright "AGPL-3.0"
 !define MUI_ICON "..\wincast.ico"
 !define MUI_UNICON "..\wincast.ico"
 !define MUI_COMPONENTSPAGE_NODESC
-!define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
 
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_INSTFILES
-!insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
@@ -62,10 +61,22 @@ LangString DELETE_SETTINGS ${LANG_GERMAN} "Auch deine Einstellungen, Quicklinks 
   Sleep 500
 !macroend
 
+Var Options
+
 Function .onInit
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP "$(NEEDS_64_BIT)" /SD IDOK
     Abort
+  ${EndIf}
+  ReadRegStr $0 HKCU "${UNINSTALL}" "DisplayVersion"
+  ${If} $0 == ""
+    StrCpy $Options "--setup"
+  ${EndIf}
+FunctionEnd
+
+Function .onInstSuccess
+  ${IfNot} ${Silent}
+    Exec '"$INSTDIR\${EXE}" $Options'
   ${EndIf}
 FunctionEnd
 

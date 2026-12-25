@@ -72,7 +72,7 @@ impl ItemHandler for SettingHandler {
         if setting.is_page() {
             return launcher.go_to(setting.name, String::new(), window, cx);
         }
-        let result = setting.change(launcher, cx);
+        let result = setting.change(true, launcher, cx);
         launcher.refresh_and_select(|row| row.kind == Kind::Setting && row.name == item.name, cx);
         if let Some(notice) = result.unwrap_or_else(Some) {
             launcher.say(notice, cx);

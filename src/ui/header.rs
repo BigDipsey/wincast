@@ -25,7 +25,7 @@ fn back_button(launcher: &Launcher, cx: &mut Context<Launcher>) -> Stateful<Div>
             if launcher.screen.is_none() {
                 launcher.go_up(window, cx);
             } else {
-                launcher.close_screen(window, cx);
+                launcher.leave_screen(window, cx);
             }
         }))
     })
