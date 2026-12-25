@@ -1,10 +1,15 @@
+mod options;
+mod page;
+
 use std::cell::Cell;
 
 use gpui_kit::Context;
 
-use crate::core::{Command, Features, Launcher, Services, Setting};
+use crate::core::{Command, Features, Kind, Launcher, Services, Setting};
 use crate::storage::{Look, look_changed, look_file, save_look};
-use crate::ui::theme::{ORANGE, PINK, load_theme};
+use crate::ui::theme::{ORANGE, PINK, load_theme, look};
+use options::OPTIONS;
+use page::{ChoiceHandler, OptionPage};
 
 const SECTION: &str = "Appearance";
 const EDIT: &str = "Edit Theme";
@@ -17,7 +22,12 @@ pub fn add(features: &mut Features, services: &Services) {
     services.commands.borrow_mut().add(command.not_suggested());
 
     let mut settings = services.setting_list.borrow_mut();
-    settings.add(Setting::action(SECTION, "Edit theme file", ("palette", PINK), |_, _| edit().map(|()| None)));
+    for option in &OPTIONS {
+        settings.add(Setting::page(SECTION, option.name, (option.icon, PINK), || option.label(&look())));
+        features.page(OptionPage(option));
+    }
+    features.handler(Kind::Look, ChoiceHandler);
+    settings.add(Setting::action(SECTION, "Edit theme file", ("file-pen", PINK), |_, _| edit().map(|()| None)));
     settings.add(Setting::action(SECTION, "Reset theme", ("rotate-ccw", ORANGE), |_, cx| {
         save_look(&Look::default());
         load_theme(cx).map(|()| Some("Theme reset".to_string()))

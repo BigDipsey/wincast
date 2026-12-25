@@ -21,6 +21,7 @@ pub use question::Question;
 #[derive(Clone, Copy, PartialEq)]
 pub enum Reveal {
     No,
+    Jump,
     Up,
     Down,
 }

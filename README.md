@@ -53,7 +53,11 @@ The screenshots show the Linux version. It looks the same on Windows, except for
 
 ## Theme
 
-Run `Edit Theme` to open `theme.json`. Changes show up the next time you open WinCast. Leave a line out to keep its default.
+Open the settings with `Ctrl+,` and look for "Appearance". Pick one of six themes or change colors, transparency, border, corners,
+size and position one by one. You see each change right away, and every color and number can also be typed.
+
+Everything is saved in `theme.json`, which `Edit Theme` opens. Changes in the file show up the next time you open WinCast. Leave a
+line out to keep its default.
 
 | Name | Default | What it does |
 | --- | --- | --- |

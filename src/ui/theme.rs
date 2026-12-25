@@ -1,4 +1,4 @@
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 
 use gpui_kit::component::{Icon, Theme as Components, ThemeMode};
 use gpui_kit::prelude::*;
@@ -12,6 +12,7 @@ const LARGEST: (f32, f32) = (1600., 1200.);
 const SOLID: u32 = 0xff;
 
 thread_local! {
+    static LOOK: RefCell<Look> = RefCell::default();
     static THEME: Cell<Theme> = Cell::new(Theme::read(&Look::default()).expect("the default theme is valid"));
 }
 
@@ -41,8 +42,14 @@ pub fn theme() -> Theme {
     THEME.get()
 }
 
+pub fn look() -> Look {
+    LOOK.with_borrow(Look::clone)
+}
+
 pub fn load_theme(cx: &mut App) -> Result<(), String> {
-    let theme = Theme::read(&load_look()?)?;
+    let look = load_look()?;
+    let theme = Theme::read(&look)?;
+    LOOK.replace(look);
     THEME.set(theme);
     let mode = if theme.is_light() { ThemeMode::Light } else { ThemeMode::Dark };
     Components::change(mode, None, cx);
@@ -100,12 +107,16 @@ fn unknown(name: &str, value: &str, examples: &str) -> String {
 }
 
 fn color(name: &str, text: &str) -> Result<u32, String> {
+    read_color(text).ok_or_else(|| unknown(name, text, "#19191b or #ffffff1a"))
+}
+
+pub fn read_color(text: &str) -> Option<u32> {
     let digits = text.trim().trim_start_matches('#');
-    let value = u32::from_str_radix(digits, 16).ok();
-    match (digits.len(), value) {
-        (6, Some(value)) => Ok(value << 8 | SOLID),
-        (8, Some(value)) => Ok(value),
-        _ => Err(unknown(name, text, "#19191b or #ffffff1a")),
+    let value = u32::from_str_radix(digits, 16).ok()?;
+    match digits.len() {
+        6 => Some(value << 8 | SOLID),
+        8 => Some(value),
+        _ => None,
     }
 }
 

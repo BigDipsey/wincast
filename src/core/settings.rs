@@ -9,12 +9,14 @@ const SECTIONS: [&str; 7] = ["General", "Appearance", "Launcher", "File Search",
 const ON_OFF: [&str; 2] = ["On", "Off"];
 
 type Changed = Rc<dyn Fn(&str, &mut Launcher, &mut Context<Launcher>) -> Result<(), String>>;
+type Value = Rc<dyn Fn() -> String>;
 type Run = Rc<dyn Fn(&mut Launcher, &mut Context<Launcher>) -> Result<Option<String>, String>>;
 
 #[derive(Clone)]
 enum Behavior {
     Choice { choices: Vec<&'static str>, default: &'static str, changed: Option<Changed> },
     Action(Run),
+    Page(Value),
 }
 
 #[derive(Clone)]
@@ -44,6 +46,14 @@ impl Setting {
         Setting { section, name, icon, behavior: Behavior::Action(Rc::new(run)) }
     }
 
+    pub fn page(section: &'static str, name: &'static str, icon: Icon, value: impl Fn() -> String + 'static) -> Self {
+        Setting { section, name, icon, behavior: Behavior::Page(Rc::new(value)) }
+    }
+
+    pub fn is_page(&self) -> bool {
+        matches!(self.behavior, Behavior::Page(_))
+    }
+
     pub fn off(mut self) -> Self {
         if let Behavior::Choice { default, .. } = &mut self.behavior {
             *default = "Off";
@@ -64,6 +74,7 @@ impl Setting {
     pub fn change(&self, launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Result<Option<String>, String> {
         match &self.behavior {
             Behavior::Action(run) => run(launcher, cx),
+            Behavior::Page(_) => Ok(None),
             Behavior::Choice { choices, default, changed } => {
                 let settings = launcher.services.settings.clone();
                 let old = settings.borrow().get(self.name, default).to_string();
@@ -85,6 +96,10 @@ impl Setting {
         row.icon = self.icon;
         row.trailing = match &self.behavior {
             Behavior::Action(_) => Trailing::Open,
+            Behavior::Page(value) => {
+                row.description = value();
+                Trailing::Open
+            }
             Behavior::Choice { choices, default, .. } => {
                 row.description = settings.get(self.name, default).to_string();
                 if *choices == ON_OFF { Trailing::Switch(row.description == "On") } else { Trailing::Choice }

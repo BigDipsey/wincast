@@ -5,6 +5,7 @@ use crate::core::{Item, Launcher, Reveal, Trailing};
 use crate::platform::pretty_keys;
 use crate::ui::theme::*;
 
+const CONTEXT: usize = 3;
 const CARD_SELECTED: u32 = 0x24;
 
 pub fn list(launcher: &mut Launcher, is_narrow: bool, cx: &mut Context<Launcher>) -> Stateful<Div> {
@@ -39,6 +40,7 @@ pub fn list(launcher: &mut Launcher, is_narrow: bool, cx: &mut Context<Launcher>
     let first = if is_above { rows.len() - 1 } else { 0 };
     match std::mem::replace(&mut launcher.reveal, Reveal::No) {
         Reveal::No => {}
+        Reveal::Jump => launcher.scroll.scroll_to_top_of_item(selected_row.saturating_sub(CONTEXT)),
         _ if launcher.selected == 0 => launcher.scroll.scroll_to_item(first),
         reveal if (reveal == Reveal::Down) == is_above => launcher.scroll.scroll_to_item(selected_row - 1),
         _ => launcher.scroll.scroll_to_item(selected_row + 1),
@@ -94,7 +96,7 @@ fn trailing(launcher: &Launcher, item: &Item) -> Div {
         |color: u32| div().h(px(22.)).px_2().flex().items_center().rounded(px(6.)).border_1().border_color(rgba(color));
     match item.trailing {
         Trailing::Switch(on) => end.child(switch(on)),
-        Trailing::Open => end.child(symbol("chevron-right").size(px(14.))),
+        Trailing::Open => end.child(item.description.clone()).child(symbol("chevron-right").size(px(14.))),
         Trailing::Choice => end.child(item.description.clone()).child(symbol("chevrons-up-down").size(px(12.))),
         Trailing::Keys if launcher.is_capturing(&item.name) => {
             end.child(field(theme().accent).text_color(rgba(theme().text)).child("Press keys..."))

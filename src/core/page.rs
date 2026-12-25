@@ -41,6 +41,10 @@ pub trait Page {
 
     fn find(&self, query: &str, cx: &mut Context<Launcher>) -> Vec<Item>;
 
+    fn parent(&self) -> Option<&'static str> {
+        None
+    }
+
     fn title(&self) -> String {
         self.name().to_string()
     }

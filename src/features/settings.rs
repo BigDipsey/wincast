@@ -70,8 +70,11 @@ impl ItemHandler for SettingHandler {
         false
     }
 
-    fn run(&self, item: &Item, launcher: &mut Launcher, _: &mut Window, cx: &mut Context<Launcher>) {
+    fn run(&self, item: &Item, launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
         let Some(setting) = self.0.borrow().get(&item.name) else { return };
+        if setting.is_page() {
+            return launcher.go_to(setting.name, String::new(), window, cx);
+        }
         let result = setting.change(launcher, cx);
         launcher.refresh_and_select(|row| row.kind == Kind::Setting && row.name == item.name, cx);
         if let Some(notice) = result.unwrap_or_else(Some) {

@@ -2,6 +2,7 @@ use std::rc::Rc;
 
 use gpui_kit::*;
 
+use super::Reveal;
 use crate::core::{Launcher, Page};
 
 impl Launcher {
@@ -28,6 +29,18 @@ impl Launcher {
         self.go_to_page(self.features.pages[0].clone(), String::new(), window, cx);
     }
 
+    pub fn go_up(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let page = self.page.clone();
+        match page.parent() {
+            Some(parent) if self.screen.is_none() => {
+                self.go_to(parent, String::new(), window, cx);
+                self.refresh_and_select(|row| row.name == page.name(), cx);
+                self.reveal = Reveal::Jump;
+            }
+            _ => self.go_to_start(window, cx),
+        }
+    }
+
     pub fn back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let closes = self.services.settings.borrow().get("Escape key", "Go back") == "Close";
         if self.close_popups(cx) {
@@ -39,7 +52,7 @@ impl Launcher {
         if closes || (self.is_at_start() && self.query(cx).is_empty()) {
             self.hide(window);
         } else if self.query(cx).is_empty() {
-            self.go_to_start(window, cx);
+            self.go_up(window, cx);
         } else {
             self.set_text(String::new(), window, cx);
             self.refresh(cx);
@@ -61,7 +74,7 @@ impl Launcher {
             self.close_screen(window, cx);
             return true;
         }
-        self.go_to_start(window, cx);
+        self.go_up(window, cx);
         true
     }
 

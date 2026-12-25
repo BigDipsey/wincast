@@ -21,6 +21,7 @@ pub enum Kind {
     Page,
     Window,
     Setting,
+    Look,
     Hotkey,
 }
 
@@ -48,6 +49,7 @@ impl Kind {
             Kind::Page => ("System Settings", "System Setting", ("settings", GRAY)),
             Kind::Window => ("Window Management", "Window", ("app-window", CYAN)),
             Kind::Setting => ("Settings", "", ("settings", GRAY)),
+            Kind::Look => ("Appearance", "", ("palette", PINK)),
             Kind::Hotkey => ("Hotkeys", "", ("keyboard", GRAY)),
         };
         KindInfo { section, label, icon }

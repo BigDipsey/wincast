@@ -38,7 +38,7 @@ fn back_button(launcher: &Launcher, cx: &mut Context<Launcher>) -> Stateful<Div>
     button.child(icon).when(!at_start, |button| {
         button.hover(|button| button.bg(rgba(theme().selected))).on_click(cx.listener(|launcher, _, window, cx| {
             if launcher.has_field() {
-                launcher.go_to_start(window, cx);
+                launcher.go_up(window, cx);
             } else {
                 launcher.close_screen(window, cx);
             }
