@@ -41,6 +41,7 @@ The screenshots show the Linux version. It looks the same on Windows, except for
 | Key | What it does |
 | --- | --- |
 | `Alt+Space` | open or close WinCast |
+| `Win` | the same on Windows, when "Open with the Windows key" is on in the settings |
 | `Enter` | run the selected item |
 | name + ` -a` | start an app, a file or any program like `cmd` as administrator |
 | `Ctrl+K` | show all actions |

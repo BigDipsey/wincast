@@ -9,6 +9,8 @@ use crate::storage::{load_hotkeys, save_hotkeys};
 pub const LAUNCHER: &str = "WinCast";
 
 pub fn send_hotkeys(signals: async_channel::Sender<Signal>) {
+    #[cfg(windows)]
+    crate::platform::win_key::send_win_key(signals.clone());
     GlobalHotKeyEvent::set_event_handler(Some(move |event: GlobalHotKeyEvent| {
         if event.state == HotKeyState::Pressed {
             let _ = signals.try_send(Signal::Hotkey(event.id));

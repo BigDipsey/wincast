@@ -2,6 +2,8 @@ use std::sync::mpsc::Sender as Answer;
 
 pub enum Signal {
     Hotkey(u32),
+    #[cfg_attr(not(windows), allow(dead_code))]
+    WinKey,
     #[cfg_attr(windows, allow(dead_code))]
     Toggle(Answer<()>),
 }

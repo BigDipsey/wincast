@@ -27,6 +27,8 @@ mod thumbnail;
 #[cfg(windows)]
 mod volume;
 mod walk;
+#[cfg(any(windows, test))]
+mod win_key;
 mod window;
 mod window_control;
 mod window_layout;
@@ -46,6 +48,8 @@ pub use system_control::{SystemAction, SystemControl, system_control};
 pub use system_settings::{SystemSettings, system_settings};
 pub use thumbnail::{Thumbnail, load_thumbnail};
 pub use walk::walk;
+#[cfg(windows)]
+pub use win_key::set_win_key;
 pub use window::{application, is_focused, prepare_window, set_visible, window_kind};
 pub use window_control::{WindowAction, WindowControl, window_control};
 pub use window_layout::Placement;

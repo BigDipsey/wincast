@@ -80,7 +80,7 @@ async fn prove_response(cx: &AsyncApp) {
 fn react(launcher: &mut Launcher, signal: &Signal, window: &mut Window, cx: &mut Context<Launcher>) {
     let name = match signal {
         Signal::Hotkey(id) => launcher.services.hotkeys.borrow().name(*id).map(str::to_string),
-        Signal::Toggle(_) => Some(LAUNCHER.to_string()),
+        Signal::WinKey | Signal::Toggle(_) => Some(LAUNCHER.to_string()),
     };
     match name.as_deref() {
         None => {}

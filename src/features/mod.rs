@@ -19,6 +19,8 @@ mod system;
 mod system_settings;
 mod units;
 mod web;
+#[cfg(windows)]
+mod win_key;
 mod window_management;
 
 use crate::core::{Features, Services};
@@ -43,6 +45,8 @@ pub fn all(services: &Services) -> Features {
     snippets::add(&mut features, services);
     favorites::add(&mut features, services);
     autostart::add(services);
+    #[cfg(windows)]
+    win_key::add(services);
     settings::add(&mut features, services);
     hotkeys::add(&mut features, services);
     settings::add_actions(&mut features);
