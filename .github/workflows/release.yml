@@ -61,5 +61,7 @@ jobs:
           test -x /usr/bin/wincast
       - if: startsWith(github.ref, 'refs/tags/')
         run: |
-          gh release view "$TAG" || gh release create "$TAG" --verify-tag --generate-notes || gh release view "$TAG"
+          awk -v version="${TAG#v}" '/^## /{found = $2 == version; next} found' CHANGELOG.md > notes.md
+          grep -q . notes.md
+          gh release view "$TAG" || gh release create "$TAG" --verify-tag --notes-file notes.md || gh release view "$TAG"
           gh release upload "$TAG" $FILES --clobber
