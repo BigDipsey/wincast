@@ -11,7 +11,7 @@ const SHADE: u32 = 0x00000070;
 pub fn question(launcher: &Launcher, question: &Question, cx: &mut Context<Launcher>) -> Div {
     let cancel = button("cancel", "Cancel", theme().tone(CANCEL))
         .on_click(cx.listener(|launcher, _, window, cx| launcher.back(window, cx)));
-    let confirm = button("confirm", question.button, CONFIRM);
+    let confirm = button("confirm", question.button, CONFIRM).text_color(rgba(WHITE));
     let confirm = confirm.on_click(cx.listener(|launcher, _, window, cx| launcher.submit(window, cx)));
     let title = div().pt_1().text_base().text_center().font_weight(FontWeight::SEMIBOLD).child(question.title.clone());
     let card = div()

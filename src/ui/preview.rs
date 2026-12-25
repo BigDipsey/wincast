@@ -4,7 +4,6 @@ use gpui_kit::*;
 use crate::core::{Preview, PreviewContent};
 use crate::ui::theme::*;
 
-const WHITE: u32 = 0xffffffff;
 const PLAY: u32 = 0x000000a0;
 
 pub fn preview(preview: Preview) -> Div {

@@ -10,6 +10,9 @@ use crate::storage::{Look, load_look};
 const SMALLEST: (f32, f32) = (500., 300.);
 const LARGEST: (f32, f32) = (1600., 1200.);
 const SOLID: u32 = 0xff;
+const BLACK: u32 = 0x000000ff;
+pub const WHITE: u32 = 0xffffffff;
+const ICON_CONTRAST: f32 = 3.5;
 
 thread_local! {
     static LOOK: RefCell<Look> = RefCell::default();
@@ -97,6 +100,20 @@ impl Theme {
         size(px(self.width), px(self.height))
     }
 
+    fn tile(self) -> (u32, u32) {
+        let (background, text) = (self.background, self.text);
+        match self.is_light() {
+            true => (mix(background, WHITE, 0.8), mix(background, text, 0.07)),
+            false => (mix(background, text, 0.167), mix(background, text, 0.055)),
+        }
+    }
+
+    fn icon(self, color: u32) -> u32 {
+        let (_, tile) = self.tile();
+        let darker = (0..10).map(|step| mix(color, BLACK, step as f32 / 10.));
+        darker.into_iter().find(|color| !self.is_light() || contrast(*color, tile) >= ICON_CONTRAST).unwrap_or(BLACK)
+    }
+
     fn is_light(self) -> bool {
         self.background.to_be_bytes()[..3].iter().map(|part| u32::from(*part)).sum::<u32>() > 3 * 128
     }
@@ -118,6 +135,16 @@ pub fn read_color(text: &str) -> Option<u32> {
         8 => Some(value),
         _ => None,
     }
+}
+
+fn contrast(a: u32, b: u32) -> f32 {
+    let (a, b) = (brightness(a), brightness(b));
+    (a.max(b) + 0.05) / (a.min(b) + 0.05)
+}
+
+fn brightness(color: u32) -> f32 {
+    let parts = color.to_be_bytes().map(|part| (f32::from(part) / 255.).powf(2.2));
+    parts[0] * 0.2126 + parts[1] * 0.7152 + parts[2] * 0.0722
 }
 
 fn mix(from: u32, to: u32, part: f32) -> u32 {
@@ -146,6 +173,7 @@ pub fn symbol(name: &str) -> Icon {
 }
 
 pub fn tile((name, color): (&str, u32), size: f32) -> Div {
+    let (top, bottom) = theme().tile();
     div()
         .flex()
         .flex_shrink_0()
@@ -153,10 +181,10 @@ pub fn tile((name, color): (&str, u32), size: f32) -> Div {
         .justify_center()
         .size(px(size))
         .rounded(px(size * 0.24))
-        .bg(linear_gradient(180., linear_color_stop(rgba(0x3d3d41ff), 0.), linear_color_stop(rgba(0x252528ff), 1.)))
+        .bg(linear_gradient(180., linear_color_stop(rgba(top), 0.), linear_color_stop(rgba(bottom), 1.)))
         .border_1()
-        .border_color(rgba(0xffffff1a))
-        .child(symbol(name).size(px(size * 0.56)).text_color(rgba(color)))
+        .border_color(rgba(theme().tone(0x1a)))
+        .child(symbol(name).size(px(size * 0.56)).text_color(rgba(theme().icon(color))))
 }
 
 pub fn key(name: impl Into<SharedString>) -> Div {
@@ -199,7 +227,7 @@ pub fn switch(on: bool) -> Div {
 
 #[cfg(test)]
 mod tests {
-    use super::Theme;
+    use super::{BLUE, CYAN, GRAY, GREEN, INDIGO, ORANGE, PINK, PURPLE, RED, Theme, YELLOW, contrast};
     use crate::storage::Look;
 
     #[test]
@@ -209,6 +237,16 @@ mod tests {
         assert!(!theme.is_light() && !theme.is_above);
         let light = Look { background: "#ffffff".into(), results: "above".into(), ..Look::default() };
         assert!(Theme::read(&light).is_ok_and(|theme| theme.is_light() && theme.is_above));
+    }
+
+    #[test]
+    fn keeps_icons_visible() {
+        let light =
+            Theme::read(&Look { background: "#ffffff".into(), text: "#222222".into(), ..Look::default() }).unwrap();
+        for color in [GRAY, BLUE, CYAN, GREEN, YELLOW, ORANGE, RED, PINK, PURPLE, INDIGO] {
+            assert!(contrast(light.icon(color), light.tile().0) >= 3.5);
+            assert_eq!(Theme::read(&Look::default()).unwrap().icon(color), color);
+        }
     }
 
     #[test]
