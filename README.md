@@ -95,6 +95,7 @@ sudo apt install cmake clang libfontconfig-dev libwayland-dev libx11-xcb-dev lib
 `makensis packaging/windows/wincast.nsi` builds the Windows installer with [NSIS](https://nsis.sourceforge.io), and
 `packaging/linux/build.sh` builds the Linux packages.
 
+Search suggestions come from DuckDuckGo and need no key. Turn them off with "Web suggestions" in the settings.
 Web results need a key in `BRAVE_API_KEY`, Quick AI needs one in `ANTHROPIC_API_KEY`. Set them with `setx` on Windows or in
 `~/.profile` on Linux.
 

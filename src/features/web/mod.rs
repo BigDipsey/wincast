@@ -1,4 +1,5 @@
 mod brave;
+mod duckduckgo;
 
 use std::rc::Rc;
 use std::time::Duration;
@@ -6,19 +7,31 @@ use std::time::Duration;
 use gpui_kit::*;
 
 use crate::core::{
-    Action, Command, Features, Item, ItemHandler, Kind, Launcher, Page, Preview, PreviewContent, Services, Shared,
-    shared,
+    Action, Command, Features, Item, ItemHandler, Kind, Launcher, Page, Preview, PreviewContent, Services, Setting,
+    Shared, shared,
 };
+use crate::storage::Settings;
 use crate::ui::theme::{BLUE, ORANGE};
 use brave::Brave;
+use duckduckgo::DuckDuckGo;
 
 const NAME: &str = "Web";
-const PAUSE: Duration = Duration::from_millis(400);
+const SUGGESTIONS: &str = "Web suggestions";
+const MOST_SUGGESTIONS: usize = 5;
+const SHORT_PAUSE: Duration = Duration::from_millis(120);
+const LONG_PAUSE: Duration = Duration::from_millis(280);
 
 pub fn add(features: &mut Features, services: &Services) {
     let command = Command::page("Search the Web", ("globe", BLUE), "google brave internet", NAME);
     services.commands.borrow_mut().add(command.fallback());
-    features.page(WebPage { engine: Rc::new(Brave), found: shared(None), searching: shared(None) });
+    services.setting_list.borrow_mut().add(Setting::switch("Launcher", SUGGESTIONS, ("globe", BLUE)));
+    features.page(WebPage {
+        engine: Rc::new(Brave),
+        suggestions: Rc::new(DuckDuckGo),
+        settings: services.settings.clone(),
+        found: shared(None),
+        searching: shared(None),
+    });
     features.handler(Kind::Web, WebHandler);
 }
 
@@ -34,6 +47,10 @@ pub trait SearchEngine {
     fn start(&self, words: String, cx: &App) -> Task<Result<Vec<WebResult>, String>>;
 }
 
+pub trait SuggestionSource {
+    fn start(&self, words: String, cx: &App) -> Task<Vec<String>>;
+}
+
 pub fn encode(text: &str) -> String {
     let encoded = text.bytes().map(|byte| match byte {
         byte if byte.is_ascii_alphanumeric() => (byte as char).to_string(),
@@ -42,31 +59,62 @@ pub fn encode(text: &str) -> String {
     encoded.collect()
 }
 
+#[derive(Default)]
 struct Found {
     words: String,
-    rows: Vec<Item>,
+    suggestions: Vec<Item>,
+    results: Vec<Item>,
+    problem: Option<Item>,
+}
+
+impl Found {
+    fn rows(&self) -> Vec<Item> {
+        let found = self.results.iter().chain(&self.suggestions).chain(&self.problem);
+        [google(&self.words)].into_iter().chain(found.cloned()).collect()
+    }
 }
 
 struct WebPage {
     engine: Rc<dyn SearchEngine>,
+    suggestions: Rc<dyn SuggestionSource>,
+    settings: Shared<Settings>,
     found: Shared<Option<Found>>,
     searching: Shared<Option<Task<()>>>,
 }
 
 impl WebPage {
     fn search(&self, words: String, cx: &mut Context<Launcher>) -> Task<()> {
-        let (engine, found) = (self.engine.clone(), self.found.clone());
+        let (engine, source, found) = (self.engine.clone(), self.suggestions.clone(), self.found.clone());
+        let has_suggestions = self.settings.borrow().is_on(SUGGESTIONS);
         cx.spawn(async move |launcher, cx| {
-            cx.background_executor().timer(PAUSE).await;
+            cx.background_executor().timer(SHORT_PAUSE).await;
+            if has_suggestions {
+                let suggestions = cx.update(|cx| source.start(words.clone(), cx)).await;
+                let suggestions = suggestion_rows(&words, suggestions);
+                *found.borrow_mut() = Some(Found { words: words.clone(), suggestions, ..Found::default() });
+                show_news(&launcher, cx);
+            }
+            cx.background_executor().timer(LONG_PAUSE).await;
             let result = cx.update(|cx| engine.start(words.clone(), cx)).await;
-            let rows = match result {
-                Ok(results) => results.into_iter().map(row).chain([google(&words)]).collect(),
-                Err(error) => vec![google(&words), problem(&error, engine.help())],
-            };
-            *found.borrow_mut() = Some(Found { words, rows });
-            let _ = launcher.update(cx, |launcher, cx| launcher.refresh_page(NAME, cx));
+            let mut news = found.borrow_mut().take().unwrap_or_default();
+            news.words = words;
+            match result {
+                Ok(results) => news.results = results.into_iter().map(row).collect(),
+                Err(error) => news.problem = Some(problem(&error, engine.help())),
+            }
+            *found.borrow_mut() = Some(news);
+            show_news(&launcher, cx);
         })
     }
+}
+
+fn show_news(launcher: &WeakEntity<Launcher>, cx: &mut AsyncApp) {
+    let _ = launcher.update(cx, |launcher, cx| {
+        if launcher.page.name() == NAME {
+            let selected = launcher.current().map(|item| item.path.clone());
+            launcher.refresh_and_select(|row| Some(&row.path) == selected.as_ref(), cx);
+        }
+    });
 }
 
 impl Page for WebPage {
@@ -93,7 +141,7 @@ impl Page for WebPage {
             return Vec::new();
         }
         if let Some(found) = self.found.borrow().as_ref().filter(|found| found.words == words) {
-            return found.rows.clone();
+            return found.rows();
         }
         *self.searching.borrow_mut() = Some(self.search(words.to_string(), cx));
         vec![google(words)]
@@ -125,8 +173,21 @@ fn problem(error: &str, help: &str) -> Item {
 }
 
 fn google(words: &str) -> Item {
-    let url = format!("https://www.google.com/search?q={}", encode(words));
-    Item { subtitle: url.clone(), ..Item::new(Kind::Web, format!("Search Google for: {words}"), url) }
+    Item::new(Kind::Web, format!("Search Google for: {words}"), google_address(words))
+}
+
+fn google_address(words: &str) -> String {
+    format!("https://www.google.com/search?q={}", encode(words))
+}
+
+fn suggestion_rows(words: &str, suggestions: Vec<String>) -> Vec<Item> {
+    let new = suggestions.into_iter().filter(|suggestion| !suggestion.eq_ignore_ascii_case(words));
+    new.take(MOST_SUGGESTIONS).map(|suggestion| suggestion_row(&suggestion)).collect()
+}
+
+fn suggestion_row(suggestion: &str) -> Item {
+    let icon = ("search", BLUE);
+    Item { section: "Suggestions", icon, ..Item::new(Kind::Web, suggestion, google_address(suggestion)) }
 }
 
 struct WebHandler;
@@ -151,6 +212,21 @@ impl ItemHandler for WebHandler {
 
 #[cfg(test)]
 mod tests {
+    use super::{Found, google, google_address, problem, suggestion_rows};
+
+    #[test]
+    fn puts_results_before_suggestions() {
+        let suggestions = suggestion_rows("Owl", vec!["owl".into(), "owl carousel".into()]);
+        let (results, problem) = (vec![google("result")], Some(problem("no key", "https://a.b")));
+        let found = Found { words: "Owl".into(), suggestions, results, problem };
+        let names: Vec<String> = found.rows().into_iter().map(|row| row.name).collect();
+        assert_eq!(
+            names,
+            ["Search Google for: Owl", "Search Google for: result", "owl carousel", "No web results: no key"]
+        );
+        assert_eq!(found.rows()[2].id(), google_address("owl carousel"));
+    }
+
     #[test]
     fn makes_text_safe_for_links() {
         assert_eq!(super::encode("c++ & d"), "c%2B%2B%20%26%20d");
