@@ -33,39 +33,53 @@ impl Spot {
 }
 
 #[cfg(windows)]
-pub fn move_window(window: windows_sys::Win32::Foundation::HWND, spot: Spot) {
-    use windows_sys::Win32::Foundation::{POINT, RECT};
+mod windows {
+    use windows_sys::Win32::Foundation::{HWND, POINT, RECT};
     use windows_sys::Win32::Graphics::Gdi::*;
     use windows_sys::Win32::UI::HiDpi::GetDpiForWindow;
     use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
-    const TRIES: usize = 2;
+    use super::{Rect, Spot};
 
-    unsafe {
+    const TRIES: usize = 2;
+    const NORMAL_DPI: u32 = 96;
+
+    pub fn remove_frame(window: HWND) {
+        let flags = SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE;
+        unsafe {
+            let shown = GetWindowLongPtrW(window, GWL_STYLE) as u32 & WS_VISIBLE;
+            SetWindowLongPtrW(window, GWL_STYLE, (WS_POPUP | WS_CLIPSIBLINGS | shown) as _);
+            SetWindowPos(window, std::ptr::null_mut(), 0, 0, 0, 0, flags);
+        }
+    }
+
+    pub fn move_window(window: HWND, (width, height): (f32, f32), spot: Spot) {
+        let Some(area) = area_with_pointer() else { return };
+        for _ in 0..TRIES {
+            let scale = unsafe { GetDpiForWindow(window) }.max(NORMAL_DPI) as f32 / NORMAL_DPI as f32;
+            let (w, h) = ((width * scale).round() as i32, (height * scale).round() as i32);
+            let (x, y) = Spot { margin: spot.margin * scale, ..spot }.place(area, w, h);
+            unsafe { SetWindowPos(window, std::ptr::null_mut(), x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE) };
+        }
+    }
+
+    fn area_with_pointer() -> Option<Rect> {
         let mut pointer = POINT { x: 0, y: 0 };
-        GetCursorPos(&mut pointer);
-        let screen = MonitorFromPoint(pointer, MONITOR_DEFAULTTOPRIMARY);
         let empty = RECT { left: 0, top: 0, right: 0, bottom: 0 };
         let size = size_of::<MONITORINFO>() as u32;
         let mut info = MONITORINFO { cbSize: size, rcMonitor: empty, rcWork: empty, dwFlags: 0 };
-        if GetMonitorInfoW(screen, &mut info) == 0 {
-            return;
-        }
-        let area = rect(info.rcWork);
-        for _ in 0..TRIES {
-            let mut now = empty;
-            GetWindowRect(window, &mut now);
-            let (now, scale) = (rect(now), GetDpiForWindow(window).max(96) as f32 / 96.);
-            let (x, y) = Spot { margin: spot.margin * scale, ..spot }.place(area, now.w, now.h);
-            let flags = SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE;
-            SetWindowPos(window, std::ptr::null_mut(), x, y, 0, 0, flags);
-        }
-    }
-
-    fn rect(rect: RECT) -> Rect {
-        Rect { x: rect.left, y: rect.top, w: rect.right - rect.left, h: rect.bottom - rect.top }
+        let is_known = unsafe {
+            GetCursorPos(&mut pointer);
+            GetMonitorInfoW(MonitorFromPoint(pointer, MONITOR_DEFAULTTOPRIMARY), &mut info) != 0
+        };
+        let area = info.rcWork;
+        let area = Rect { x: area.left, y: area.top, w: area.right - area.left, h: area.bottom - area.top };
+        is_known.then_some(area)
     }
 }
+
+#[cfg(windows)]
+pub use windows::*;
 
 #[cfg(test)]
 mod tests {

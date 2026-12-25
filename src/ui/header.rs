@@ -6,7 +6,7 @@ use crate::core::{Header, Launcher};
 use crate::ui::theme::*;
 
 pub fn header(launcher: &Launcher, cx: &mut Context<Launcher>) -> Div {
-    let header = div().flex().flex_shrink_0().items_center().gap_2().h(px(56.)).px(px(16.)).text_lg();
+    let header = div().flex().flex_shrink_0().items_center().gap_2().h(px(56.)).px(px(side(16., 12., 28.))).text_lg();
     let header = header.child(back_button(launcher, cx));
     let label = match launcher.screen.as_ref().map(|screen| screen.header()) {
         Some(Header::Title(title)) => {

@@ -64,9 +64,6 @@ impl Launcher {
 
     pub fn show(&self, window: &mut Window) {
         let theme = theme();
-        if window.viewport_size() != theme.size() {
-            window.resize(theme.size());
-        }
         platform::show_window(window, theme.size(), theme.spot);
     }
 

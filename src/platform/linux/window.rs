@@ -45,6 +45,9 @@ pub fn is_focused(window: &gpui_kit::Window) -> bool {
 }
 
 pub fn show_window(window: &mut gpui_kit::Window, size: Size<Pixels>, spot: Spot) {
+    if window.viewport_size() != size {
+        window.resize(size);
+    }
     let Some((desktop, id)) = desktop().zip(window_id(window)) else { return window.activate_window() };
     report(show(desktop, id, scaled(window, size), spot));
 }

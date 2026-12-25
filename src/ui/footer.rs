@@ -4,6 +4,8 @@ use gpui_kit::*;
 use crate::core::{Launcher, Layout};
 use crate::ui::theme::*;
 
+const PILL: f32 = 36.;
+
 pub fn bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
     let needs_ctrl = launcher.screen.as_ref().is_some_and(|screen| screen.primary_needs_ctrl());
     let open = div()
@@ -24,19 +26,20 @@ pub fn bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
         .child(key("Ctrl"))
         .child(key("K"))
         .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(cx)));
-    let bar = pill(div().right(px(8.))).px_3().items_center().gap_4().text_xs().child(open);
+    let bar =
+        pill(div().right(px(side(8., PILL / 2., 8. + PILL / 2.)))).px_3().items_center().gap_4().text_xs().child(open);
     Some(bar.when(launcher.has_field(), |bar| bar.child(actions)))
 }
 
 pub fn menu_button(cx: &mut Context<Launcher>) -> Stateful<Div> {
     let line = |width: f32| div().w(px(width)).h(px(1.5)).rounded_full().bg(rgba(theme().muted));
-    pill(div().left(px(8.)))
+    pill(div().left(px(side(8., PILL / 2., 8. + PILL / 2.))))
         .id("menu")
         .flex_col()
         .justify_center()
         .gap(px(4.))
         .pl(px(10.))
-        .w(px(36.))
+        .w(px(PILL))
         .hover(|button| button.bg(rgba(theme().pill_hover)))
         .child(line(14.))
         .child(line(9.))
@@ -47,7 +50,11 @@ pub fn status(launcher: &Launcher) -> Option<Div> {
     let is_grid = launcher.page.layout() == Layout::Grid;
     let name = launcher.current().filter(|_| is_grid).map(|item| item.description.clone());
     let text = div().max_w(px(400.)).truncate().child(launcher.notice.clone().or(name)?);
-    let place = at_bar(div().absolute(), 8.).left(px(54.)).h(px(36.)).flex().items_center();
+    let place = at_bar(div().absolute(), 8.)
+        .left(px(side(8., PILL / 2., 8. + PILL / 2.) + 46.))
+        .h(px(PILL))
+        .flex()
+        .items_center();
     Some(place.text_xs().text_color(rgba(theme().muted)).child(text))
 }
 
@@ -59,6 +66,6 @@ pub fn fade(width: f32) -> Div {
 }
 
 fn pill(place: Div) -> Div {
-    let pill = at_bar(place.absolute(), 8.).h(px(36.)).flex().rounded_full().bg(rgba(theme().pill));
-    pill.border_1().border_color(rgba(theme().line)).shadow_md().occlude()
+    let pill = at_bar(place.absolute(), 8.).h(px(PILL)).flex().rounded_full().bg(rgba(theme().pill));
+    pill.border_1().border_color(rgba(theme().line)).occlude()
 }

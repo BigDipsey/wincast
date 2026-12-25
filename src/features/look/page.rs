@@ -2,7 +2,7 @@ use gpui_kit::{Context, Window};
 
 use super::options::{LookOption, OPTIONS};
 use crate::core::{Item, ItemHandler, Kind, Launcher, Page};
-use crate::storage::{load_look, save_look};
+use crate::storage::{Look, load_look, save_look};
 use crate::ui::theme::{PINK, load_theme, look, read_color, theme};
 
 const SETTINGS: &str = "Settings";
@@ -50,11 +50,20 @@ impl OptionPage {
     fn row(&self, label: String, value: String, current: &str) -> Item {
         Item {
             section: self.0.name,
-            subtitle: if value == current { "Current".to_string() } else { String::new() },
+            subtitle: note(value == current, value == self.0.value(&Look::default())).to_string(),
             swatch: read_color(&value).filter(|_| self.0.is_color),
             icon: (self.0.icon, PINK),
             ..Item::new(Kind::Look, label, value)
         }
+    }
+}
+
+fn note(is_current: bool, is_default: bool) -> &'static str {
+    match (is_current, is_default) {
+        (true, true) => "Current, default",
+        (true, false) => "Current",
+        (false, true) => "Default",
+        (false, false) => "",
     }
 }
 

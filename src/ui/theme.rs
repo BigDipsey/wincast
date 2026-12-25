@@ -12,6 +12,8 @@ const LARGEST: (f32, f32) = (1600., 1200.);
 const SOLID: u32 = 0xff;
 const BLACK: u32 = 0x000000ff;
 pub const WHITE: u32 = 0xffffffff;
+const MOST_ROUND: f32 = 60.;
+const CORNER_GAP: f32 = 4.;
 const ICON_CONTRAST: f32 = 3.5;
 
 thread_local! {
@@ -80,7 +82,7 @@ impl Theme {
             faint: tone(0x66),
             accent: color("accent", &look.accent)?,
             border: look.border_width.clamp(0., 10.),
-            corner: look.corner_radius.clamp(0., 100.),
+            corner: look.corner_radius.clamp(0., MOST_ROUND),
             width: look.width.clamp(SMALLEST.0, LARGEST.0),
             height: look.height.clamp(SMALLEST.1, LARGEST.1),
             spot: spot.ok_or_else(|| unknown("position", &look.position, "center, top, bottom left"))?,
@@ -151,6 +153,18 @@ fn mix(from: u32, to: u32, part: f32) -> u32 {
     let (from, to) = (from.to_be_bytes(), to.to_be_bytes());
     let mixed = |at: usize| (f32::from(from[at]) + (f32::from(to[at]) - f32::from(from[at])) * part).round() as u8;
     u32::from_be_bytes([mixed(0), mixed(1), mixed(2), 0xff])
+}
+
+pub fn side(space: f32, radius: f32, distance: f32) -> f32 {
+    space.max(space_beside(theme().corner, radius, distance))
+}
+
+fn space_beside(corner: f32, radius: f32, distance: f32) -> f32 {
+    let (reach, depth) = (corner - radius - CORNER_GAP, corner - distance);
+    if depth <= 0. {
+        return 0.;
+    }
+    corner - radius - (reach.powi(2) - depth.powi(2)).max(0.).sqrt()
 }
 
 pub fn at_bar(element: Div, distance: f32) -> Div {
@@ -227,7 +241,7 @@ pub fn switch(on: bool) -> Div {
 
 #[cfg(test)]
 mod tests {
-    use super::{BLUE, CYAN, GRAY, GREEN, INDIGO, ORANGE, PINK, PURPLE, RED, Theme, YELLOW, contrast};
+    use super::{BLUE, CYAN, GRAY, GREEN, INDIGO, ORANGE, PINK, PURPLE, RED, Theme, YELLOW, contrast, space_beside};
     use crate::storage::Look;
 
     #[test]
@@ -246,6 +260,17 @@ mod tests {
         for color in [GRAY, BLUE, CYAN, GREEN, YELLOW, ORANGE, RED, PINK, PURPLE, INDIGO] {
             assert!(contrast(light.icon(color), light.tile().0) >= 3.5);
             assert_eq!(Theme::read(&Look::default()).unwrap().icon(color), color);
+        }
+    }
+
+    #[test]
+    fn keeps_buttons_inside_the_corners() {
+        assert_eq!(space_beside(0., 18., 26.), 0.);
+        assert!(space_beside(26., 18., 26.) <= 8.);
+        for corner in [30., 40., 60.] {
+            let center = space_beside(corner, 18., 26.) + 18.;
+            let distance = ((corner - center).powi(2) + (corner - 26.).powi(2)).sqrt();
+            assert!(distance + 18. <= corner - 3.9, "{corner}");
         }
     }
 

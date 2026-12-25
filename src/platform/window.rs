@@ -6,7 +6,7 @@ mod windows {
     use windows_sys::Win32::UI::WindowsAndMessaging::{SW_HIDE, SW_SHOW, ShowWindowAsync};
 
     use crate::platform::Spot;
-    use crate::platform::window_spot::move_window;
+    use crate::platform::window_spot::{move_window, remove_frame};
 
     pub fn application() -> Application {
         gpui_kit::application()
@@ -17,6 +17,9 @@ mod windows {
     }
 
     pub fn prepare_window(window: &mut Window, is_hidden: bool, size: Size<Pixels>, spot: Spot) {
+        if let Some(hwnd) = handle(window) {
+            remove_frame(hwnd);
+        }
         if !is_hidden {
             show_window(window, size, spot);
         }
@@ -26,14 +29,15 @@ mod windows {
         window.is_window_active()
     }
 
-    pub fn show_window(window: &mut Window, _: Size<Pixels>, spot: Spot) {
+    pub fn show_window(window: &mut Window, size: Size<Pixels>, spot: Spot) {
+        let size = (f32::from(size.width), f32::from(size.height));
         let Some(hwnd) = handle(window) else { return };
-        move_window(hwnd, spot);
+        move_window(hwnd, size, spot);
         unsafe { ShowWindowAsync(hwnd, SW_SHOW) };
         window.activate_window();
         window.on_next_frame(move |window, _| {
             if let Some(hwnd) = handle(window) {
-                move_window(hwnd, spot);
+                move_window(hwnd, size, spot);
             }
         });
     }
