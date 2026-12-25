@@ -2,11 +2,14 @@ use std::rc::Rc;
 
 use gpui_kit::{Context, Window};
 
-use crate::core::{Features, FixedItems, Item, ItemHandler, Kind, Launcher, Question, Services, Setting};
+use crate::core::{
+    AnswerSource, Features, FixedItems, Icon, Item, ItemHandler, Kind, Launcher, Question, Services, Setting,
+};
 use crate::platform::{SystemAction, SystemControl, system_control};
 use crate::ui::theme::*;
 
 const SETTING: &str = "System actions";
+const FILLERS: [&str; 3] = ["set", "to", "auf"];
 const UNSAVED: &str = "Unsaved work in open apps can be lost.";
 
 pub fn add(features: &mut Features, services: &Services) {
@@ -15,6 +18,7 @@ pub fn add(features: &mut Features, services: &Services) {
         ..Item::builtin(Kind::System, name, (icon, *color), words)
     });
     services.catalog.borrow_mut().add(FixedItems(actions.collect()));
+    services.catalog.borrow_mut().add_answers(ExactLevels);
     services.setting_list.borrow_mut().add(Setting::switch("Launcher", SETTING, ("power", RED)));
     features.handler(Kind::System, SystemHandler(system_control()));
 }
@@ -27,7 +31,7 @@ impl ItemHandler for SystemHandler {
     }
 
     fn run(&self, item: &Item, launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
-        let Some(action) = ACTIONS.iter().find(|row| row.0 == item.name).map(|row| row.4) else { return };
+        let Some(action) = action_of(&item.name) else { return };
         let control = self.0.clone();
         match warning(action) {
             Some((title, message, button)) => {
@@ -41,6 +45,42 @@ impl ItemHandler for SystemHandler {
             None => launcher.finish(control.run(action), window, cx),
         }
     }
+}
+
+fn action_of(name: &str) -> Option<SystemAction> {
+    ACTIONS.iter().find(|row| row.0 == name).map(|row| row.4).or_else(|| exact_level(name).map(|level| level.action))
+}
+
+struct ExactLevels;
+
+impl AnswerSource for ExactLevels {
+    fn answers(&self, query: &str) -> Vec<Item> {
+        let level = exact_level(query).filter(|level| ACTIONS.iter().all(|row| row.4 != level.action));
+        let item = level.map(|level| Item {
+            setting: Some(SETTING),
+            can_have_hotkey: false,
+            ..Item::builtin(Kind::System, &level.name, level.icon, "")
+        });
+        item.into_iter().collect()
+    }
+}
+
+struct ExactLevel {
+    name: String,
+    icon: Icon,
+    action: SystemAction,
+}
+
+fn exact_level(text: &str) -> Option<ExactLevel> {
+    let text = text.to_lowercase();
+    let mut words = text.split_whitespace().filter(|word| !FILLERS.contains(word));
+    let (what, number, None) = (words.next()?, words.next()?, words.next()) else { return None };
+    let percent: usize = number.trim_end_matches('%').parse().ok().filter(|percent| *percent <= 100)?;
+    let (name, icon, action) = match what {
+        "volume" | "vol" | "lautstärke" => ("Volume", ("volume-2", RED), SystemAction::SetVolume(percent)),
+        _ => return None,
+    };
+    Some(ExactLevel { name: format!("Set {name} to {percent}%"), icon, action })
 }
 
 fn warning(action: SystemAction) -> Option<(&'static str, &'static str, &'static str)> {
@@ -78,3 +118,33 @@ const ACTIONS: [(&str, &str, u32, &str, SystemAction); 21] = [
     ("Open Recycle Bin", "trash", GRAY, "papierkorb trash", SystemAction::OpenRecycleBin),
     ("Empty Recycle Bin", "trash", RED, "papierkorb leeren trash", SystemAction::EmptyRecycleBin),
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::{ACTIONS, ExactLevels, action_of};
+    use crate::core::AnswerSource;
+    use crate::platform::SystemAction;
+
+    #[test]
+    fn understands_exact_levels() {
+        for query in ["volume 37", "Set Volume to 37%", "lautstärke auf 37"] {
+            assert_eq!(action_of(query), Some(SystemAction::SetVolume(37)), "{query}");
+        }
+        assert_eq!(ExactLevels.answers("volume 42%")[0].name, "Set Volume to 42%");
+    }
+
+    #[test]
+    fn ignores_everything_else() {
+        for query in ["volume", "volume 101", "volume of 37", "37", "volume 37 ml", "volume -5", "volume 50"] {
+            assert!(ExactLevels.answers(query).is_empty(), "{query}");
+        }
+    }
+
+    #[test]
+    fn has_every_name_once() {
+        let mut names: Vec<_> = ACTIONS.iter().map(|row| row.0).collect();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), ACTIONS.len());
+    }
+}

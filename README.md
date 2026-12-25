@@ -46,6 +46,7 @@ The screenshots show the Linux version. It looks the same on Windows, except for
 | `Ctrl+K` | show all actions |
 | `Ctrl+,` | open the settings |
 | `Tab` | ask Quick AI |
+| `volume 37` | set the exact volume |
 | `f`, `s`, `c`, `e` + `Space` | files, web, clipboard, emoji |
 
 ## Build

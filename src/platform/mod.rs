@@ -3,6 +3,8 @@ mod apps;
 mod autostart;
 mod clipboard;
 mod cloud_files;
+#[cfg(windows)]
+mod command;
 mod folders;
 mod hotkeys;
 mod icon_files;
@@ -15,6 +17,8 @@ mod process;
 mod system_control;
 mod system_settings;
 mod thumbnail;
+#[cfg(windows)]
+mod volume;
 mod walk;
 mod window;
 mod window_control;

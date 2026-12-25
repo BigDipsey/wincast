@@ -1,3 +1,4 @@
+use std::io::ErrorKind;
 use std::process::{Command, Stdio};
 
 use super::apps::is_installed;
@@ -38,7 +39,10 @@ impl SystemControl for LinuxSystem {
 
 pub fn output_of(program: &str, arguments: &[&str]) -> Result<String, String> {
     let output = Command::new(program).args(arguments).stdin(Stdio::null()).output();
-    let output = output.map_err(|error| format!("{program}: {error}"))?;
+    let output = output.map_err(|error| match error.kind() {
+        ErrorKind::NotFound => format!("{program} is not installed"),
+        _ => format!("{program}: {error}"),
+    })?;
     if output.status.success() {
         return Ok(String::from_utf8_lossy(&output.stdout).into_owned());
     }
