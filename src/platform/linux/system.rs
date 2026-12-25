@@ -2,6 +2,7 @@ use std::io::ErrorKind;
 use std::process::{Command, Stdio};
 
 use super::apps::is_installed;
+use super::brightness::set_brightness;
 use super::x11::desktop;
 use crate::platform::{SystemAction, SystemControl};
 
@@ -29,6 +30,7 @@ impl SystemControl for LinuxSystem {
             SystemAction::VolumeUp => set_volume("6%+", "+6%"),
             SystemAction::VolumeDown => set_volume("6%-", "-6%"),
             SystemAction::SetVolume(percent) => set_volume(&format!("{percent}%"), &format!("{percent}%")),
+            SystemAction::Brightness(level) => set_brightness(level),
             SystemAction::ShowDesktop => show_desktop(),
             SystemAction::ToggleAppearance => toggle_appearance(),
             SystemAction::OpenRecycleBin => run_first(&[&["gio", "open", "trash:///"], &["xdg-open", "trash:///"]]),

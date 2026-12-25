@@ -16,7 +16,7 @@ Windows may warn about an unknown publisher, because the program is not signed.
 - Search files with a preview for text, pictures and videos
 - Search the web, calculate and convert units
 - Clipboard history, emoji, quicklinks and snippets
-- System actions, system settings and window management
+- System actions like volume and brightness, system settings and window management
 - Quick AI: chat with Claude
 - Your own hotkey for almost every item
 
@@ -46,7 +46,7 @@ The screenshots show the Linux version. It looks the same on Windows, except for
 | `Ctrl+K` | show all actions |
 | `Ctrl+,` | open the settings |
 | `Tab` | ask Quick AI |
-| `volume 37` | set the exact volume |
+| `volume 37`, `brightness 60` | set the exact level |
 | `f`, `s`, `c`, `e` + `Space` | files, web, clipboard, emoji |
 
 ## Build
@@ -72,7 +72,7 @@ Web results need a key in `BRAVE_API_KEY`, Quick AI needs one in `ANTHROPIC_API_
   start opens or closes the running one. WinCast needs XWayland there.
 - On Wayland, window management and switching only reach X11 apps, and pasting needs `wtype` and a desktop that supports it.
 - These programs are used when they are installed: `ffmpeg` and `pdftoppm` for previews, `playerctl` for media, `wpctl` or
-  `pactl` for the volume and `pkexec` for administrator rights.
+  `pactl` for the volume, `ddcutil` for the brightness of external displays and `pkexec` for administrator rights.
 
 ## Structure
 

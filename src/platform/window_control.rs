@@ -29,13 +29,14 @@ mod windows {
     use std::collections::HashMap;
     use std::ffi::c_void;
 
-    use windows_sys::Win32::Foundation::{HWND, LPARAM, RECT};
+    use windows_sys::Win32::Foundation::{HWND, RECT};
     use windows_sys::Win32::Graphics::Dwm::{DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute};
     use windows_sys::Win32::Graphics::Gdi::*;
     use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
     use super::{WindowAction, WindowControl};
     use crate::platform::previous_window::previous_window;
+    use crate::platform::screens::screens;
     use crate::platform::window_layout::{Rect, place, place_on_other_screen};
 
     const EMPTY: RECT = RECT { left: 0, top: 0, right: 0, bottom: 0 };
@@ -130,21 +131,9 @@ mod windows {
         rect(info.rcWork)
     }
 
-    unsafe extern "system" fn add_screen(screen: HMONITOR, _: HDC, _: *mut RECT, list: LPARAM) -> i32 {
-        unsafe { (*(list as *mut Vec<HMONITOR>)).push(screen) };
-        1
-    }
-
-    fn screens() -> Vec<HMONITOR> {
-        let mut list: Vec<HMONITOR> = Vec::new();
-        let target = &mut list as *mut Vec<HMONITOR> as LPARAM;
-        unsafe { EnumDisplayMonitors(std::ptr::null_mut(), std::ptr::null(), Some(add_screen), target) };
-        list.sort_by_key(|screen| (area(*screen).x, area(*screen).y));
-        list
-    }
-
     fn other_screen(screen: HMONITOR, step: isize) -> Result<HMONITOR, String> {
-        let screens = screens();
+        let mut screens = screens();
+        screens.sort_by_key(|screen| (area(*screen).x, area(*screen).y));
         if screens.len() < 2 {
             return Err("There is only one display".to_string());
         }

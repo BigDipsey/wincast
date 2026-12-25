@@ -1,6 +1,8 @@
 mod app_switcher;
 mod apps;
 mod autostart;
+#[cfg(windows)]
+mod brightness;
 mod clipboard;
 mod cloud_files;
 #[cfg(windows)]
@@ -10,10 +12,13 @@ mod hotkeys;
 mod icon_files;
 #[cfg(windows)]
 mod keyboard;
+mod level;
 #[cfg(not(windows))]
 mod linux;
 mod previous_window;
 mod process;
+#[cfg(windows)]
+mod screens;
 mod system_control;
 mod system_settings;
 mod thumbnail;
@@ -32,6 +37,7 @@ pub use cloud_files::is_online_only;
 pub use folders::{config_folder, user_folder};
 pub use hotkeys::{Hotkeys, LAUNCHER, pretty_keys, send_hotkeys};
 pub use icon_files::{IconFile, load_icons};
+pub use level::Level;
 pub use previous_window::{paste, remember_window};
 pub use process::{Signal, claim_instance, show_error, wait_for_desktop};
 pub use system_control::{SystemAction, SystemControl, system_control};

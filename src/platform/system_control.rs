@@ -1,5 +1,7 @@
 use std::rc::Rc;
 
+use crate::platform::Level;
+
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum SystemAction {
     Lock,
@@ -15,6 +17,7 @@ pub enum SystemAction {
     VolumeUp,
     VolumeDown,
     SetVolume(usize),
+    Brightness(Level),
     ShowDesktop,
     ToggleAppearance,
     OpenRecycleBin,
@@ -44,6 +47,7 @@ mod windows {
     use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
     use super::{SystemAction, SystemControl};
+    use crate::platform::brightness::set_brightness;
     use crate::platform::command::output_of;
     use crate::platform::keyboard::{press, press_with};
     use crate::platform::volume::set_volume;
@@ -74,6 +78,7 @@ mod windows {
                 SystemAction::VolumeUp => press_often(VK_VOLUME_UP, 3),
                 SystemAction::VolumeDown => press_often(VK_VOLUME_DOWN, 3),
                 SystemAction::SetVolume(percent) => return set_volume(percent),
+                SystemAction::Brightness(level) => return set_brightness(level),
                 SystemAction::ShowDesktop => press_with(VK_LWIN, VK_D),
                 SystemAction::ToggleAppearance => return toggle_appearance(),
                 SystemAction::OpenRecycleBin => return open_recycle_bin(),

@@ -23,6 +23,7 @@ x11rb = { version = "0.13", features = ["randr", "xfixes", "xtest"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = [
+    "Win32_Devices_Display",
     "Win32_Foundation",
     "Win32_Graphics_Dwm",
     "Win32_Graphics_Gdi",

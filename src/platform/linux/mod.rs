@@ -1,4 +1,5 @@
 pub mod apps;
+pub mod brightness;
 pub mod clipboard;
 pub mod desktop_entry;
 pub mod icon_theme;

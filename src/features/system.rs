@@ -1,15 +1,17 @@
 use std::rc::Rc;
+use std::time::Duration;
 
 use gpui_kit::{Context, Window};
 
 use crate::core::{
     AnswerSource, Features, FixedItems, Icon, Item, ItemHandler, Kind, Launcher, Question, Services, Setting,
 };
-use crate::platform::{SystemAction, SystemControl, system_control};
+use crate::platform::{Level, SystemAction, SystemControl, system_control};
 use crate::ui::theme::*;
 
 const SETTING: &str = "System actions";
 const FILLERS: [&str; 3] = ["set", "to", "auf"];
+const UNTIL_HIDDEN: Duration = Duration::from_millis(300);
 const UNSAVED: &str = "Unsaved work in open apps can be lost.";
 
 pub fn add(features: &mut Features, services: &Services) {
@@ -42,6 +44,7 @@ impl ItemHandler for SystemHandler {
                 let (title, message) = (title.to_string(), message.to_string());
                 launcher.ask(Question { item: item.clone(), title, message, button, confirm }, cx);
             }
+            None if needs_free_screen(action) => run_hidden(action, launcher, window, cx),
             None => launcher.finish(control.run(action), window, cx),
         }
     }
@@ -49,6 +52,29 @@ impl ItemHandler for SystemHandler {
 
 fn action_of(name: &str) -> Option<SystemAction> {
     ACTIONS.iter().find(|row| row.0 == name).map(|row| row.4).or_else(|| exact_level(name).map(|level| level.action))
+}
+
+fn needs_free_screen(action: SystemAction) -> bool {
+    use SystemAction::*;
+    matches!(action, Brightness(_))
+}
+
+fn run_hidden(action: SystemAction, launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
+    launcher.hide(window);
+    let timer = cx.background_executor().timer(UNTIL_HIDDEN);
+    let running = cx.background_executor().spawn(async move {
+        timer.await;
+        system_control().run(action)
+    });
+    cx.spawn_in(window, async move |launcher, cx| {
+        if let Err(error) = running.await {
+            let _ = launcher.update_in(cx, |launcher, window, cx| {
+                launcher.show(window);
+                launcher.say(error, cx);
+            });
+        }
+    })
+    .detach();
 }
 
 struct ExactLevels;
@@ -78,6 +104,7 @@ fn exact_level(text: &str) -> Option<ExactLevel> {
     let percent: usize = number.trim_end_matches('%').parse().ok().filter(|percent| *percent <= 100)?;
     let (name, icon, action) = match what {
         "volume" | "vol" | "lautstärke" => ("Volume", ("volume-2", RED), SystemAction::SetVolume(percent)),
+        "brightness" | "helligkeit" => ("Brightness", ("sun", YELLOW), SystemAction::Brightness(Level::To(percent))),
         _ => return None,
     };
     Some(ExactLevel { name: format!("Set {name} to {percent}%"), icon, action })
@@ -95,7 +122,7 @@ fn warning(action: SystemAction) -> Option<(&'static str, &'static str, &'static
     }
 }
 
-const ACTIONS: [(&str, &str, u32, &str, SystemAction); 21] = [
+const ACTIONS: [(&str, &str, u32, &str, SystemAction); 28] = [
     ("Lock Screen", "lock", GRAY, "sperren", SystemAction::Lock),
     ("Sleep", "moon", INDIGO, "standby schlafen energie", SystemAction::Sleep),
     ("Sleep Displays", "monitor-off", INDIGO, "bildschirm aus", SystemAction::SleepDisplays),
@@ -113,6 +140,13 @@ const ACTIONS: [(&str, &str, u32, &str, SystemAction); 21] = [
     ("Set Volume to 50%", "volume-1", RED, "lautstärke", SystemAction::SetVolume(50)),
     ("Set Volume to 75%", "volume-2", RED, "lautstärke", SystemAction::SetVolume(75)),
     ("Set Volume to 100%", "volume-2", RED, "lautstärke", SystemAction::SetVolume(100)),
+    ("Turn Brightness Up", "sun", YELLOW, "heller helligkeit", SystemAction::Brightness(Level::Up)),
+    ("Turn Brightness Down", "sun-dim", YELLOW, "dunkler helligkeit", SystemAction::Brightness(Level::Down)),
+    ("Set Brightness to 0%", "sun-dim", YELLOW, "helligkeit", SystemAction::Brightness(Level::To(0))),
+    ("Set Brightness to 25%", "sun-dim", YELLOW, "helligkeit", SystemAction::Brightness(Level::To(25))),
+    ("Set Brightness to 50%", "sun-medium", YELLOW, "helligkeit", SystemAction::Brightness(Level::To(50))),
+    ("Set Brightness to 75%", "sun-medium", YELLOW, "helligkeit", SystemAction::Brightness(Level::To(75))),
+    ("Set Brightness to 100%", "sun", YELLOW, "helligkeit", SystemAction::Brightness(Level::To(100))),
     ("Show Desktop", "monitor", BLUE, "minimize all", SystemAction::ShowDesktop),
     ("Toggle System Appearance", "sun-moon", GRAY, "dark mode light mode dunkel hell", SystemAction::ToggleAppearance),
     ("Open Recycle Bin", "trash", GRAY, "papierkorb trash", SystemAction::OpenRecycleBin),
@@ -123,19 +157,20 @@ const ACTIONS: [(&str, &str, u32, &str, SystemAction); 21] = [
 mod tests {
     use super::{ACTIONS, ExactLevels, action_of};
     use crate::core::AnswerSource;
-    use crate::platform::SystemAction;
+    use crate::platform::{Level, SystemAction};
 
     #[test]
     fn understands_exact_levels() {
         for query in ["volume 37", "Set Volume to 37%", "lautstärke auf 37"] {
             assert_eq!(action_of(query), Some(SystemAction::SetVolume(37)), "{query}");
         }
-        assert_eq!(ExactLevels.answers("volume 42%")[0].name, "Set Volume to 42%");
+        assert_eq!(action_of("brightness 5"), Some(SystemAction::Brightness(Level::To(5))));
+        assert_eq!(ExactLevels.answers("helligkeit 42%")[0].name, "Set Brightness to 42%");
     }
 
     #[test]
     fn ignores_everything_else() {
-        for query in ["volume", "volume 101", "volume of 37", "37", "volume 37 ml", "volume -5", "volume 50"] {
+        for query in ["volume", "volume 101", "volume of 37", "37", "volume 37 ml", "brightness -5", "volume 50"] {
             assert!(ExactLevels.answers(query).is_empty(), "{query}");
         }
     }
