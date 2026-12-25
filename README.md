@@ -19,6 +19,7 @@ Windows may warn about an unknown publisher, because the program is not signed.
 - System actions like volume, brightness, night light and screenshots, system settings and window management
 - Quick AI: chat with Claude, with all your chats saved and searchable
 - Your own hotkey for almost every item
+- Your own colors, corners, size and position
 
 ## Screenshots
 
@@ -49,6 +50,21 @@ The screenshots show the Linux version. It looks the same on Windows, except for
 | `Tab` | ask Quick AI |
 | `volume 37`, `brightness 60` | set the exact level |
 | `f`, `s`, `c`, `e` + `Space` | files, web, clipboard, emoji |
+
+## Theme
+
+Run `Edit Theme` to open `theme.json`. Changes show up the next time you open WinCast. Leave a line out to keep its default.
+
+| Name | Default | What it does |
+| --- | --- | --- |
+| `background`, `text`, `accent` | `#19191b`, `#f2f2f2`, `#4c9dff` | colors, a light background works too |
+| `opacity` | `0.95` | from `0.1` (nearly invisible) to `1` |
+| `selection` | `#ffffff1a` | color of the selected row, the last two digits are its opacity |
+| `border`, `border_width` | `#ffffff1f`, `1` | color and width of the border |
+| `corner_radius` | `26` | `0` for square corners |
+| `width`, `height` | `750`, `475` | size of the window |
+| `position`, `margin` | `center`, `60` | `top`, `bottom`, `left`, `right` or two of them like `bottom right`, and the distance to the edge |
+| `results` | `below` | `above` puts the search field at the bottom and the results over it |
 
 ## Build
 

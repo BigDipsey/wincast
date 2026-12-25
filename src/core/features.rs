@@ -5,6 +5,7 @@ use gpui_kit::*;
 
 use crate::core::{ActionProvider, ItemHandler, Kind, Launcher, Page};
 
+type Open = Rc<dyn Fn(&mut Launcher, &mut Context<Launcher>)>;
 type Start = Box<dyn FnOnce(&mut Launcher, &mut Context<Launcher>)>;
 
 #[derive(Default)]
@@ -13,6 +14,7 @@ pub struct Features {
     pub handlers: HashMap<Kind, Rc<dyn ItemHandler>>,
     pub actions: Vec<Rc<dyn ActionProvider>>,
     pub starts: Vec<Start>,
+    pub opens: Vec<Open>,
     pub tab_command: Option<&'static str>,
 }
 
@@ -27,6 +29,10 @@ impl Features {
 
     pub fn actions(&mut self, provider: impl ActionProvider + 'static) {
         self.actions.push(Rc::new(provider));
+    }
+
+    pub fn on_open(&mut self, open: impl Fn(&mut Launcher, &mut Context<Launcher>) + 'static) {
+        self.opens.push(Rc::new(open));
     }
 
     pub fn on_start(&mut self, start: impl FnOnce(&mut Launcher, &mut Context<Launcher>) + 'static) {

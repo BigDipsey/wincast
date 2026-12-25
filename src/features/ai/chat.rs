@@ -37,9 +37,10 @@ impl Chat {
 }
 
 fn render(turn: &Turn, id: String) -> [Div; 2] {
-    let question = div().max_w(px(480.)).px_3().py_2().rounded(px(12.)).bg(rgba(SELECTED)).child(turn.question.clone());
+    let question =
+        div().max_w(px(480.)).px_3().py_2().rounded(px(12.)).bg(rgba(theme().selected)).child(turn.question.clone());
     let answer = if turn.answer.is_empty() {
-        div().text_color(rgba(MUTED)).child("Thinking...").into_any_element()
+        div().text_color(rgba(theme().muted)).child("Thinking...").into_any_element()
     } else {
         TextView::markdown(SharedString::from(id), turn.answer.clone()).selectable(true).into_any_element()
     };
@@ -86,7 +87,8 @@ impl Screen for Chat {
         let view = div().flex_1().min_h_0();
         let turns = self.conversation.turns.borrow();
         if turns.is_empty() {
-            let hint = div().flex().flex_col().items_center().gap_3().pt(px(110.)).text_sm().text_color(rgba(MUTED));
+            let hint =
+                div().flex().flex_col().items_center().gap_3().pt(px(110.)).text_sm().text_color(rgba(theme().muted));
             return view.child(hint.child(tile(("sparkles", PURPLE), 48.)).child("Ask Claude anything"));
         }
         let chat = Rc::as_ptr(&self.conversation);

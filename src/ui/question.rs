@@ -4,13 +4,13 @@ use gpui_kit::*;
 use crate::core::{Launcher, Question};
 use crate::ui::theme::*;
 
-const CANCEL: u32 = 0xffffff24;
+const CANCEL: u32 = 0x24;
 const CONFIRM: u32 = 0xe5453dff;
 const SHADE: u32 = 0x00000070;
 
 pub fn question(launcher: &Launcher, question: &Question, cx: &mut Context<Launcher>) -> Div {
-    let cancel =
-        button("cancel", "Cancel", CANCEL).on_click(cx.listener(|launcher, _, window, cx| launcher.back(window, cx)));
+    let cancel = button("cancel", "Cancel", theme().tone(CANCEL))
+        .on_click(cx.listener(|launcher, _, window, cx| launcher.back(window, cx)));
     let confirm = button("confirm", question.button, CONFIRM);
     let confirm = confirm.on_click(cx.listener(|launcher, _, window, cx| launcher.submit(window, cx)));
     let title = div().pt_1().text_base().text_center().font_weight(FontWeight::SEMIBOLD).child(question.title.clone());
@@ -22,16 +22,16 @@ pub fn question(launcher: &Launcher, question: &Question, cx: &mut Context<Launc
         .items_center()
         .gap_2()
         .rounded(px(20.))
-        .bg(rgba(PILL))
+        .bg(rgba(theme().pill))
         .border_1()
-        .border_color(rgba(LINE))
+        .border_color(rgba(theme().line))
         .shadow_lg()
         .text_sm()
         .child(launcher.icons.show(&question.item, 52.))
         .child(title)
-        .child(div().text_center().text_color(rgba(MUTED)).child(question.message.clone()))
+        .child(div().text_center().text_color(rgba(theme().muted)).child(question.message.clone()))
         .child(div().w_full().flex().gap_2().pt_2().child(cancel).child(confirm));
-    let cover = div().absolute().inset_0().flex().items_center().justify_center().rounded(px(CORNER));
+    let cover = div().absolute().inset_0().flex().items_center().justify_center().rounded(px(theme().corner));
     cover.bg(rgba(SHADE)).occlude().child(card)
 }
 

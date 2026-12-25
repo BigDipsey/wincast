@@ -9,7 +9,7 @@ use x11rb::wrapper::ConnectionExt as _;
 
 use super::screens::screen_with_pointer;
 use super::x11::{Desktop, desktop};
-use crate::platform::window_layout::{Placement, Rect, place};
+use crate::platform::Spot;
 
 const WITHDRAWN: u32 = 0;
 const PAUSE: Duration = Duration::from_millis(2);
@@ -29,12 +29,12 @@ pub fn window_kind() -> WindowKind {
     WindowKind::Normal
 }
 
-pub fn prepare_window(window: &mut gpui_kit::Window, is_hidden: bool) {
+pub fn prepare_window(window: &mut gpui_kit::Window, is_hidden: bool, size: Size<Pixels>, spot: Spot) {
     if let Some((desktop, id)) = desktop().zip(window_id(window)) {
         wait_until_managed(desktop, id, true);
         let result = hide(desktop, id).and_then(|()| describe(desktop, id));
         wait_until_managed(desktop, id, false);
-        report(if is_hidden { result } else { result.and_then(|()| show(desktop, id)) });
+        report(if is_hidden { result } else { result.and_then(|()| show(desktop, id, scaled(window, size), spot)) });
     }
 }
 
@@ -44,11 +44,19 @@ pub fn is_focused(window: &gpui_kit::Window) -> bool {
     focus.is_some_and(|focus| focus.focus == id)
 }
 
-pub fn set_visible(window: &mut gpui_kit::Window, visible: bool) {
-    let Some((desktop, id)) = desktop().zip(window_id(window)) else {
-        return if visible { window.activate_window() } else { window.minimize_window() };
-    };
-    report(if visible { show(desktop, id) } else { hide(desktop, id) });
+pub fn show_window(window: &mut gpui_kit::Window, size: Size<Pixels>, spot: Spot) {
+    let Some((desktop, id)) = desktop().zip(window_id(window)) else { return window.activate_window() };
+    report(show(desktop, id, scaled(window, size), spot));
+}
+
+pub fn hide_window(window: &mut gpui_kit::Window) {
+    let Some((desktop, id)) = desktop().zip(window_id(window)) else { return window.minimize_window() };
+    report(hide(desktop, id));
+}
+
+fn scaled(window: &gpui_kit::Window, size: Size<Pixels>) -> (i32, i32) {
+    let scale = window.scale_factor();
+    ((f32::from(size.width) * scale) as i32, (f32::from(size.height) * scale) as i32)
 }
 
 fn report(result: Result<(), ReplyError>) {
@@ -65,8 +73,8 @@ fn window_id(window: &gpui_kit::Window) -> Option<u32> {
     }
 }
 
-fn show(desktop: &Desktop, window: u32) -> Result<(), ReplyError> {
-    center(desktop, window)?;
+fn show(desktop: &Desktop, window: u32, size: (i32, i32), spot: Spot) -> Result<(), ReplyError> {
+    move_to(desktop, window, size, spot)?;
     desktop.set_atoms(window, "_NET_WM_STATE", &STATES)?;
     desktop.server.map_window(window)?.check()?;
     desktop.activate(window)
@@ -102,12 +110,11 @@ fn describe(desktop: &Desktop, window: u32) -> Result<(), ReplyError> {
     desktop.server.change_property32(PropMode::REPLACE, window, name, name, &NO_DECORATIONS)?.check()
 }
 
-fn center(desktop: &Desktop, window: u32) -> Result<(), ReplyError> {
-    let size = desktop.server.get_geometry(window)?.reply()?;
+fn move_to(desktop: &Desktop, window: u32, (w, h): (i32, i32), spot: Spot) -> Result<(), ReplyError> {
     let Some(screen) = screen_with_pointer(desktop) else { return Ok(()) };
-    let place = place(Placement::Center, screen, Rect { x: 0, y: 0, w: size.width.into(), h: size.height.into() });
-    desktop.server.configure_window(window, &ConfigureWindowAux::new().x(place.x).y(place.y))?.check()?;
+    let (x, y) = spot.place(screen, w, h);
+    desktop.server.configure_window(window, &ConfigureWindowAux::new().x(x).y(y))?.check()?;
     let mut hints = WmSizeHints::get_normal_hints(&desktop.server, window)?.reply()?.unwrap_or_default();
-    hints.position = Some((WmSizeHintsSpecification::UserSpecified, place.x, place.y));
+    hints.position = Some((WmSizeHintsSpecification::UserSpecified, x, y));
     hints.set_normal_hints(&desktop.server, window)?.check()
 }

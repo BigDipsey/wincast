@@ -1,7 +1,6 @@
 use std::time::Duration;
 
 use async_channel::Receiver;
-use gpui_kit::component::{Theme, ThemeMode};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -10,7 +9,7 @@ use crate::features;
 use crate::platform;
 use crate::platform::{LAUNCHER, Signal};
 use crate::ui;
-use crate::ui::theme::{HEIGHT, WIDTH};
+use crate::ui::theme::{load_theme, theme};
 
 const RESPONSES: usize = 10;
 const RESPONSE_PAUSE: Duration = Duration::from_millis(20);
@@ -21,8 +20,9 @@ pub fn run(is_hidden: bool, signals: Receiver<Signal>) {
     platform::application().with_assets(gpui_kit::assets::AllAssets).run(move |cx| {
         gpui_kit::init(cx);
         cx.bind_keys(ui::key_bindings());
-        Theme::change(ThemeMode::Dark, None, cx);
-        Theme::global_mut(cx).tokens.background = transparent_black().into();
+        if let Err(error) = load_theme(cx) {
+            eprintln!("{error}");
+        }
         let opening = open_window(is_hidden, cx);
         watch(opening, signals, cx);
     });
@@ -31,7 +31,7 @@ pub fn run(is_hidden: bool, signals: Receiver<Signal>) {
 fn open_window(is_hidden: bool, cx: &mut App) -> Task<Opened> {
     let options = WindowOptions {
         titlebar: None,
-        window_bounds: Some(WindowBounds::centered(None, size(px(WIDTH), px(HEIGHT)), cx)),
+        window_bounds: Some(WindowBounds::centered(None, theme().size(), cx)),
         kind: platform::window_kind(),
         app_id: Some("wincast".to_string()),
         window_decorations: Some(WindowDecorations::Client),
@@ -42,7 +42,7 @@ fn open_window(is_hidden: bool, cx: &mut App) -> Task<Opened> {
     };
     gpui_kit::open_window(options, cx, move |window, cx| {
         window.set_window_title(LAUNCHER);
-        platform::prepare_window(window, is_hidden);
+        platform::prepare_window(window, is_hidden, theme().size(), theme().spot);
         let services = Services::load();
         let features = features::all(&services);
         cx.new(|cx| Launcher::new(services, features, window, cx))

@@ -6,11 +6,13 @@ use gpui_kit::*;
 use crate::core::{Item, Launcher};
 use crate::ui::theme::*;
 
-pub const COLUMNS: usize = 8;
-
-const BORDER: u32 = 0xffffffeb;
-const BORDER_HOVER: u32 = 0xffffff6b;
+const BORDER: u32 = 0xeb;
+const BORDER_HOVER: u32 = 0x6b;
 const EMOJI_FONT: &str = if cfg!(windows) { "Segoe UI Emoji" } else { "Noto Color Emoji" };
+
+pub fn columns() -> usize {
+    ((theme().width - 24.) / 90.) as usize
+}
 
 enum Line {
     Title(&'static str, usize),
@@ -34,7 +36,7 @@ impl Grid {
             self.lines.push(Line::Title(section[0].section, section.len()));
             let end = start + section.len();
             while start < end {
-                let next = (start + COLUMNS).min(end);
+                let next = (start + columns()).min(end);
                 self.lines.push(Line::Cells(start..next));
                 start = next;
             }
@@ -86,9 +88,9 @@ fn line(launcher: &Launcher, at: usize, cx: &mut Context<Launcher>) -> AnyElemen
             .pb(px(8.))
             .text_xs()
             .font_weight(FontWeight::MEDIUM)
-            .text_color(rgba(MUTED))
+            .text_color(rgba(theme().muted))
             .child(*title)
-            .child(div().text_color(rgba(FAINT)).child(count.to_string()))
+            .child(div().text_color(rgba(theme().faint)).child(count.to_string()))
             .into_any_element(),
         Some(Line::Cells(cells)) => {
             let cells: Vec<_> = cells.clone().map(|index| cell(launcher, index, cx)).collect();
@@ -109,9 +111,9 @@ fn cell(launcher: &Launcher, index: usize, cx: &mut Context<Launcher>) -> Statef
         .size(px(82.))
         .rounded(px(12.))
         .border_2()
-        .border_color(rgba(if is_selected { BORDER } else { 0 }))
-        .bg(rgba(if is_selected { SELECTED } else { CELL }))
-        .when(!is_selected, |cell| cell.hover(|cell| cell.border_color(rgba(BORDER_HOVER))))
+        .border_color(rgba(if is_selected { theme().tone(BORDER) } else { 0 }))
+        .bg(rgba(if is_selected { theme().selected } else { theme().cell }))
+        .when(!is_selected, |cell| cell.hover(|cell| cell.border_color(rgba(theme().tone(BORDER_HOVER)))))
         .font_family(EMOJI_FONT)
         .text_size(px(38.))
         .child(name)

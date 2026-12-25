@@ -1,22 +1,123 @@
-use gpui_kit::component::Icon;
+use std::cell::Cell;
+
+use gpui_kit::component::{Icon, Theme as Components, ThemeMode};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-pub const WIDTH: f32 = 750.;
-pub const HEIGHT: f32 = 475.;
-pub const CORNER: f32 = 26.;
+use crate::platform::Spot;
+use crate::storage::{Look, load_look};
 
-pub const BG: u32 = 0x19191bf2;
-pub const LINE: u32 = 0xffffff1f;
-pub const SELECTED: u32 = 0xffffff1a;
-pub const HOVER: u32 = 0xffffff0d;
-pub const CELL: u32 = 0xffffff0b;
-pub const PILL: u32 = 0x2c2c2fff;
-pub const PILL_HOVER: u32 = 0x3a3a3eff;
-pub const TEXT: u32 = 0xf2f2f2ff;
-pub const SOFT: u32 = 0xffffffb3;
-pub const MUTED: u32 = 0xffffff99;
-pub const FAINT: u32 = 0xffffff66;
+const SMALLEST: (f32, f32) = (500., 300.);
+const LARGEST: (f32, f32) = (1600., 1200.);
+const SOLID: u32 = 0xff;
+
+thread_local! {
+    static THEME: Cell<Theme> = Cell::new(Theme::read(&Look::default()).expect("the default theme is valid"));
+}
+
+#[derive(Clone, Copy)]
+pub struct Theme {
+    pub background: u32,
+    pub line: u32,
+    pub selected: u32,
+    pub hover: u32,
+    pub cell: u32,
+    pub pill: u32,
+    pub pill_hover: u32,
+    pub text: u32,
+    pub soft: u32,
+    pub muted: u32,
+    pub faint: u32,
+    pub accent: u32,
+    pub border: f32,
+    pub corner: f32,
+    pub width: f32,
+    pub height: f32,
+    pub spot: Spot,
+    pub is_above: bool,
+}
+
+pub fn theme() -> Theme {
+    THEME.get()
+}
+
+pub fn load_theme(cx: &mut App) -> Result<(), String> {
+    let theme = Theme::read(&load_look()?)?;
+    THEME.set(theme);
+    let mode = if theme.is_light() { ThemeMode::Light } else { ThemeMode::Dark };
+    Components::change(mode, None, cx);
+    Components::global_mut(cx).tokens.background = transparent_black().into();
+    Ok(())
+}
+
+impl Theme {
+    fn read(look: &Look) -> Result<Self, String> {
+        let (background, text) = (color("background", &look.background)?, color("text", &look.text)?);
+        let tone = |alpha: u32| text & !SOLID | alpha;
+        let opacity = (look.opacity.clamp(0.1, 1.) * 255.).round() as u32;
+        let spot = Spot::read(&look.position, look.margin);
+        Ok(Theme {
+            background: background & !SOLID | opacity,
+            line: color("border", &look.border)?,
+            selected: color("selection", &look.selection)?,
+            hover: tone(0x0d),
+            cell: tone(0x0b),
+            pill: mix(background, text, 0.088),
+            pill_hover: mix(background, text, 0.15),
+            text,
+            soft: tone(0xb3),
+            muted: tone(0x99),
+            faint: tone(0x66),
+            accent: color("accent", &look.accent)?,
+            border: look.border_width.clamp(0., 10.),
+            corner: look.corner_radius.clamp(0., 100.),
+            width: look.width.clamp(SMALLEST.0, LARGEST.0),
+            height: look.height.clamp(SMALLEST.1, LARGEST.1),
+            spot: spot.ok_or_else(|| unknown("position", &look.position, "center, top, bottom left"))?,
+            is_above: match look.results.to_lowercase().as_str() {
+                "below" => false,
+                "above" => true,
+                other => return Err(unknown("results", other, "below, above")),
+            },
+        })
+    }
+
+    pub fn tone(self, alpha: u32) -> u32 {
+        self.text & !SOLID | alpha
+    }
+
+    pub fn size(self) -> Size<Pixels> {
+        size(px(self.width), px(self.height))
+    }
+
+    fn is_light(self) -> bool {
+        self.background.to_be_bytes()[..3].iter().map(|part| u32::from(*part)).sum::<u32>() > 3 * 128
+    }
+}
+
+fn unknown(name: &str, value: &str, examples: &str) -> String {
+    format!("theme.json: {name} can't be \"{value}\", use for example {examples}")
+}
+
+fn color(name: &str, text: &str) -> Result<u32, String> {
+    let digits = text.trim().trim_start_matches('#');
+    let value = u32::from_str_radix(digits, 16).ok();
+    match (digits.len(), value) {
+        (6, Some(value)) => Ok(value << 8 | SOLID),
+        (8, Some(value)) => Ok(value),
+        _ => Err(unknown(name, text, "#19191b or #ffffff1a")),
+    }
+}
+
+fn mix(from: u32, to: u32, part: f32) -> u32 {
+    let (from, to) = (from.to_be_bytes(), to.to_be_bytes());
+    let mixed = |at: usize| (f32::from(from[at]) + (f32::from(to[at]) - f32::from(from[at])) * part).round() as u8;
+    u32::from_be_bytes([mixed(0), mixed(1), mixed(2), 0xff])
+}
+
+pub fn at_bar(element: Div, distance: f32) -> Div {
+    if theme().is_above { element.top(px(distance)) } else { element.bottom(px(distance)) }
+}
 
 pub const GRAY: u32 = 0xc7c7ccff;
 pub const BLUE: u32 = 0x4c9dffff;
@@ -52,7 +153,7 @@ pub fn key(name: impl Into<SharedString>) -> Div {
 }
 
 pub fn key_icon(name: &str) -> Div {
-    key_box().child(symbol(name).size(px(11.)).text_color(rgba(MUTED)))
+    key_box().child(symbol(name).size(px(11.)).text_color(rgba(theme().muted)))
 }
 
 fn key_box() -> Div {
@@ -66,9 +167,9 @@ fn key_box() -> Div {
         .px_1()
         .rounded(px(6.))
         .border_1()
-        .border_color(rgba(0xffffff33))
+        .border_color(rgba(theme().tone(0x33)))
         .text_xs()
-        .text_color(rgba(MUTED))
+        .text_color(rgba(theme().muted))
 }
 
 pub fn switch(on: bool) -> Div {
@@ -80,7 +181,35 @@ pub fn switch(on: bool) -> Div {
         .h(px(18.))
         .p(px(2.))
         .rounded_full()
-        .bg(rgba(if on { BLUE } else { 0xffffff2e }))
+        .bg(rgba(if on { theme().accent } else { theme().tone(0x2e) }))
         .when(on, |switch| switch.justify_end())
         .child(div().size(px(14.)).rounded_full().bg(rgba(0xffffffff)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Theme;
+    use crate::storage::Look;
+
+    #[test]
+    fn derives_the_colors() {
+        let theme = Theme::read(&Look::default()).unwrap();
+        assert_eq!((theme.background, theme.pill, theme.muted), (0x19191bf2, 0x2c2c2eff, 0xf2f2f299));
+        assert!(!theme.is_light() && !theme.is_above);
+        let light = Look { background: "#ffffff".into(), results: "above".into(), ..Look::default() };
+        assert!(Theme::read(&light).is_ok_and(|theme| theme.is_light() && theme.is_above));
+    }
+
+    #[test]
+    fn explains_mistakes() {
+        let error = |look: Look| Theme::read(&look).err().unwrap();
+        assert!(error(Look { text: "red".into(), ..Look::default() }).contains("text can't be \"red\""));
+        assert!(error(Look { position: "moon".into(), ..Look::default() }).contains("position"));
+    }
+
+    #[test]
+    fn keeps_a_usable_size() {
+        let theme = Theme::read(&Look { width: 10., height: 9000., ..Look::default() }).unwrap();
+        assert_eq!((theme.width, theme.height), (500., 1200.));
+    }
 }

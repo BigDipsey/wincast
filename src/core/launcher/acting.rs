@@ -4,6 +4,7 @@ use gpui_kit::*;
 
 use crate::core::{Item, Launcher};
 use crate::platform;
+use crate::ui::theme::theme;
 
 impl Launcher {
     pub fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -55,15 +56,22 @@ impl Launcher {
 
     pub fn open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.go_to_start(window, cx);
+        for open in self.features.opens.clone() {
+            open(self, cx);
+        }
         self.show(window);
     }
 
     pub fn show(&self, window: &mut Window) {
-        platform::set_visible(window, true);
+        let theme = theme();
+        if window.viewport_size() != theme.size() {
+            window.resize(theme.size());
+        }
+        platform::show_window(window, theme.size(), theme.spot);
     }
 
     pub fn hide(&self, window: &mut Window) {
-        platform::set_visible(window, false);
+        platform::hide_window(window);
     }
 
     pub fn say(&mut self, notice: impl Into<String>, cx: &mut Context<Self>) {

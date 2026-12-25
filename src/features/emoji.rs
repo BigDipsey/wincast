@@ -2,7 +2,7 @@ use emojis::{Emoji, Group, SkinTone};
 use gpui_kit::{Context, Window};
 
 use crate::core::{Action, Command, Features, Item, ItemHandler, Kind, Launcher, Layout, Page, Services, Setting};
-use crate::ui::COLUMNS;
+use crate::ui::columns;
 use crate::ui::theme::YELLOW;
 
 const NAME: &str = "Emoji";
@@ -49,7 +49,7 @@ impl Page for EmojiPage {
         let query = query.trim().to_lowercase();
         let tone = self.tone();
         if query.is_empty() {
-            let often = self.0.usage.borrow().top(ID, COLUMNS * 2);
+            let often = self.0.usage.borrow().top(ID, columns() * 2);
             let often =
                 often.iter().filter_map(|text| emojis::get(text)).map(|emoji| row(emoji, tone, "Frequently Used"));
             return often.chain(emojis::iter().map(|emoji| row(emoji, tone, group(emoji.group())))).collect();

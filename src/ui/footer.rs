@@ -20,7 +20,7 @@ pub fn bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
         .flex()
         .items_center()
         .gap_1()
-        .child(div().mr_1().text_color(rgba(MUTED)).child("Actions"))
+        .child(div().mr_1().text_color(rgba(theme().muted)).child("Actions"))
         .child(key("Ctrl"))
         .child(key("K"))
         .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(cx)));
@@ -29,7 +29,7 @@ pub fn bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
 }
 
 pub fn menu_button(cx: &mut Context<Launcher>) -> Stateful<Div> {
-    let line = |width: f32| div().w(px(width)).h(px(1.5)).rounded_full().bg(rgba(MUTED));
+    let line = |width: f32| div().w(px(width)).h(px(1.5)).rounded_full().bg(rgba(theme().muted));
     pill(div().left(px(8.)))
         .id("menu")
         .flex_col()
@@ -37,7 +37,7 @@ pub fn menu_button(cx: &mut Context<Launcher>) -> Stateful<Div> {
         .gap(px(4.))
         .pl(px(10.))
         .w(px(36.))
-        .hover(|button| button.bg(rgba(PILL_HOVER)))
+        .hover(|button| button.bg(rgba(theme().pill_hover)))
         .child(line(14.))
         .child(line(9.))
         .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(cx)))
@@ -47,17 +47,18 @@ pub fn status(launcher: &Launcher) -> Option<Div> {
     let is_grid = launcher.page.layout() == Layout::Grid;
     let name = launcher.current().filter(|_| is_grid).map(|item| item.description.clone());
     let text = div().max_w(px(400.)).truncate().child(launcher.notice.clone().or(name)?);
-    let place = div().absolute().bottom(px(8.)).left(px(54.)).h(px(36.)).flex().items_center();
-    Some(place.text_xs().text_color(rgba(MUTED)).child(text))
+    let place = at_bar(div().absolute(), 8.).left(px(54.)).h(px(36.)).flex().items_center();
+    Some(place.text_xs().text_color(rgba(theme().muted)).child(text))
 }
 
 pub fn fade(width: f32) -> Div {
-    let (clear, solid) = (rgba(BG & 0xffffff00), rgba(BG | 0xff));
-    let gradient = linear_gradient(180., linear_color_stop(clear, 0.), linear_color_stop(solid, 1.));
-    div().absolute().bottom(px(48.)).left_0().w(px(width)).h(px(28.)).bg(gradient)
+    let (clear, solid) = (rgba(theme().background & 0xffffff00), rgba(theme().background | 0xff));
+    let angle = if theme().is_above { 0. } else { 180. };
+    let gradient = linear_gradient(angle, linear_color_stop(clear, 0.), linear_color_stop(solid, 1.));
+    at_bar(div().absolute(), 48.).left_0().w(px(width)).h(px(28.)).bg(gradient)
 }
 
 fn pill(place: Div) -> Div {
-    let pill = place.absolute().bottom(px(8.)).h(px(36.)).flex().rounded_full().bg(rgba(PILL));
-    pill.border_1().border_color(rgba(LINE)).shadow_md().occlude()
+    let pill = at_bar(place.absolute(), 8.).h(px(36.)).flex().rounded_full().bg(rgba(theme().pill));
+    pill.border_1().border_color(rgba(theme().line)).shadow_md().occlude()
 }

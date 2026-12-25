@@ -33,7 +33,7 @@ impl Icons {
             return square.child(img(png.clone()).size(px(size)));
         }
         match item.swatch {
-            Some(color) => square.rounded(px(size * 0.24)).border_1().border_color(rgba(LINE)).bg(rgba(color)),
+            Some(color) => square.rounded(px(size * 0.24)).border_1().border_color(rgba(theme().line)).bg(rgba(color)),
             None => tile(item.icon, size),
         }
     }

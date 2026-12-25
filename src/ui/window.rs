@@ -6,6 +6,7 @@ use crate::core::{Launcher, Layout};
 use crate::ui::theme::*;
 use crate::ui::{footer, grid, header, list, menu, preview, question};
 
+const BAR: f32 = 48.;
 const LIST_WIDTH: f32 = 290.;
 
 actions!(wincast, [ToggleActions, OpenSettings]);
@@ -17,11 +18,20 @@ pub fn key_bindings() -> Vec<KeyBinding> {
 impl Render for Launcher {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let (body, list_width) = body(self, cx);
-        let frame = div().relative().size_full().flex().flex_col().overflow_hidden().rounded(px(CORNER));
-        let frame = frame.bg(rgba(BG)).text_color(rgba(TEXT)).border_1().border_color(rgba(LINE));
+        let frame = div().relative().size_full().flex().overflow_hidden().rounded(px(theme().corner));
+        let frame = frame
+            .bg(rgba(theme().background))
+            .text_color(rgba(theme().text))
+            .border(px(theme().border))
+            .border_color(rgba(theme().line));
+        let (frame, body) = if theme().is_above {
+            (frame.flex_col_reverse(), body.mt(px(BAR)))
+        } else {
+            (frame.flex_col(), body.mb(px(BAR)))
+        };
         with_keys(frame, cx)
             .child(header::header(self, cx))
-            .child(body.mb(px(48.)))
+            .child(body)
             .child(footer::fade(list_width))
             .child(footer::menu_button(cx))
             .children(footer::status(self))
@@ -33,10 +43,10 @@ impl Render for Launcher {
 
 fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> (Div, f32) {
     if let Some(screen) = launcher.screen.clone() {
-        return (screen.render(cx), WIDTH);
+        return (screen.render(cx), theme().width);
     }
     if launcher.page.layout() == Layout::Grid && !launcher.results.is_empty() {
-        return (grid::grid(launcher, cx), WIDTH);
+        return (grid::grid(launcher, cx), theme().width);
     }
     let page = launcher.page.clone();
     let preview = launcher.current().and_then(|item| page.preview(item, cx)).map(preview::preview);
@@ -44,7 +54,7 @@ fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> (Div, f32) {
     let body = div().flex_1().min_h_0().flex();
     match preview {
         Some(preview) => (body.child(list.w(px(LIST_WIDTH)).flex_shrink_0()).child(preview), LIST_WIDTH),
-        None => (body.child(list.flex_1().min_w_0()), WIDTH),
+        None => (body.child(list.flex_1().min_w_0()), theme().width),
     }
 }
 
@@ -78,7 +88,8 @@ fn with_keys(frame: Div, cx: &mut Context<Launcher>) -> Div {
 fn select(launcher: &mut Launcher, down: bool, cx: &mut Context<Launcher>) {
     if launcher.has_field() {
         cx.stop_propagation();
-        launcher.select(down, cx);
+        let is_list = launcher.menu.is_none() && launcher.screen.is_none() && launcher.page.layout() == Layout::List;
+        launcher.select(down != (is_list && theme().is_above), cx);
     }
 }
 

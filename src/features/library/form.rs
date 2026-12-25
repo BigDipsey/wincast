@@ -119,7 +119,13 @@ impl Screen for Form {
 }
 
 fn field(label: &'static str, input: AnyElement) -> Div {
-    let label = div().w(px(120.)).pt(px(8.)).text_right().text_sm().text_color(rgba(MUTED)).child(label);
-    let input = div().w(px(400.)).rounded(px(10.)).bg(rgba(CELL)).border_1().border_color(rgba(LINE)).child(input);
+    let label = div().w(px(120.)).pt(px(8.)).text_right().text_sm().text_color(rgba(theme().muted)).child(label);
+    let input = div()
+        .w(px(400.))
+        .rounded(px(10.))
+        .bg(rgba(theme().cell))
+        .border_1()
+        .border_color(rgba(theme().line))
+        .child(input);
     div().flex().justify_center().gap_4().pr(px(60.)).child(label).child(input)
 }

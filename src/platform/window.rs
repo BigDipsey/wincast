@@ -1,6 +1,12 @@
 #[cfg(windows)]
 mod windows {
-    use gpui_kit::{Application, Window, WindowKind};
+    use gpui_kit::{Application, Pixels, Size, Window, WindowKind};
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    use windows_sys::Win32::Foundation::HWND;
+    use windows_sys::Win32::UI::WindowsAndMessaging::{SW_HIDE, SW_SHOW, ShowWindowAsync};
+
+    use crate::platform::Spot;
+    use crate::platform::window_spot::move_window;
 
     pub fn application() -> Application {
         gpui_kit::application()
@@ -10,23 +16,38 @@ mod windows {
         WindowKind::PopUp
     }
 
-    pub fn prepare_window(_: &mut Window, _: bool) {}
+    pub fn prepare_window(window: &mut Window, is_hidden: bool, size: Size<Pixels>, spot: Spot) {
+        if !is_hidden {
+            show_window(window, size, spot);
+        }
+    }
 
     pub fn is_focused(window: &Window) -> bool {
         window.is_window_active()
     }
 
-    pub fn set_visible(window: &mut Window, visible: bool) {
-        use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-        use windows_sys::Win32::UI::WindowsAndMessaging::{SW_HIDE, SW_SHOW, ShowWindowAsync};
+    pub fn show_window(window: &mut Window, _: Size<Pixels>, spot: Spot) {
+        let Some(hwnd) = handle(window) else { return };
+        move_window(hwnd, spot);
+        unsafe { ShowWindowAsync(hwnd, SW_SHOW) };
+        window.activate_window();
+        window.on_next_frame(move |window, _| {
+            if let Some(hwnd) = handle(window) {
+                move_window(hwnd, spot);
+            }
+        });
+    }
 
-        let Ok(handle) = HasWindowHandle::window_handle(window) else { return };
-        if let RawWindowHandle::Win32(win32) = handle.as_raw() {
-            let hwnd = win32.hwnd.get() as *mut core::ffi::c_void;
-            unsafe { ShowWindowAsync(hwnd, if visible { SW_SHOW } else { SW_HIDE }) };
+    pub fn hide_window(window: &mut Window) {
+        if let Some(hwnd) = handle(window) {
+            unsafe { ShowWindowAsync(hwnd, SW_HIDE) };
         }
-        if visible {
-            window.activate_window();
+    }
+
+    fn handle(window: &Window) -> Option<HWND> {
+        match HasWindowHandle::window_handle(window).ok()?.as_raw() {
+            RawWindowHandle::Win32(win32) => Some(win32.hwnd.get() as HWND),
+            _ => None,
         }
     }
 }

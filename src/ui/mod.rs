@@ -9,6 +9,6 @@ mod question;
 pub mod theme;
 mod window;
 
-pub use grid::{COLUMNS, Grid};
+pub use grid::{Grid, columns};
 pub use icons::Icons;
 pub use window::key_bindings;

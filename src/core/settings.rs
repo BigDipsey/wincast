@@ -5,7 +5,7 @@ use gpui_kit::*;
 use crate::core::{Icon, Item, Kind, Launcher, Shared, Trailing};
 use crate::storage::Settings;
 
-const SECTIONS: [&str; 6] = ["General", "Launcher", "File Search", "Clipboard & Emoji", "AI", "Files"];
+const SECTIONS: [&str; 7] = ["General", "Appearance", "Launcher", "File Search", "Clipboard & Emoji", "AI", "Files"];
 const ON_OFF: [&str; 2] = ["On", "Off"];
 
 type Changed = Rc<dyn Fn(&str, &mut Launcher, &mut Context<Launcher>) -> Result<(), String>>;
