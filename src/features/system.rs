@@ -56,7 +56,7 @@ fn action_of(name: &str) -> Option<SystemAction> {
 
 fn needs_free_screen(action: SystemAction) -> bool {
     use SystemAction::*;
-    matches!(action, Brightness(_))
+    matches!(action, Brightness(_) | ToggleNightLight)
 }
 
 fn run_hidden(action: SystemAction, launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
@@ -122,7 +122,9 @@ fn warning(action: SystemAction) -> Option<(&'static str, &'static str, &'static
     }
 }
 
-const ACTIONS: [(&str, &str, u32, &str, SystemAction); 28] = [
+const NIGHT: &str = "nighttime night time night mode nachtmodus nachtlicht blue light filter blaufilter";
+
+const ACTIONS: [(&str, &str, u32, &str, SystemAction); 29] = [
     ("Lock Screen", "lock", GRAY, "sperren", SystemAction::Lock),
     ("Sleep", "moon", INDIGO, "standby schlafen energie", SystemAction::Sleep),
     ("Sleep Displays", "monitor-off", INDIGO, "bildschirm aus", SystemAction::SleepDisplays),
@@ -147,6 +149,7 @@ const ACTIONS: [(&str, &str, u32, &str, SystemAction); 28] = [
     ("Set Brightness to 50%", "sun-medium", YELLOW, "helligkeit", SystemAction::Brightness(Level::To(50))),
     ("Set Brightness to 75%", "sun-medium", YELLOW, "helligkeit", SystemAction::Brightness(Level::To(75))),
     ("Set Brightness to 100%", "sun", YELLOW, "helligkeit", SystemAction::Brightness(Level::To(100))),
+    ("Toggle Night Light", "moon-star", ORANGE, NIGHT, SystemAction::ToggleNightLight),
     ("Show Desktop", "monitor", BLUE, "minimize all", SystemAction::ShowDesktop),
     ("Toggle System Appearance", "sun-moon", GRAY, "dark mode light mode dunkel hell", SystemAction::ToggleAppearance),
     ("Open Recycle Bin", "trash", GRAY, "papierkorb trash", SystemAction::OpenRecycleBin),

@@ -16,7 +16,7 @@ Windows may warn about an unknown publisher, because the program is not signed.
 - Search files with a preview for text, pictures and videos
 - Search the web, calculate and convert units
 - Clipboard history, emoji, quicklinks and snippets
-- System actions like volume and brightness, system settings and window management
+- System actions like volume, brightness and night light, system settings and window management
 - Quick AI: chat with Claude
 - Your own hotkey for almost every item
 
@@ -73,6 +73,7 @@ Web results need a key in `BRAVE_API_KEY`, Quick AI needs one in `ANTHROPIC_API_
 - On Wayland, window management and switching only reach X11 apps, and pasting needs `wtype` and a desktop that supports it.
 - These programs are used when they are installed: `ffmpeg` and `pdftoppm` for previews, `playerctl` for media, `wpctl` or
   `pactl` for the volume, `ddcutil` for the brightness of external displays and `pkexec` for administrator rights.
+- Night light needs GNOME or KDE.
 
 ## Structure
 

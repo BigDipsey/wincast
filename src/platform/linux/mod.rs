@@ -4,6 +4,7 @@ pub mod clipboard;
 pub mod desktop_entry;
 pub mod icon_theme;
 pub mod instance;
+pub mod night_light;
 pub mod paste;
 pub mod screens;
 pub mod settings;

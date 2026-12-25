@@ -15,6 +15,8 @@ mod keyboard;
 mod level;
 #[cfg(not(windows))]
 mod linux;
+#[cfg(any(windows, test))]
+mod night_light;
 mod previous_window;
 mod process;
 #[cfg(windows)]

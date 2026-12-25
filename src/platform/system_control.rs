@@ -18,6 +18,7 @@ pub enum SystemAction {
     VolumeDown,
     SetVolume(usize),
     Brightness(Level),
+    ToggleNightLight,
     ShowDesktop,
     ToggleAppearance,
     OpenRecycleBin,
@@ -50,6 +51,7 @@ mod windows {
     use crate::platform::brightness::set_brightness;
     use crate::platform::command::output_of;
     use crate::platform::keyboard::{press, press_with};
+    use crate::platform::night_light::toggle_night_light;
     use crate::platform::volume::set_volume;
 
     const THEME_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
@@ -79,6 +81,7 @@ mod windows {
                 SystemAction::VolumeDown => press_often(VK_VOLUME_DOWN, 3),
                 SystemAction::SetVolume(percent) => return set_volume(percent),
                 SystemAction::Brightness(level) => return set_brightness(level),
+                SystemAction::ToggleNightLight => return toggle_night_light(),
                 SystemAction::ShowDesktop => press_with(VK_LWIN, VK_D),
                 SystemAction::ToggleAppearance => return toggle_appearance(),
                 SystemAction::OpenRecycleBin => return open_recycle_bin(),

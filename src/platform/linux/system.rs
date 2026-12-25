@@ -3,6 +3,7 @@ use std::process::{Command, Stdio};
 
 use super::apps::is_installed;
 use super::brightness::set_brightness;
+use super::night_light::toggle_night_light;
 use super::x11::desktop;
 use crate::platform::{SystemAction, SystemControl};
 
@@ -31,12 +32,17 @@ impl SystemControl for LinuxSystem {
             SystemAction::VolumeDown => set_volume("6%-", "-6%"),
             SystemAction::SetVolume(percent) => set_volume(&format!("{percent}%"), &format!("{percent}%")),
             SystemAction::Brightness(level) => set_brightness(level),
+            SystemAction::ToggleNightLight => toggle_night_light(),
             SystemAction::ShowDesktop => show_desktop(),
             SystemAction::ToggleAppearance => toggle_appearance(),
             SystemAction::OpenRecycleBin => run_first(&[&["gio", "open", "trash:///"], &["xdg-open", "trash:///"]]),
             SystemAction::EmptyRecycleBin => run_first(&[&["gio", "trash", "--empty"]]),
         }
     }
+}
+
+pub fn is_desktop(name: &str) -> bool {
+    std::env::var("XDG_CURRENT_DESKTOP").is_ok_and(|desktops| desktops.split(':').any(|desktop| desktop == name))
 }
 
 pub fn output_of(program: &str, arguments: &[&str]) -> Result<String, String> {
