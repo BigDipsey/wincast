@@ -28,7 +28,7 @@ pub fn bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
         .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(Menu::Item, cx)));
     let bar =
         pill(div().right(px(side(8., PILL / 2., 8. + PILL / 2.)))).px_3().items_center().gap_4().text_xs().child(open);
-    Some(bar.when(launcher.has_field(), |bar| bar.child(actions)))
+    Some(bar.when(launcher.screen.is_none(), |bar| bar.child(actions)))
 }
 
 pub fn menu_button(cx: &mut Context<Launcher>) -> Stateful<Div> {

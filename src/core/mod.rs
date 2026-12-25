@@ -19,7 +19,7 @@ pub use handler::{Action, ActionProvider, ItemHandler};
 pub use item::{Icon, Item, Kind, Trailing};
 pub use launcher::{Launcher, Menu, Question, Reveal};
 pub use page::{Layout, Page, Preview, PreviewContent};
-pub use screen::{Header, KeyCapture, Screen};
+pub use screen::{KeyCapture, Screen};
 pub use search::Ranking;
 pub use services::{Services, Shared, shared};
 pub use settings::{Setting, SettingList, SettingRows};

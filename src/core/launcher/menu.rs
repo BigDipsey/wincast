@@ -1,6 +1,6 @@
 use gpui_kit::*;
 
-use crate::core::{Action, Command, Launcher};
+use crate::core::{Action, Launcher};
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Menu {
@@ -10,7 +10,7 @@ pub enum Menu {
 
 impl Launcher {
     pub fn toggle_menu(&mut self, kind: Menu, cx: &mut Context<Self>) {
-        if self.question.is_some() || (kind == Menu::Item && !self.has_field()) {
+        if self.question.is_some() || (kind == Menu::Item && self.screen.is_some()) {
             return;
         }
         let is_open = self.menu.is_some() && self.menu_kind == kind;
@@ -30,9 +30,6 @@ impl Launcher {
         let mut actions = Vec::new();
         let mut permanent = None;
         let item = self.current().filter(|_| self.screen.is_none());
-        if let Some(screen) = &self.screen {
-            actions.extend(screen.actions());
-        }
         if let Some((item, handler)) = item.and_then(|item| Some((item, self.features.handlers.get(&item.kind)?))) {
             actions.push(Action::new(handler.primary(), "corner-down-left", |launcher, window, cx| {
                 launcher.submit(window, cx)
@@ -51,10 +48,5 @@ impl Launcher {
         if let Some(action) = action {
             (action.run)(self, window, cx);
         }
-    }
-
-    pub fn tab_command(&self) -> Option<Command> {
-        let command = self.services.commands.borrow().get(self.features.tab_command?)?;
-        self.services.settings.borrow().allows(&command.item).then_some(command)
     }
 }

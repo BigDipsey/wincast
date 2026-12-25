@@ -73,12 +73,7 @@ fn with_keys(frame: Div, cx: &mut Context<Launcher>) -> Div {
                 cx.stop_propagation();
             }
         }))
-        .capture_action(cx.listener(|launcher, _: &IndentInline, window, cx| {
-            cx.stop_propagation();
-            if let Some(command) = launcher.tab_command().filter(|_| launcher.screen.is_none()) {
-                command.run(launcher.query(cx), launcher, window, cx);
-            }
-        }))
+        .capture_action(cx.listener(|_, _: &IndentInline, _, cx| cx.stop_propagation()))
         .capture_action(cx.listener(|launcher, _: &MoveUp, _, cx| select(launcher, false, cx)))
         .capture_action(cx.listener(|launcher, _: &MoveDown, _, cx| select(launcher, true, cx)))
         .capture_action(cx.listener(|launcher, _: &MoveLeft, _, cx| select_side(launcher, false, cx)))
@@ -86,7 +81,7 @@ fn with_keys(frame: Div, cx: &mut Context<Launcher>) -> Div {
 }
 
 fn select(launcher: &mut Launcher, down: bool, cx: &mut Context<Launcher>) {
-    if launcher.has_field() {
+    if launcher.screen.is_none() {
         cx.stop_propagation();
         let is_list = launcher.menu.is_none() && launcher.screen.is_none() && launcher.page.layout() == Layout::List;
         launcher.select(down != (is_list && theme().is_above), cx);

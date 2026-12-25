@@ -44,7 +44,7 @@ pub fn create_command(book: &Rc<Book>, name: &str, icon: Icon) -> Command {
     let (book, setting) = (book.clone(), book.title);
     let command = Command::new(name, icon, "new neu", move |_, launcher, window, cx| {
         let form = Form::new(book.clone(), None, window, cx);
-        launcher.show_screen(Rc::new(form), window, cx);
+        launcher.show_screen(Rc::new(form), cx);
     });
     command.setting(setting)
 }
@@ -54,7 +54,7 @@ pub fn edit_actions(book: &Rc<Book>, item: &Item) -> [Action; 2] {
     let edit = Action::new("Edit", "pencil", move |launcher, window, cx| {
         let (book, item) = &edited;
         let form = Form::new(book.clone(), book.entry(item), window, cx);
-        launcher.show_screen(Rc::new(form), window, cx);
+        launcher.show_screen(Rc::new(form), cx);
     });
     let delete = Action::new("Delete", "trash", move |launcher, _, cx| {
         let (book, item) = deleted.clone();

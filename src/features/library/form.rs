@@ -5,7 +5,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use super::Book;
-use crate::core::{Header, Launcher, Screen};
+use crate::core::{Launcher, Screen};
 use crate::storage::Entry;
 use crate::ui::theme::*;
 
@@ -59,9 +59,9 @@ impl Form {
 }
 
 impl Screen for Form {
-    fn header(&self) -> Header {
+    fn title(&self) -> String {
         let verb = if self.old_name.is_some() { "Edit" } else { "Create" };
-        Header::Title(format!("{verb} {}", self.book.noun))
+        format!("{verb} {}", self.book.noun)
     }
 
     fn primary(&self) -> &'static str {
@@ -72,7 +72,7 @@ impl Screen for Form {
         self.book.has_many_lines
     }
 
-    fn submit(&self, _: String, launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
+    fn submit(&self, launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
         match self.entry(cx) {
             Ok(entry) => {
                 self.book.entries.borrow_mut().save(self.old_name.as_deref(), entry);
@@ -95,7 +95,7 @@ impl Screen for Form {
         match stroke.key.as_str() {
             "escape" => launcher.close_screen(window, cx),
             "tab" => window.focus(&fields[(at + if stroke.modifiers.shift { 2 } else { 1 }) % 3], cx),
-            "enter" if !makes_new_line => self.submit(String::new(), launcher, window, cx),
+            "enter" if !makes_new_line => self.submit(launcher, window, cx),
             _ => return false,
         }
         true

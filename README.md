@@ -26,7 +26,6 @@ not signed.
 - Search the web, calculate and convert units
 - Clipboard history, emoji, quicklinks and snippets
 - System actions like volume, brightness, night light and screenshots, system settings and window management
-- Quick AI: chat with Claude, with all your chats saved and searchable
 - Your own hotkey for almost every item
 - Your own colors, corners, size and position
 
@@ -56,7 +55,6 @@ The screenshots show the Linux version. It looks the same on Windows, except for
 | name + ` -a` | start an app, a file or any program like `cmd` as administrator |
 | `Ctrl+K` | show all actions |
 | `Ctrl+,` | open the settings |
-| `Tab` | ask Quick AI |
 | `volume 37`, `brightness 60` | set the exact level |
 | `f`, `s`, `c`, `e` + `Space` | files, web, clipboard, emoji |
 
@@ -96,8 +94,7 @@ sudo apt install cmake clang libfontconfig-dev libwayland-dev libx11-xcb-dev lib
 `packaging/linux/build.sh` builds the Linux packages.
 
 Search suggestions come from DuckDuckGo and need no key. Turn them off with "Web suggestions" in the settings.
-Web results need a key in `BRAVE_API_KEY`, Quick AI needs one in `ANTHROPIC_API_KEY`. Set them with `setx` on Windows or in
-`~/.profile` on Linux.
+Web results need a key in `BRAVE_API_KEY`. Set it with `setx` on Windows or in `~/.profile` on Linux.
 
 ## Linux
 

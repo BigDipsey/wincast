@@ -16,7 +16,6 @@ pub struct Features {
     pub app_actions: Vec<Rc<dyn ActionProvider>>,
     pub starts: Vec<Start>,
     pub opens: Vec<Open>,
-    pub tab_command: Option<&'static str>,
 }
 
 impl Features {

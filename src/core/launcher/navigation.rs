@@ -67,12 +67,8 @@ impl Launcher {
     }
 
     pub fn backspace(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if !self.has_field() || !self.query(cx).is_empty() || self.is_at_start() {
+        if self.screen.is_some() || !self.query(cx).is_empty() || self.is_at_start() {
             return false;
-        }
-        if self.screen.is_some() {
-            self.close_screen(window, cx);
-            return true;
         }
         self.go_up(window, cx);
         true
@@ -102,7 +98,6 @@ impl Launcher {
 
     pub fn update_placeholder(&self, window: &mut Window, cx: &mut Context<Self>) {
         let text = self.page.placeholder();
-        let text = self.screen_placeholder().unwrap_or(text);
         self.search.update(cx, |input, cx| input.set_placeholder(text, window, cx));
     }
 }

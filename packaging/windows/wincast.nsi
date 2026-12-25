@@ -53,8 +53,8 @@ LangString NEEDS_64_BIT ${LANG_ENGLISH} "WinCast needs a 64-bit version of Windo
 LangString NEEDS_64_BIT ${LANG_GERMAN} "WinCast braucht ein 64-Bit-Windows."
 LangString DESKTOP_ICON ${LANG_ENGLISH} "Desktop shortcut"
 LangString DESKTOP_ICON ${LANG_GERMAN} "Verknüpfung auf dem Desktop"
-LangString DELETE_SETTINGS ${LANG_ENGLISH} "Delete your settings, snippets and AI chats too?"
-LangString DELETE_SETTINGS ${LANG_GERMAN} "Auch deine Einstellungen, Snippets und KI-Chats löschen?"
+LangString DELETE_SETTINGS ${LANG_ENGLISH} "Delete your settings, quicklinks and snippets too?"
+LangString DELETE_SETTINGS ${LANG_GERMAN} "Auch deine Einstellungen, Quicklinks und Snippets löschen?"
 
 !macro CLOSE_WINCAST
   nsExec::Exec 'taskkill /F /IM ${EXE}'

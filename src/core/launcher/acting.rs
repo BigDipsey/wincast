@@ -15,11 +15,7 @@ impl Launcher {
             return self.run_action(entry, window, cx);
         }
         if let Some(screen) = self.screen.clone() {
-            let text = self.query(cx).trim().to_string();
-            if self.has_field() {
-                self.set_text(String::new(), window, cx);
-            }
-            return screen.submit(text, self, window, cx);
+            return screen.submit(self, window, cx);
         }
         if let Some(item) = self.current().cloned() {
             self.run(&item, window, cx);

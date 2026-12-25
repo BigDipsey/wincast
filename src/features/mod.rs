@@ -1,5 +1,4 @@
 mod admin;
-mod ai;
 mod apps;
 mod autostart;
 mod calculator;
@@ -29,7 +28,6 @@ use crate::core::{Features, Services};
 pub fn all(services: &Services) -> Features {
     let mut features = Features::default();
     home::add(&mut features, services);
-    ai::add(&mut features, services);
     apps::add(&mut features, services);
     commands::add(&mut features, services);
     files::add(&mut features, services);
