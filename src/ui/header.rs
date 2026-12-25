@@ -40,5 +40,5 @@ fn chip(label: String) -> Div {
         .bg(rgba(theme().selected))
         .border_1()
         .border_color(rgba(theme().line));
-    chip.text_sm().font_weight(FontWeight::MEDIUM).child(label)
+    chip.text_sm().text_color(rgba(theme().on_selection().text)).font_weight(FontWeight::MEDIUM).child(label)
 }

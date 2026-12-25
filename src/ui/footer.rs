@@ -14,8 +14,8 @@ pub fn bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
         .items_center()
         .gap_2()
         .child(div().font_weight(FontWeight::SEMIBOLD).child(launcher.primary()?))
-        .when(needs_ctrl, |open| open.child(key("Ctrl")))
-        .child(key_icon("corner-down-left"))
+        .when(needs_ctrl, |open| open.child(key("Ctrl", theme())))
+        .child(key_icon("corner-down-left", theme()))
         .on_click(cx.listener(|launcher, _, window, cx| launcher.submit(window, cx)));
     let actions = div()
         .id("actions")
@@ -23,8 +23,8 @@ pub fn bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
         .items_center()
         .gap_1()
         .child(div().mr_1().text_color(rgba(theme().muted)).child("Actions"))
-        .child(key("Ctrl"))
-        .child(key("K"))
+        .child(key("Ctrl", theme()))
+        .child(key("K", theme()))
         .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(Menu::Item, cx)));
     let bar =
         pill(div().right(px(side(8., PILL / 2., 8. + PILL / 2.)))).px_3().items_center().gap_4().text_xs().child(open);

@@ -128,22 +128,23 @@ impl Setup {
 
     fn line(&self, at: usize, item: &Row, cx: &mut Context<Launcher>) -> Stateful<Div> {
         let services = &self.0.services;
-        let line = row(item.icon(services), item.name(), at == self.0.selected.get()).id(("row", at));
+        let is_selected = at == self.0.selected.get();
+        let theme = if is_selected { theme().on_selection() } else { theme() };
+        let line = row(item.icon(services), item.name(), is_selected, theme).id(("row", at));
         let current = item.value(services);
         let step = |id: &'static str, icon: &'static str, is_forward: bool| {
             let setup = self.clone();
-            arrow((id, at), icon).on_click(cx.listener(move |launcher, _, window, cx| {
+            arrow((id, at), icon, theme).on_click(cx.listener(move |launcher, _, window, cx| {
                 cx.stop_propagation();
                 setup.change(at, is_forward, launcher, window, cx);
             }))
         };
         let line = match current {
-            Value::Switch(_) => line.child(value(current)),
-            Value::Choice(..) => line.child(step("less", "chevron-left", false)).child(value(current)).child(step(
-                "more",
-                "chevron-right",
-                true,
-            )),
+            Value::Switch(_) => line.child(value(current, theme)),
+            Value::Choice(..) => line
+                .child(step("less", "chevron-left", false))
+                .child(value(current, theme))
+                .child(step("more", "chevron-right", true)),
         };
         let setup = self.clone();
         line.on_click(cx.listener(move |launcher, _, window, cx| setup.change(at, true, launcher, window, cx)))

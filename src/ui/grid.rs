@@ -113,6 +113,7 @@ fn cell(launcher: &Launcher, index: usize, cx: &mut Context<Launcher>) -> Statef
         .border_2()
         .border_color(rgba(if is_selected { theme().tone(BORDER) } else { 0 }))
         .bg(rgba(if is_selected { theme().selected } else { theme().cell }))
+        .text_color(rgba(if is_selected { theme().on_selection().text } else { theme().text }))
         .when(!is_selected, |cell| cell.hover(|cell| cell.border_color(rgba(theme().tone(BORDER_HOVER)))))
         .font_family(EMOJI_FONT)
         .text_size(px(38.))

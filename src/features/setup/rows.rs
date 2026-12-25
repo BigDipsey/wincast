@@ -3,7 +3,7 @@ use gpui_kit::*;
 
 use crate::core::{Icon, Launcher, Services, Setting, Trailing};
 use crate::features::look::{LookOption, apply};
-use crate::ui::theme::{PINK, look, read_color, switch, symbol, theme, tile};
+use crate::ui::theme::{PINK, Theme, look, read_color, swatch, switch, symbol, tile};
 
 pub enum Row {
     Look(&'static LookOption),
@@ -61,7 +61,7 @@ pub enum Value {
     Choice(String, Option<u32>),
 }
 
-pub fn row(icon: Icon, name: &'static str, is_selected: bool) -> Div {
+pub fn row(icon: Icon, name: &'static str, is_selected: bool, theme: Theme) -> Div {
     div()
         .flex()
         .flex_shrink_0()
@@ -71,28 +71,26 @@ pub fn row(icon: Icon, name: &'static str, is_selected: bool) -> Div {
         .px(px(10.))
         .rounded(px(10.))
         .text_sm()
-        .when(is_selected, |row| row.bg(rgba(theme().selected)))
-        .when(!is_selected, |row| row.hover(|row| row.bg(rgba(theme().hover))))
+        .text_color(rgba(theme.text))
+        .when(is_selected, |row| row.bg(rgba(theme.selected)))
+        .when(!is_selected, |row| row.hover(|row| row.bg(rgba(theme.hover))))
         .child(tile(icon, 26.))
         .child(div().flex_1().min_w_0().truncate().child(name))
 }
 
-pub fn value(value: Value) -> Div {
+pub fn value(value: Value, theme: Theme) -> Div {
     let place = div().flex().flex_shrink_0().items_center().gap_2();
     match value {
         Value::Switch(is_on) => place.child(switch(is_on)),
         Value::Choice(text, color) => {
-            let swatch = |color| {
-                let swatch = div().size(px(14.)).rounded(px(4.)).border_1().border_color(rgba(theme().line));
-                swatch.bg(rgba(color))
-            };
-            place.children(color.map(swatch)).child(div().text_color(rgba(theme().muted)).child(text))
+            let color = color.map(|color| swatch(color, 14., 4.));
+            place.children(color).child(div().text_color(rgba(theme.muted)).child(text))
         }
     }
 }
 
-pub fn arrow(id: (&'static str, usize), name: &'static str) -> Stateful<Div> {
+pub fn arrow(id: (&'static str, usize), name: &'static str, theme: Theme) -> Stateful<Div> {
     let button = div().id(id).flex().items_center().justify_center().size(px(24.)).rounded(px(7.));
-    let button = button.bg(rgba(theme().cell)).hover(|button| button.bg(rgba(theme().selected)));
-    button.child(symbol(name).size(px(14.)).text_color(rgba(theme().muted)))
+    let button = button.bg(rgba(theme.tone(0x0b))).hover(|button| button.bg(rgba(theme.tone(0x1a))));
+    button.child(symbol(name).size(px(14.)).text_color(rgba(theme.muted)))
 }

@@ -56,7 +56,8 @@ fn title(section: &'static str, is_first: bool) -> Div {
 
 fn row(launcher: &Launcher, index: usize, item: &Item, is_narrow: bool, cx: &mut Context<Launcher>) -> Stateful<Div> {
     let is_selected = index == launcher.selected;
-    let subtitle = div().flex_shrink_0().max_w(px(260.)).truncate().text_xs().text_color(rgba(theme().faint));
+    let theme = if is_selected { theme().on_selection() } else { theme() };
+    let subtitle = div().flex_shrink_0().max_w(px(260.)).truncate().text_xs().text_color(rgba(theme.faint));
     let name = div()
         .flex_1()
         .min_w_0()
@@ -76,12 +77,13 @@ fn row(launcher: &Launcher, index: usize, item: &Item, is_narrow: bool, cx: &mut
         .px(px(10.))
         .rounded(px(10.))
         .text_sm()
-        .when(is_selected, |row| row.bg(rgba(theme().selected)))
-        .when(!is_selected, |row| row.hover(|row| row.bg(rgba(theme().hover))))
+        .text_color(rgba(theme.text))
+        .when(is_selected, |row| row.bg(rgba(theme.selected)))
+        .when(!is_selected, |row| row.hover(|row| row.bg(rgba(theme.hover))))
         .on_click(cx.listener(move |launcher, _, window, cx| open(launcher, index, window, cx)))
         .child(launcher.icons.show(item, 26.))
         .child(name)
-        .when(!is_narrow, |row| row.child(trailing(launcher, item)))
+        .when(!is_narrow, |row| row.child(trailing(launcher, item, theme)))
 }
 
 fn open(launcher: &mut Launcher, index: usize, window: &mut Window, cx: &mut Context<Launcher>) {
@@ -90,8 +92,8 @@ fn open(launcher: &mut Launcher, index: usize, window: &mut Window, cx: &mut Con
     launcher.submit(window, cx);
 }
 
-fn trailing(launcher: &Launcher, item: &Item) -> Div {
-    let end = div().flex().flex_shrink_0().items_center().gap_1().text_xs().text_color(rgba(theme().muted));
+fn trailing(launcher: &Launcher, item: &Item, theme: Theme) -> Div {
+    let end = div().flex().flex_shrink_0().items_center().gap_1().text_xs().text_color(rgba(theme.muted));
     let field =
         |color: u32| div().h(px(22.)).px_2().flex().items_center().rounded(px(6.)).border_1().border_color(rgba(color));
     match item.trailing {
@@ -99,23 +101,26 @@ fn trailing(launcher: &Launcher, item: &Item) -> Div {
         Trailing::Open => end.child(item.description.clone()).child(symbol("chevron-right").size(px(14.))),
         Trailing::Choice => end.child(item.description.clone()).child(symbol("chevrons-up-down").size(px(12.))),
         Trailing::Keys if launcher.is_capturing(&item.name) => {
-            end.child(field(theme().accent).text_color(rgba(theme().text)).child("Press keys..."))
+            end.child(field(theme.accent).text_color(rgba(theme.text)).child("Press keys..."))
         }
         Trailing::Keys if item.description.is_empty() => {
-            end.child(field(theme().line).text_color(rgba(theme().faint)).child("Record Hotkey"))
+            end.child(field(theme.line).text_color(rgba(theme.faint)).child("Record Hotkey"))
         }
-        Trailing::Keys => end.children(keys(&item.description)),
-        Trailing::Label => end.children(hotkey(launcher, item)).child(div().ml_1().child(item.kind.info().label)),
+        Trailing::Keys => end.children(keys(&item.description, theme)),
+        Trailing::Label => {
+            end.children(hotkey(launcher, item, theme)).child(div().ml_1().child(item.kind.info().label))
+        }
     }
 }
 
-fn hotkey(launcher: &Launcher, item: &Item) -> Vec<Div> {
+fn hotkey(launcher: &Launcher, item: &Item, theme: Theme) -> Vec<Div> {
     let hotkeys = launcher.services.hotkeys.borrow();
-    hotkeys.of(&item.name).filter(|_| item.can_have_hotkey).map(|set| keys(&pretty_keys(set))).unwrap_or_default()
+    let set = hotkeys.of(&item.name).filter(|_| item.can_have_hotkey);
+    set.map(|set| keys(&pretty_keys(set), theme)).unwrap_or_default()
 }
 
-fn keys(text: &str) -> Vec<Div> {
-    text.split(" + ").map(|name| key(name.to_string())).collect()
+fn keys(text: &str, theme: Theme) -> Vec<Div> {
+    text.split(" + ").map(|name| key(name.to_string(), theme)).collect()
 }
 
 fn card(launcher: &Launcher, index: usize, item: &Item, cx: &mut Context<Launcher>) -> Stateful<Div> {
@@ -125,7 +130,7 @@ fn card(launcher: &Launcher, index: usize, item: &Item, cx: &mut Context<Launche
             .rounded(px(5.))
             .bg(rgba(theme().selected))
             .text_xs()
-            .text_color(rgba(theme().muted))
+            .text_color(rgba(theme().on_selection().muted))
             .child(label);
         let text = div().max_w_full().truncate().text_xl().font_weight(FontWeight::SEMIBOLD).child(text.to_string());
         div().flex_1().min_w_0().flex().flex_col().items_center().gap_2().child(text).child(label)

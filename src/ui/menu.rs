@@ -22,7 +22,9 @@ pub fn menu(launcher: &Launcher, highlighted: usize, cx: &mut Context<Launcher>)
 }
 
 fn row(at: usize, action: Action, is_highlighted: bool, cx: &mut Context<Launcher>) -> Stateful<Div> {
-    let (text, icon) = if action.is_destructive { (RED, RED) } else { (theme().text, theme().soft) };
+    let theme = theme().on_menu(is_highlighted);
+    let red = theme.readable(RED);
+    let (text, icon) = if action.is_destructive { (red, red) } else { (theme.text, theme.soft) };
     div()
         .id(("action", at))
         .flex()
@@ -32,10 +34,10 @@ fn row(at: usize, action: Action, is_highlighted: bool, cx: &mut Context<Launche
         .px(px(10.))
         .rounded(px(10.))
         .text_color(rgba(text))
-        .when(is_highlighted, |row| row.bg(rgba(theme().selected)))
-        .hover(|row| row.bg(rgba(theme().selected)))
+        .when(is_highlighted, |row| row.bg(rgba(theme.selected)))
+        .hover(|row| row.bg(rgba(theme.selected)))
         .child(symbol(action.icon).size(px(15.)).text_color(rgba(icon)))
         .child(div().flex_1().child(action.name))
-        .when(at == 0, |row| row.child(key_icon("corner-down-left")))
+        .when(at == 0, |row| row.child(key_icon("corner-down-left", theme)))
         .on_click(cx.listener(move |launcher, _, window, cx| launcher.run_action(at, window, cx)))
 }

@@ -14,7 +14,14 @@ const BLACK: u32 = 0x000000ff;
 pub const WHITE: u32 = 0xffffffff;
 const MOST_ROUND: f32 = 60.;
 const CORNER_GAP: f32 = 4.;
-const ICON_CONTRAST: f32 = 3.5;
+const STEPS: u8 = 10;
+const TEXT_CONTRAST: f32 = 4.5;
+const NEW_TEXT_CONTRAST: f32 = 10.;
+const SELECTED_CONTRAST: f32 = 1.08;
+const SWITCH_CONTRAST: f32 = 1.3;
+const ICON_CONTRAST: f32 = 2.5;
+const LIGHT_ICON_CONTRAST: f32 = 3.5;
+const WEAKEST_SELECTION: u32 = 0x1a;
 
 thread_local! {
     static LOOK: RefCell<Look> = RefCell::default();
@@ -58,20 +65,25 @@ pub fn load_theme(cx: &mut App) -> Result<(), String> {
     THEME.set(theme);
     let mode = if theme.is_light() { ThemeMode::Light } else { ThemeMode::Dark };
     Components::change(mode, None, cx);
-    Components::global_mut(cx).tokens.background = transparent_black().into();
+    let components = Components::global_mut(cx);
+    components.tokens.background = transparent_black().into();
+    components.foreground = rgba(theme.text).into();
+    components.caret = rgba(theme.text).into();
+    components.muted_foreground = rgba(theme.muted).into();
     Ok(())
 }
 
 impl Theme {
     fn read(look: &Look) -> Result<Self, String> {
-        let (background, text) = (color("background", &look.background)?, color("text", &look.text)?);
+        let background = color("background", &look.background)?;
+        let text = readable_text(color("text", &look.text)?, background);
         let tone = |alpha: u32| text & !SOLID | alpha;
         let opacity = (look.opacity.clamp(0.1, 1.) * 255.).round() as u32;
         let spot = Spot::read(&look.position, look.margin);
         Ok(Theme {
             background: background & !SOLID | opacity,
             line: color("border", &look.border)?,
-            selected: color("selection", &look.selection)?,
+            selected: visible_selection(color("selection", &look.selection)?, background, text),
             hover: tone(0x0d),
             cell: tone(0x0b),
             pill: mix(background, text, 0.088),
@@ -80,7 +92,7 @@ impl Theme {
             soft: tone(0xb3),
             muted: tone(0x99),
             faint: tone(0x66),
-            accent: color("accent", &look.accent)?,
+            accent: readable(color("accent", &look.accent)?, background, SWITCH_CONTRAST),
             border: look.border_width.clamp(0., 10.),
             corner: look.corner_radius.clamp(0., MOST_ROUND),
             width: look.width.clamp(SMALLEST.0, LARGEST.0),
@@ -98,6 +110,24 @@ impl Theme {
         self.text & !SOLID | alpha
     }
 
+    pub fn on_selection(self) -> Self {
+        self.on(over(self.selected, self.background))
+    }
+
+    pub fn on_menu(self, is_selected: bool) -> Self {
+        self.on(if is_selected { over(self.selected, self.pill) } else { self.pill })
+    }
+
+    fn on(self, background: u32) -> Self {
+        let text = readable_text(self.text, background);
+        let tone = |old: u32| text & !SOLID | old & SOLID;
+        Theme { background, text, soft: tone(self.soft), muted: tone(self.muted), faint: tone(self.faint), ..self }
+    }
+
+    pub fn readable(self, color: u32) -> u32 {
+        readable(color, self.background, ICON_CONTRAST)
+    }
+
     pub fn size(self) -> Size<Pixels> {
         size(px(self.width), px(self.height))
     }
@@ -111,9 +141,7 @@ impl Theme {
     }
 
     fn icon(self, color: u32) -> u32 {
-        let (_, tile) = self.tile();
-        let darker = (0..10).map(|step| mix(color, BLACK, step as f32 / 10.));
-        darker.into_iter().find(|color| !self.is_light() || contrast(*color, tile) >= ICON_CONTRAST).unwrap_or(BLACK)
+        readable(color, self.tile().1, if self.is_light() { LIGHT_ICON_CONTRAST } else { ICON_CONTRAST })
     }
 
     fn is_light(self) -> bool {
@@ -137,6 +165,30 @@ pub fn read_color(text: &str) -> Option<u32> {
         8 => Some(value),
         _ => None,
     }
+}
+
+fn readable_text(text: u32, background: u32) -> u32 {
+    if contrast(text, background) >= TEXT_CONTRAST { text } else { readable(text, background, NEW_TEXT_CONTRAST) }
+}
+
+fn readable(color: u32, background: u32, least: f32) -> u32 {
+    if contrast(color, background) >= least {
+        return color;
+    }
+    let end = if contrast(BLACK, background) > contrast(WHITE, background) { BLACK } else { WHITE };
+    let steps = (1..STEPS).map(|step| mix(color, end, f32::from(step) / f32::from(STEPS)));
+    steps.into_iter().find(|color| contrast(*color, background) >= least).unwrap_or(end)
+}
+
+fn visible_selection(selection: u32, background: u32, text: u32) -> u32 {
+    if contrast(over(selection, background), background) >= SELECTED_CONTRAST {
+        return selection;
+    }
+    text & !SOLID | (selection & SOLID).max(WEAKEST_SELECTION)
+}
+
+fn over(color: u32, background: u32) -> u32 {
+    mix(background, color, (color & SOLID) as f32 / SOLID as f32)
 }
 
 fn contrast(a: u32, b: u32) -> f32 {
@@ -201,15 +253,15 @@ pub fn tile((name, color): (&str, u32), size: f32) -> Div {
         .child(symbol(name).size(px(size * 0.56)).text_color(rgba(theme().icon(color))))
 }
 
-pub fn key(name: impl Into<SharedString>) -> Div {
-    key_box().child(name.into())
+pub fn key(name: impl Into<SharedString>, theme: Theme) -> Div {
+    key_box(theme).child(name.into())
 }
 
-pub fn key_icon(name: &str) -> Div {
-    key_box().child(symbol(name).size(px(11.)).text_color(rgba(theme().muted)))
+pub fn key_icon(name: &str, theme: Theme) -> Div {
+    key_box(theme).child(symbol(name).size(px(11.)).text_color(rgba(theme.muted)))
 }
 
-fn key_box() -> Div {
+fn key_box(theme: Theme) -> Div {
     div()
         .flex()
         .flex_shrink_0()
@@ -220,12 +272,18 @@ fn key_box() -> Div {
         .px_1()
         .rounded(px(6.))
         .border_1()
-        .border_color(rgba(theme().tone(0x33)))
+        .border_color(rgba(theme.tone(0x33)))
         .text_xs()
-        .text_color(rgba(theme().muted))
+        .text_color(rgba(theme.muted))
+}
+
+pub fn swatch(color: u32, size: f32, corner: f32) -> Div {
+    let swatch = div().flex_shrink_0().size(px(size)).rounded(px(corner)).bg(rgba(color));
+    swatch.border_1().border_color(rgba(theme().tone(0x33)))
 }
 
 pub fn switch(on: bool) -> Div {
+    let knob = readable(WHITE, theme().accent, SWITCH_CONTRAST);
     div()
         .flex()
         .flex_shrink_0()
@@ -236,7 +294,7 @@ pub fn switch(on: bool) -> Div {
         .rounded_full()
         .bg(rgba(if on { theme().accent } else { theme().tone(0x2e) }))
         .when(on, |switch| switch.justify_end())
-        .child(div().size(px(14.)).rounded_full().bg(rgba(0xffffffff)))
+        .child(div().size(px(14.)).rounded_full().bg(rgba(if on { knob } else { WHITE })))
 }
 
 #[cfg(test)]
@@ -261,6 +319,33 @@ mod tests {
             assert!(contrast(light.icon(color), light.tile().0) >= 3.5);
             assert_eq!(Theme::read(&Look::default()).unwrap().icon(color), color);
         }
+    }
+
+    #[test]
+    fn keeps_text_readable() {
+        let looks = |background: &str, text: &str, selection: &str| {
+            let look = Look { background: background.into(), text: text.into(), ..Look::default() };
+            Theme::read(&Look { selection: selection.into(), ..look }).unwrap()
+        };
+        for color in ["#000000", "#19191b", "#808080", "#ff5a50", "#3fd968", "#f5ecdc", "#ffffff"] {
+            for selection in ["#ffffff1a", "#00000014", "#4c9dff40", "#ffffff", "#000000", color] {
+                let theme = looks(color, color, selection);
+                let (row, menu) = (theme.on_selection(), theme.on_menu(true));
+                for theme in [theme, row, menu, theme.on_menu(false)] {
+                    assert!(contrast(theme.text, theme.background) >= 4.5, "{color} {selection}");
+                    assert!(contrast(theme.readable(RED), theme.background) >= 2.5, "{color} {selection}");
+                }
+                assert!(contrast(row.background, theme.background) >= 1.05, "{color} {selection}");
+            }
+        }
+    }
+
+    #[test]
+    fn leaves_readable_colors_alone() {
+        let theme = Theme::read(&Look::default()).unwrap();
+        let row = theme.on_selection();
+        assert_eq!((theme.text, theme.selected, theme.accent), (0xf2f2f2ff, 0xffffff1a, 0x4c9dffff));
+        assert_eq!((row.text, row.muted, theme.on_menu(true).readable(RED)), (theme.text, theme.muted, RED));
     }
 
     #[test]
