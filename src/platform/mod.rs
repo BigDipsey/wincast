@@ -27,6 +27,7 @@ mod processes;
 #[cfg(windows)]
 mod screens;
 mod script;
+mod sound;
 mod system_control;
 mod system_settings;
 mod thumbnail;
@@ -57,6 +58,7 @@ pub use previous_window::{paste, remember_window};
 pub use process::{Signal, claim_instance, show_error, wait_for_desktop};
 pub use processes::{Process, ProcessId, ProcessReader, end_processes};
 pub use script::{SCRIPT_ENDINGS, ScriptNews, start_script, stop_script};
+pub use sound::{SOUND_ENDINGS, play_sound, stop_sound};
 pub use system_control::{SystemAction, SystemControl, system_control};
 pub use system_settings::{SystemSettings, system_settings};
 pub use thumbnail::{Thumbnail, load_thumbnail};

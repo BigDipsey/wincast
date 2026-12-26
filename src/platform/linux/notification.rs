@@ -1,4 +1,5 @@
 use super::system::output_of;
+use crate::platform::notification::Ring;
 
 const CALL: [&str; 7] = [
     "call",
@@ -11,9 +12,13 @@ const CALL: [&str; 7] = [
 ];
 const ALARM: &str = "{'urgency': <byte 2>, 'sound-name': <'alarm-clock-elapsed'>}";
 
-pub fn show(title: &str, text: &str, is_alarm: bool) -> Result<(), String> {
+pub fn show(title: &str, text: &str, ring: Ring) -> Result<(), String> {
     let (title, text) = (quoted(title), quoted(text));
-    let (hints, time) = if is_alarm { (ALARM, "0") } else { ("{'urgency': <byte 1>}", "int32 -1") };
+    let (hints, time) = match ring {
+        Ring::No => ("{'urgency': <byte 1>}", "int32 -1"),
+        Ring::Silent => ("{'urgency': <byte 2>, 'suppress-sound': <true>}", "0"),
+        Ring::Loud => (ALARM, "0"),
+    };
     let message = ["'WinCast'", "0", "'wincast'", &title, &text, "[]", hints, time];
     output_of("gdbus", &[&CALL[..], &message].concat()).map(|_| ())
 }

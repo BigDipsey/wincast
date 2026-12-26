@@ -33,7 +33,7 @@ not signed.
 - System actions like volume, brightness, night light and screenshots, system settings and window management
 - See which program uses a port or your memory, and end it
 - Your own scripts as commands, with their output
-- Timers that ring even when WinCast is hidden
+- Timers that ring even when WinCast is hidden, with your own sound
 - System usage: CPU, memory, network, disks and the busiest programs
 - Developer tools: UUID, password, JSON, Base64, URL, JWT, hashes and timestamps
 - Your own hotkey for almost every item
@@ -93,6 +93,11 @@ of a script set its options:
 | `# @wincast.folder ~/shop` | the folder it runs in |
 
 The options of Raycast scripts, like `# @raycast.title`, work too.
+
+## Timer sound
+
+Run `Open Sounds Folder`, put a sound file into it and pick it in the settings under "Timer sound". The first 10 seconds play when a
+timer rings, and opening WinCast stops it. On Linux this needs `ffplay`, `mpv`, GStreamer or PipeWire.
 
 ## Theme
 

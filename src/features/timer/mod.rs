@@ -1,4 +1,5 @@
 mod clock;
+mod sound;
 mod wish;
 
 use std::rc::Rc;
@@ -24,10 +25,11 @@ const TICKS_TO_APPEAR: usize = 4;
 
 pub fn add(features: &mut Features, services: &Services) {
     let command = Command::page("Start Timer", ("timer", ORANGE), "wecker countdown alarm pomodoro eieruhr", NAME);
-    services.commands.borrow_mut().add(command.setting(SETTING).not_suggested());
+    services.commands.borrow_mut().add(command.setting(SETTING));
     let setting = Setting::switch("Launcher", SETTING, ("timer", ORANGE)).explain(HELP);
     services.setting_list.borrow_mut().add(setting);
-    let clock = Clock::load();
+    sound::add(features, services);
+    let clock = Clock::load(services.settings.clone());
     features.page(TimerPage { clock: clock.clone(), ticking: shared(None) });
     features.handler(Kind::NewTimer, NewTimerHandler(clock.clone()));
     features.handler(Kind::Timer, TimerHandler(clock.clone()));
@@ -84,7 +86,11 @@ impl Page for TimerPage {
         let wishes = if query.is_empty() { PRESETS.to_vec() } else { vec![query] };
         let new = wishes.into_iter().filter_map(new_row);
         let running = timers.iter().map(row);
-        if query.is_empty() { running.chain(new).collect() } else { new.chain(running).collect() }
+        if query.is_empty() {
+            running.chain(new).chain([sound::command_row()]).collect()
+        } else {
+            new.chain(running).collect()
+        }
     }
 
     fn leave(&self, _: &mut Context<Launcher>) {

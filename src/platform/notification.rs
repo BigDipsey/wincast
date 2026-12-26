@@ -1,11 +1,12 @@
 pub fn announce(title: &str, text: &str) {
-    if let Err(error) = show(title, text, false) {
+    if let Err(error) = show(title, text, Ring::No) {
         eprintln!("Could not show a notification: {error}");
     }
 }
 
-pub fn notify(title: &str, text: &str) {
-    if let Err(error) = show(title, text, true) {
+pub fn notify(title: &str, text: &str, has_sound: bool) {
+    let ring = if has_sound { Ring::Loud } else { Ring::Silent };
+    if let Err(error) = show(title, text, ring) {
         eprintln!("Could not show a notification: {error}");
         let message = format!("{title}\n\n{text}");
         std::thread::spawn(move || crate::platform::show_error(&message));
@@ -15,8 +16,15 @@ pub fn notify(title: &str, text: &str) {
 #[cfg(not(windows))]
 use crate::platform::linux::notification::show;
 
+#[derive(Clone, Copy, PartialEq)]
+pub enum Ring {
+    No,
+    Silent,
+    Loud,
+}
+
 #[cfg(windows)]
-fn show(title: &str, text: &str, is_alarm: bool) -> Result<(), String> {
+fn show(title: &str, text: &str, ring: Ring) -> Result<(), String> {
     use windows::Data::Xml::Dom::XmlDocument;
     use windows::UI::Notifications::{ToastNotification, ToastNotificationManager};
     use windows::core::HSTRING;
@@ -25,7 +33,7 @@ fn show(title: &str, text: &str, is_alarm: bool) -> Result<(), String> {
 
     let show = || {
         let content = XmlDocument::new()?;
-        content.LoadXml(&HSTRING::from(toast(title, text, is_alarm)))?;
+        content.LoadXml(&HSTRING::from(toast(title, text, ring)))?;
         let toast = ToastNotification::CreateToastNotification(&content)?;
         ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(ID))?.Show(&toast)
     };
@@ -51,17 +59,23 @@ fn register(id: &str) -> Result<(), String> {
 #[cfg(any(windows, test))]
 const ALARM: (&str, &str) = (
     "<toast scenario=\"alarm\">",
-    "<actions><action content=\"OK\" arguments=\"dismiss\" activationType=\"system\"/></actions>\
-     <audio src=\"ms-winsoundevent:Notification.Looping.Alarm\"/></toast>",
+    "<actions><action content=\"OK\" arguments=\"dismiss\" activationType=\"system\"/></actions>",
 );
 
 #[cfg(any(windows, test))]
-fn toast(title: &str, text: &str, is_alarm: bool) -> String {
+const SOUND: &str = "<audio src=\"ms-winsoundevent:Notification.Looping.Alarm\"/>";
+
+#[cfg(any(windows, test))]
+fn toast(title: &str, text: &str, ring: Ring) -> String {
     let safe = |text: &str| {
         let text: String = text.chars().filter(|letter| !letter.is_control()).collect();
         text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
     };
-    let (start, end) = if is_alarm { ALARM } else { ("<toast>", "</toast>") };
+    let (start, end) = match ring {
+        Ring::No => ("<toast>", "</toast>".to_string()),
+        Ring::Silent => (ALARM.0, format!("{}<audio silent=\"true\"/></toast>", ALARM.1)),
+        Ring::Loud => (ALARM.0, format!("{}{SOUND}</toast>", ALARM.1)),
+    };
     let (title, text) = (safe(title), safe(text));
     let content = format!("<text>{title}</text><text>{text}</text>");
     format!("{start}<visual><binding template=\"ToastGeneric\">{content}</binding></visual>{end}")
@@ -69,11 +83,12 @@ fn toast(title: &str, text: &str, is_alarm: bool) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::toast;
+    use super::{Ring, toast};
 
     #[test]
     fn keeps_names_out_of_the_markup() {
-        let toast = toast("Fish & <chips>", "Time is up", true);
+        let toast = toast("Fish & <chips>", "Time is up", Ring::Silent);
         assert!(toast.contains("<text>Fish &amp; &lt;chips&gt;</text><text>Time is up</text>"));
+        assert!(toast.ends_with("<audio silent=\"true\"/></toast>"));
     }
 }

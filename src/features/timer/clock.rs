@@ -3,10 +3,11 @@ use std::time::Duration;
 use chrono::{DateTime, Local};
 use gpui_kit::{Context, Task};
 
+use super::sound::chosen;
 use super::wish::{Wish, pretty_length};
 use crate::core::{Launcher, Shared, shared};
-use crate::platform::notify;
-use crate::storage::{Timer, load_timers, save_timers};
+use crate::platform::{notify, play_sound};
+use crate::storage::{Settings, Timer, load_timers, save_timers};
 
 const LONGEST_PAUSE: i64 = 10;
 const LATE: i64 = 60;
@@ -15,11 +16,12 @@ const LATE: i64 = 60;
 pub struct Clock {
     timers: Shared<Vec<Timer>>,
     waiting: Shared<Option<Task<()>>>,
+    settings: Shared<Settings>,
 }
 
 impl Clock {
-    pub fn load() -> Self {
-        Clock { timers: shared(load_timers()), waiting: shared(None) }
+    pub fn load(settings: Shared<Settings>) -> Self {
+        Clock { timers: shared(load_timers()), waiting: shared(None), settings }
     }
 
     pub fn timers(&self) -> Vec<Timer> {
@@ -55,9 +57,12 @@ impl Clock {
                     cx.background_executor().timer(Duration::from_secs(left.min(LONGEST_PAUSE) as u64)).await;
                 } else {
                     let news = clock.finish(Local::now().timestamp());
-                    cx.background_executor()
-                        .spawn(async move { news.iter().for_each(|(title, text)| notify(title, text)) })
-                        .await;
+                    let sound = chosen(&clock.settings.borrow());
+                    if let Some(sound) = &sound {
+                        play_sound(sound);
+                    }
+                    let show = move || news.iter().for_each(|(title, text)| notify(title, text, sound.is_none()));
+                    cx.background_executor().spawn(async move { show() }).await;
                 }
             }
         });
