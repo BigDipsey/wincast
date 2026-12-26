@@ -49,6 +49,10 @@ pub trait Page {
         self.name().to_string()
     }
 
+    fn setting(&self) -> Option<&'static str> {
+        None
+    }
+
     fn prefix(&self) -> Option<&'static str> {
         None
     }

@@ -132,6 +132,20 @@ impl Launcher {
         self.reveal = Reveal::No;
     }
 
+    pub fn refresh_current(&mut self, cx: &mut Context<Self>) {
+        let (selected, notice) = (self.current().map(|item| item.path.clone()), self.notice.take());
+        self.refresh_and_select(|row| Some(&row.path) == selected.as_ref(), cx);
+        self.notice = notice;
+    }
+
+    pub fn show_news(&mut self, page: &str, cx: &mut Context<Self>) -> bool {
+        let is_shown = self.page.name() == page && self.screen.is_none();
+        if is_shown && self.menu.is_none() && self.question.is_none() {
+            self.refresh_current(cx);
+        }
+        is_shown && cx.active_window().is_some()
+    }
+
     pub fn load_icons(&mut self, missing: Vec<PathBuf>, cx: &mut Context<Self>) {
         if missing.is_empty() {
             return;

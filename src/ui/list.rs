@@ -99,6 +99,7 @@ fn trailing(launcher: &Launcher, item: &Item, theme: Theme) -> Div {
     let field =
         |color: u32| div().h(px(22.)).px_2().flex().items_center().rounded(px(6.)).border_1().border_color(rgba(color));
     match item.trailing {
+        Trailing::Text => end.child(item.description.clone()),
         Trailing::Switch(on) => end.child(switch(on)),
         Trailing::Open => end.child(item.description.clone()).child(symbol("chevron-right").size(px(14.))),
         Trailing::Choice => end.child(item.description.clone()).child(symbol("chevrons-up-down").size(px(12.))),

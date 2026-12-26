@@ -17,8 +17,10 @@ mod level;
 mod linux;
 #[cfg(any(windows, test))]
 mod night_light;
+mod ports;
 mod previous_window;
 mod process;
+mod processes;
 #[cfg(windows)]
 mod screens;
 mod system_control;
@@ -43,8 +45,10 @@ pub use folders::{config_folder, user_folder};
 pub use hotkeys::{Hotkeys, LAUNCHER, pretty_keys, send_hotkeys};
 pub use icon_files::{IconFile, load_icons};
 pub use level::Level;
+pub use ports::{Port, open_ports};
 pub use previous_window::{paste, remember_window};
 pub use process::{Signal, claim_instance, show_error, wait_for_desktop};
+pub use processes::{Process, ProcessId, ProcessReader, end_processes};
 pub use system_control::{SystemAction, SystemControl, system_control};
 pub use system_settings::{SystemSettings, system_settings};
 pub use thumbnail::{Thumbnail, load_thumbnail};

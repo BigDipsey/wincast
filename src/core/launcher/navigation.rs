@@ -80,8 +80,11 @@ impl Launcher {
         }
         if self.is_at_start() {
             let text = self.query(cx);
-            let found =
-                self.features.pages.iter().find_map(|page| Some((page.clone(), text.strip_prefix(page.prefix()?)?)));
+            let is_on = |page: &Rc<dyn Page>| {
+                page.setting().is_none_or(|setting| self.services.settings.borrow().is_on(setting))
+            };
+            let mut pages = self.features.pages.iter().filter(|page| is_on(page));
+            let found = pages.find_map(|page| Some((page.clone(), text.strip_prefix(page.prefix()?)?)));
             if let Some((page, rest)) = found {
                 return self.go_to_page(page, rest.to_string(), window, cx);
             }

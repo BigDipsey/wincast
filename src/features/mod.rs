@@ -11,6 +11,7 @@ mod home;
 mod hotkeys;
 mod library;
 mod look;
+mod processes;
 mod quicklinks;
 mod quit;
 mod settings;
@@ -42,6 +43,7 @@ pub fn all(services: &Services) -> Features {
     system::add(&mut features, services);
     system_settings::add(&mut features, services);
     window_management::add(&mut features, services);
+    processes::add(&mut features, services);
     quicklinks::add(&mut features, services);
     snippets::add(&mut features, services);
     favorites::add(&mut features, services);

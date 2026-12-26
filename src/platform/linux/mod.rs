@@ -7,6 +7,7 @@ pub mod icon_theme;
 pub mod instance;
 pub mod night_light;
 pub mod paste;
+pub mod ports;
 pub mod screens;
 pub mod screenshot;
 pub mod settings;

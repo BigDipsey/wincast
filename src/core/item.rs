@@ -19,6 +19,8 @@ pub enum Kind {
     System,
     Page,
     Window,
+    Process,
+    Port,
     Setting,
     Look,
     Hotkey,
@@ -46,6 +48,8 @@ impl Kind {
             Kind::System => ("System Actions", "System Action", ("settings", GRAY)),
             Kind::Page => ("System Settings", "System Setting", ("settings", GRAY)),
             Kind::Window => ("Window Management", "Window", ("app-window", CYAN)),
+            Kind::Process => ("Processes", "Process", ("activity", GREEN)),
+            Kind::Port => ("Open Ports", "Port", ("network", CYAN)),
             Kind::Setting => ("Settings", "", ("settings", GRAY)),
             Kind::Look => ("Appearance", "", ("palette", PINK)),
             Kind::Hotkey => ("Hotkeys", "", ("keyboard", GRAY)),
@@ -57,6 +61,7 @@ impl Kind {
 #[derive(Clone, Copy, PartialEq)]
 pub enum Trailing {
     Label,
+    Text,
     Switch(bool),
     Choice,
     Open,
