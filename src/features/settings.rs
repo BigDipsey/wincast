@@ -9,12 +9,13 @@ use crate::ui::theme::*;
 
 const NAME: &str = "WinCast Settings";
 const PAGE: &str = "Settings";
+pub const SHORTCUT: &[&str] = &["Ctrl", ","];
 const ESCAPE: &str = "Go back leaves one step at a time, Close hides WinCast right away. Backspace in an empty search \
                       always goes back one step.";
 
 pub fn add(features: &mut Features, services: &Services) {
     let command = Command::page(NAME, ("settings", GRAY), "einstellungen hotkeys preferences", PAGE);
-    services.commands.borrow_mut().add(command);
+    services.commands.borrow_mut().add(command.shortcut(SHORTCUT));
     features.page(SettingsPage(services.setting_list.clone()));
     features.app_actions(OpenSettings);
     features.handler(Kind::Setting, SettingHandler(services.setting_list.clone()));
@@ -35,7 +36,9 @@ struct OpenSettings;
 
 impl ActionProvider for OpenSettings {
     fn actions(&self, _: Option<&Item>) -> Vec<Action> {
-        vec![Action::new(NAME, "settings", |launcher, window, cx| launcher.go_to(PAGE, String::new(), window, cx))]
+        let open =
+            Action::new(NAME, "settings", |launcher, window, cx| launcher.go_to(PAGE, String::new(), window, cx));
+        vec![open.shortcut(SHORTCUT)]
     }
 }
 

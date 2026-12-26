@@ -14,6 +14,7 @@ pub struct Action {
     pub name: &'static str,
     pub icon: &'static str,
     pub is_destructive: bool,
+    pub shortcut: &'static [&'static str],
     pub run: RunAction,
 }
 
@@ -23,11 +24,16 @@ impl Action {
         icon: &'static str,
         run: impl Fn(&mut Launcher, &mut Window, &mut Context<Launcher>) + 'static,
     ) -> Self {
-        Action { name, icon, is_destructive: false, run: Rc::new(run) }
+        Action { name, icon, is_destructive: false, shortcut: &[], run: Rc::new(run) }
     }
 
     pub fn destructive(mut self) -> Self {
         self.is_destructive = true;
+        self.shortcut(&["Ctrl", "Del"])
+    }
+
+    pub fn shortcut(mut self, keys: &'static [&'static str]) -> Self {
+        self.shortcut = keys;
         self
     }
 

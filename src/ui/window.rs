@@ -40,6 +40,7 @@ impl Render for Launcher {
             .child(footer::fade(list_width))
             .children(self.screen.is_none().then(|| footer::menu_button(cx)))
             .children(footer::status(self))
+            .children(footer::start_hint(self, cx))
             .children(footer::bar(self, cx))
             .children(self.menu.map(|highlighted| menu::menu(self, highlighted, cx)))
             .children(self.question.as_ref().map(|question| question::question(self, question, cx)))
@@ -61,15 +62,16 @@ fn slim_bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> AnyElement {
         .h(px(SLIM))
         .overflow_hidden()
         .flex()
-        .flex_col()
-        .justify_center()
+        .items_center()
+        .pr(px(SLIM / 3.))
         .rounded(px(theme().corner.min(SLIM / 2.)))
         .bg(rgba(theme().background))
         .text_color(rgba(theme().text))
         .border(px(theme().border))
         .border_color(rgba(theme().line))
         .occlude()
-        .child(header::header(launcher, cx));
+        .child(header::header(launcher, cx).flex_1().min_w_0())
+        .child(footer::settings_hint(cx));
     let space = div().id("space").size_full().flex().flex_col().py(px((HEADER - SLIM) / 2.));
     let space = space.when(theme().is_above, |space| space.justify_end());
     let space = space.on_click(cx.listener(|launcher, _, window, _| launcher.hide(window)));

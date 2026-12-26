@@ -122,7 +122,10 @@ fn trailing(launcher: &Launcher, item: &Item, theme: Theme) -> Div {
         }
         Trailing::Keys => end.children(keys(&item.description, theme)),
         Trailing::Label => {
-            end.children(hotkey(launcher, item, theme)).child(div().ml_1().child(item.kind.info().label))
+            let shortcut = item.shortcut.iter().map(|name| key(*name, theme));
+            end.children(hotkey(launcher, item, theme))
+                .children(shortcut)
+                .child(div().ml_1().child(item.kind.info().label))
         }
     }
 }

@@ -2,6 +2,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::core::{Launcher, Layout, Menu};
+use crate::features::SETTINGS_SHORTCUT;
 use crate::ui::theme::*;
 
 const PILL: f32 = 36.;
@@ -46,16 +47,30 @@ pub fn menu_button(cx: &mut Context<Launcher>) -> Stateful<Div> {
         .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(Menu::App, cx)))
 }
 
+pub fn settings_hint(cx: &mut Context<Launcher>) -> Stateful<Div> {
+    let keys = SETTINGS_SHORTCUT.iter().map(|name| key(*name, theme()));
+    let hint = div().id("settings").flex().flex_shrink_0().items_center().gap_1().text_xs();
+    hint.text_color(rgba(theme().muted))
+        .child(div().mr_1().child("Settings"))
+        .children(keys)
+        .on_click(cx.listener(|launcher, _, window, cx| launcher.go_to("Settings", String::new(), window, cx)))
+}
+
+pub fn start_hint(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
+    let is_free = launcher.is_at_start() && launcher.query(cx).is_empty() && launcher.notice.is_none();
+    is_free.then(|| beside_menu().child(settings_hint(cx)))
+}
+
+fn beside_menu() -> Div {
+    let place = at_bar(div().absolute(), 8.).left(px(side(8., PILL / 2., 8. + PILL / 2.) + 46.));
+    place.h(px(PILL)).flex().items_center()
+}
+
 pub fn status(launcher: &Launcher) -> Option<Div> {
     let is_grid = launcher.page.layout() == Layout::Grid;
     let name = launcher.current().filter(|_| is_grid).map(|item| item.description.clone());
     let text = div().max_w(px(400.)).truncate().child(launcher.notice.clone().or(name)?);
-    let place = at_bar(div().absolute(), 8.)
-        .left(px(side(8., PILL / 2., 8. + PILL / 2.) + 46.))
-        .h(px(PILL))
-        .flex()
-        .items_center();
-    Some(place.text_xs().text_color(rgba(theme().muted)).child(text))
+    Some(beside_menu().text_xs().text_color(rgba(theme().muted)).child(text))
 }
 
 pub fn fade(width: f32) -> Div {

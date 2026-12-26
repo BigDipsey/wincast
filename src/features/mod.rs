@@ -31,6 +31,7 @@ mod window_management;
 
 use crate::core::{Features, Services};
 
+pub use settings::SHORTCUT as SETTINGS_SHORTCUT;
 pub use setup::NAME as SETUP;
 
 pub fn all(services: &Services) -> Features {

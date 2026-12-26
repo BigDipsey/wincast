@@ -36,6 +36,11 @@ impl Command {
         self
     }
 
+    pub fn shortcut(mut self, keys: &'static [&'static str]) -> Self {
+        self.item.shortcut = keys;
+        self
+    }
+
     pub fn fallback(mut self) -> Self {
         self.is_fallback = true;
         self
