@@ -57,7 +57,7 @@ pub trait SuggestionSource {
 
 pub fn encode(text: &str) -> String {
     let encoded = text.bytes().map(|byte| match byte {
-        byte if byte.is_ascii_alphanumeric() => (byte as char).to_string(),
+        byte if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) => (byte as char).to_string(),
         byte => format!("%{byte:02X}"),
     });
     encoded.collect()
@@ -233,6 +233,6 @@ mod tests {
 
     #[test]
     fn makes_text_safe_for_links() {
-        assert_eq!(super::encode("c++ & d"), "c%2B%2B%20%26%20d");
+        assert_eq!(super::encode("c++ & d-e"), "c%2B%2B%20%26%20d-e");
     }
 }

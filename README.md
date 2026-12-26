@@ -33,6 +33,7 @@ not signed.
 - System actions like volume, brightness, night light and screenshots, system settings and window management
 - See which program uses a port or your memory, and end it
 - Timers that ring even when WinCast is hidden
+- Developer tools: UUID, password, JSON, Base64, URL, JWT, hashes and timestamps
 - Your own hotkey for almost every item
 - Your own colors, corners, size and position
 
@@ -67,6 +68,8 @@ The screenshots show the Linux version. It looks the same on Windows, except for
 | `port 3000` | show what uses the port, `Enter` ends it |
 | `kill node` | show running programs, `Enter` ends one |
 | `timer 10m pizza`, `timer 15:30 call` | start a timer |
+| `uuid`, `password 24`, `sha256 hello`, `base64 hello`, `timestamp 1700000000` | copy the result with `Enter` |
+| `dev` + `Space` | all developer tools, used on what you copied |
 
 ## Theme
 

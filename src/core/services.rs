@@ -19,6 +19,7 @@ pub struct Services {
     pub commands: Shared<CommandList>,
     pub hotkeys: Shared<Hotkeys>,
     pub setting_list: Shared<SettingList>,
+    pub secret: Shared<String>,
 }
 
 impl Services {
@@ -31,6 +32,7 @@ impl Services {
             catalog: shared(Catalog::default()),
             commands: shared(CommandList::default()),
             hotkeys: shared(Hotkeys::load()),
+            secret: shared(String::new()),
         }
     }
 }

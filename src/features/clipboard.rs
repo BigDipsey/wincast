@@ -87,7 +87,8 @@ fn watch(history: Shared<History>, cx: &mut Context<Launcher>) {
             looks -= 1;
             let read = launcher.update(cx, |launcher, cx| {
                 let is_on = launcher.services.settings.borrow().is_on(SETTING);
-                cx.read_from_clipboard().filter(|_| is_on).and_then(|copied| copied.text())
+                let text = cx.read_from_clipboard().filter(|_| is_on).and_then(|copied| copied.text());
+                text.filter(|text| *text != *launcher.services.secret.borrow())
             });
             match read {
                 Ok(Some(text)) => history.borrow_mut().add(text),
