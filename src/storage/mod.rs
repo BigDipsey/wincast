@@ -1,3 +1,5 @@
+#[cfg(not(windows))]
+mod desktop_key;
 mod entries;
 mod files;
 mod hotkeys;
@@ -5,6 +7,8 @@ mod look;
 mod settings;
 mod usage;
 
+#[cfg(not(windows))]
+pub use desktop_key::{forget_desktop_key, load_desktop_key, save_desktop_key};
 pub use entries::{Entry, EntryList};
 pub use files::folder;
 pub use hotkeys::{load_hotkeys, save_hotkeys};

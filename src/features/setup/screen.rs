@@ -130,7 +130,8 @@ impl Setup {
         let services = &self.0.services;
         let is_selected = at == self.0.selected.get();
         let theme = if is_selected { theme().on_selection() } else { theme() };
-        let line = row(item.icon(services), item.name(), is_selected, theme).id(("row", at));
+        let line =
+            row(item.icon(services), item.name(), item.explanation(services), is_selected, theme).id(("row", at));
         let current = item.value(services);
         let step = |id: &'static str, icon: &'static str, is_forward: bool| {
             let setup = self.clone();

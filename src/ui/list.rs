@@ -67,14 +67,16 @@ fn row(launcher: &Launcher, index: usize, item: &Item, is_narrow: bool, cx: &mut
         .gap_2()
         .child(div().min_w_0().truncate().child(item.name.clone()))
         .when(!is_narrow, |name| name.child(subtitle.child(item.subtitle.clone())));
+    let name = if item.explanation.is_empty() { name } else { explained(name, item.explanation, theme) };
     div()
         .id(index)
         .flex()
         .flex_shrink_0()
         .items_center()
         .gap(px(10.))
-        .h(px(38.))
+        .min_h(px(38.))
         .px(px(10.))
+        .when(!item.explanation.is_empty(), |row| row.py(px(8.)))
         .rounded(px(10.))
         .text_sm()
         .text_color(rgba(theme.text))

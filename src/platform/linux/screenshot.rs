@@ -4,7 +4,7 @@ use ashpd::desktop::ResponseError;
 use ashpd::desktop::screenshot::Screenshot;
 
 use super::apps::is_installed;
-use super::system::{is_desktop, output_of};
+use super::system::{is_desktop, is_wayland, output_of};
 use crate::platform::user_folder;
 
 const TOOLS: [(&str, &[&str], &[&str]); 4] = [
@@ -16,10 +16,9 @@ const TOOLS: [(&str, &[&str], &[&str]); 4] = [
 const CANCELLED: [&str; 2] = ["cancel", "abort"];
 
 pub fn capture(only_area: bool) -> Result<(), String> {
-    let is_wayland = std::env::var_os("WAYLAND_DISPLAY").is_some_and(|display| !display.is_empty());
     let result = if is_desktop("KDE") && is_installed("spectacle") {
         output_of("spectacle", &["--background", if only_area { "--region" } else { "--fullscreen" }]).map(|_| ())
-    } else if !is_wayland {
+    } else if !is_wayland() {
         with_x11_tool(only_area)
     } else if is_installed("grim") && !is_desktop("GNOME") {
         with_grim(only_area)

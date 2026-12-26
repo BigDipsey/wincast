@@ -5,7 +5,7 @@ use x11rb::connection::Connection;
 use x11rb::protocol::xproto::{ConnectionExt as _, KEY_PRESS_EVENT, KEY_RELEASE_EVENT, Keycode};
 use x11rb::protocol::xtest::ConnectionExt as _;
 
-use super::system::output_of;
+use super::system::{is_wayland, output_of};
 use super::x11::{Desktop, desktop};
 
 const CONTROL: u32 = 0xffe3;
@@ -47,8 +47,7 @@ pub fn previous_window() -> Option<u32> {
 pub fn paste() {
     std::thread::spawn(|| {
         std::thread::sleep(PAUSE);
-        let is_wayland = std::env::var_os("WAYLAND_DISPLAY").is_some_and(|display| !display.is_empty());
-        if is_wayland && output_of("wtype", &WAYLAND_PASTE).is_ok() {
+        if is_wayland() && output_of("wtype", &WAYLAND_PASTE).is_ok() {
             return;
         }
         let Some(desktop) = desktop() else { return };

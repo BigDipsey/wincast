@@ -1,10 +1,10 @@
 #[derive(Clone, Copy, Default)]
-struct Tap {
+pub struct Tap {
     is_alone: bool,
 }
 
 impl Tap {
-    fn down(self, is_win_key: bool, is_repeated: bool, has_modifier: bool) -> Self {
+    pub fn down(self, is_win_key: bool, is_repeated: bool, has_modifier: bool) -> Self {
         match (is_win_key, is_repeated) {
             (true, true) => self,
             (true, false) => Tap { is_alone: !has_modifier },
@@ -12,7 +12,7 @@ impl Tap {
         }
     }
 
-    fn is_done(self, is_win_key: bool) -> bool {
+    pub fn is_done(self, is_win_key: bool) -> bool {
         is_win_key && self.is_alone
     }
 }
@@ -44,6 +44,10 @@ mod windows {
 
     pub fn send_win_key(signals: Sender<Signal>) {
         let _ = SIGNALS.set(signals);
+    }
+
+    pub fn win_key_help() -> &'static str {
+        "Press the key on its own to open WinCast instead of the Start menu. Shortcuts like Win+E still work."
     }
 
     pub fn set_win_key(on: bool) -> Result<(), String> {
@@ -117,6 +121,8 @@ mod windows {
     }
 }
 
+#[cfg(not(windows))]
+pub use crate::platform::linux::super_key::*;
 #[cfg(windows)]
 pub use windows::*;
 

@@ -28,7 +28,6 @@ mod variables;
 #[cfg(windows)]
 mod volume;
 mod walk;
-#[cfg(any(windows, test))]
 mod win_key;
 mod window;
 mod window_control;
@@ -51,8 +50,7 @@ pub use system_settings::{SystemSettings, system_settings};
 pub use thumbnail::{Thumbnail, load_thumbnail};
 pub use variables::user_variable;
 pub use walk::walk;
-#[cfg(windows)]
-pub use win_key::set_win_key;
+pub use win_key::{set_win_key, win_key_help};
 pub use window::{application, hide_window, is_focused, prepare_window, show_window, window_decorations, window_kind};
 pub use window_control::{WindowAction, WindowControl, window_control};
 pub use window_layout::Placement;

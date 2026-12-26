@@ -17,6 +17,7 @@ use duckduckgo::DuckDuckGo;
 
 const NAME: &str = "Web";
 const SUGGESTIONS: &str = "Web suggestions";
+const SUGGESTIONS_HELP: &str = "Sends what you type in the web search to DuckDuckGo while you type.";
 const MOST_SUGGESTIONS: usize = 5;
 const SHORT_PAUSE: Duration = Duration::from_millis(120);
 const LONG_PAUSE: Duration = Duration::from_millis(280);
@@ -24,7 +25,10 @@ const LONG_PAUSE: Duration = Duration::from_millis(280);
 pub fn add(features: &mut Features, services: &Services) {
     let command = Command::page("Search the Web", ("globe", BLUE), "google brave internet", NAME);
     services.commands.borrow_mut().add(command.fallback());
-    services.setting_list.borrow_mut().add(Setting::switch("Launcher", SUGGESTIONS, ("globe", BLUE)));
+    services
+        .setting_list
+        .borrow_mut()
+        .add(Setting::switch("Launcher", SUGGESTIONS, ("globe", BLUE)).explain(SUGGESTIONS_HELP));
     features.page(WebPage {
         engine: Rc::new(Brave),
         suggestions: Rc::new(DuckDuckGo),

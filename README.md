@@ -55,7 +55,7 @@ The screenshots show the Linux version. It looks the same on Windows, except for
 | Key | What it does |
 | --- | --- |
 | `Alt+Space` | open or close WinCast |
-| `Win` | the same on Windows, when "Open with the Windows key" is on in the settings |
+| `Win` or `Super` | the same, when "Open with the Windows key" (on Linux "Super key") is on in the settings |
 | `Enter` | run the selected item |
 | name + ` -a` | start an app, a file or any program like `cmd` as administrator |
 | `Ctrl+K` | show all actions |
@@ -108,6 +108,9 @@ Web results need a key in `BRAVE_API_KEY`. Set it with `setx` on Windows or in `
 - `Ctrl+Alt+Space` opens WinCast when `Alt+Space` is already taken by the desktop.
 - On Wayland, WinCast can't register global hotkeys. Add a shortcut in the settings of your desktop that runs `wincast`: a second
   start opens or closes the running one. WinCast needs XWayland there.
+- The Super key on its own opens WinCast on X11 when you turn it on in the settings. On GNOME and Xfce, WinCast takes the key from the
+  menu of the desktop and gives it back when you turn the setting off or quit WinCast. On other desktops, remove the key from the menu
+  yourself. Wayland doesn't allow it.
 - On Wayland, window management and switching only reach X11 apps, and pasting needs `wtype` and a desktop that supports it.
 - These programs are used when they are installed: `ffmpeg` and `pdftoppm` for previews, `playerctl` for media, `wpctl` or
   `pactl` for the volume, `ddcutil` for the brightness of external displays and `pkexec` for administrator rights.

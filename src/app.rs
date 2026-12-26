@@ -25,6 +25,11 @@ pub fn run(is_hidden: bool, wants_setup: bool, signals: Receiver<Signal>) {
         }
         let opening = open_window(is_hidden, cx);
         watch(opening, wants_setup, signals, cx);
+        cx.on_app_quit(|_| {
+            let _ = platform::set_win_key(false);
+            async {}
+        })
+        .detach();
     });
 }
 

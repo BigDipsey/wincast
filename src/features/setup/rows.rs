@@ -3,7 +3,7 @@ use gpui_kit::*;
 
 use crate::core::{Icon, Launcher, Services, Setting, Trailing};
 use crate::features::look::{LookOption, apply};
-use crate::ui::theme::{PINK, Theme, look, read_color, swatch, switch, symbol, tile};
+use crate::ui::theme::{PINK, Theme, explained, look, read_color, swatch, switch, symbol, tile};
 
 pub enum Row {
     Look(&'static LookOption),
@@ -38,6 +38,13 @@ impl Row {
         }
     }
 
+    pub fn explanation(&self, services: &Services) -> &'static str {
+        match self {
+            Row::Look(_) => "",
+            Row::Setting(setting) => setting.row(&services.settings.borrow()).explanation,
+        }
+    }
+
     pub fn value(&self, services: &Services) -> Value {
         match self {
             Row::Look(option) => {
@@ -61,21 +68,24 @@ pub enum Value {
     Choice(String, Option<u32>),
 }
 
-pub fn row(icon: Icon, name: &'static str, is_selected: bool, theme: Theme) -> Div {
+pub fn row(icon: Icon, name: &'static str, explanation: &'static str, is_selected: bool, theme: Theme) -> Div {
+    let name = div().flex_1().min_w_0().truncate().child(name);
+    let name = if explanation.is_empty() { name } else { explained(name, explanation, theme) };
     div()
         .flex()
         .flex_shrink_0()
         .items_center()
         .gap(px(10.))
-        .h(px(40.))
+        .min_h(px(40.))
         .px(px(10.))
+        .when(!explanation.is_empty(), |row| row.py(px(8.)))
         .rounded(px(10.))
         .text_sm()
         .text_color(rgba(theme.text))
         .when(is_selected, |row| row.bg(rgba(theme.selected)))
         .when(!is_selected, |row| row.hover(|row| row.bg(rgba(theme.hover))))
         .child(tile(icon, 26.))
-        .child(div().flex_1().min_w_0().truncate().child(name))
+        .child(name)
 }
 
 pub fn value(value: Value, theme: Theme) -> Div {

@@ -277,6 +277,11 @@ fn key_box(theme: Theme) -> Div {
         .text_color(rgba(theme.muted))
 }
 
+pub fn explained(name: Div, explanation: &'static str, theme: Theme) -> Div {
+    let explanation = div().text_xs().text_color(rgba(theme.muted)).child(explanation);
+    div().flex_1().min_w_0().flex().flex_col().gap(px(2.)).child(name).child(explanation)
+}
+
 pub fn swatch(color: u32, size: f32, corner: f32) -> Div {
     let swatch = div().flex_shrink_0().size(px(size)).rounded(px(corner)).bg(rgba(color));
     swatch.border_1().border_color(rgba(theme().tone(0x33)))

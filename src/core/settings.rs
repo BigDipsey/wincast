@@ -24,13 +24,14 @@ pub struct Setting {
     pub section: &'static str,
     pub name: &'static str,
     icon: Icon,
+    explanation: &'static str,
     behavior: Behavior,
 }
 
 impl Setting {
     pub fn choice(section: &'static str, name: &'static str, icon: Icon, choices: &[&'static str]) -> Self {
         let behavior = Behavior::Choice { choices: choices.to_vec(), default: choices[0], changed: None };
-        Setting { section, name, icon, behavior }
+        Self::new(section, name, icon, behavior)
     }
 
     pub fn switch(section: &'static str, name: &'static str, icon: Icon) -> Self {
@@ -43,11 +44,20 @@ impl Setting {
         icon: Icon,
         run: impl Fn(&mut Launcher, &mut Context<Launcher>) -> Result<Option<String>, String> + 'static,
     ) -> Self {
-        Setting { section, name, icon, behavior: Behavior::Action(Rc::new(run)) }
+        Self::new(section, name, icon, Behavior::Action(Rc::new(run)))
     }
 
     pub fn page(section: &'static str, name: &'static str, icon: Icon, value: impl Fn() -> String + 'static) -> Self {
-        Setting { section, name, icon, behavior: Behavior::Page(Rc::new(value)) }
+        Self::new(section, name, icon, Behavior::Page(Rc::new(value)))
+    }
+
+    fn new(section: &'static str, name: &'static str, icon: Icon, behavior: Behavior) -> Self {
+        Setting { section, name, icon, explanation: "", behavior }
+    }
+
+    pub fn explain(mut self, explanation: &'static str) -> Self {
+        self.explanation = explanation;
+        self
     }
 
     pub fn is_page(&self) -> bool {
@@ -104,6 +114,7 @@ impl Setting {
         let mut row = Item::new(Kind::Setting, self.name, "");
         row.section = self.section;
         row.icon = self.icon;
+        row.explanation = self.explanation;
         row.trailing = match &self.behavior {
             Behavior::Action(_) => Trailing::Open,
             Behavior::Page(value) => {

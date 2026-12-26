@@ -20,7 +20,7 @@ ureq = { version = "3", features = ["json"] }
 [target.'cfg(target_os = "linux")'.dependencies]
 ashpd = { version = "0.13", default-features = false, features = ["async-io", "screenshot"] }
 libc = "0.2"
-x11rb = { version = "0.13", features = ["randr", "xfixes", "xtest"] }
+x11rb = { version = "0.13", features = ["randr", "xfixes", "xinput", "xtest"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = [

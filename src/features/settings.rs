@@ -9,6 +9,8 @@ use crate::ui::theme::*;
 
 const NAME: &str = "WinCast Settings";
 const PAGE: &str = "Settings";
+const ESCAPE: &str = "Go back leaves one step at a time, Close hides WinCast right away. Backspace in an empty search \
+                      always goes back one step.";
 
 pub fn add(features: &mut Features, services: &Services) {
     let command = Command::page(NAME, ("settings", GRAY), "einstellungen hotkeys preferences", PAGE);
@@ -18,7 +20,8 @@ pub fn add(features: &mut Features, services: &Services) {
     features.handler(Kind::Setting, SettingHandler(services.setting_list.clone()));
 
     let mut settings = services.setting_list.borrow_mut();
-    settings.add(Setting::choice("General", "Escape key", ("undo-2", GRAY), &["Go back", "Close"]));
+    let escape = Setting::choice("General", "Escape key", ("undo-2", GRAY), &["Go back", "Close"]);
+    settings.add(escape.explain(ESCAPE));
     settings.add(Setting::action("General", "Reset learned ranking", ("rotate-ccw", ORANGE), |launcher, _| {
         launcher.services.usage.borrow_mut().clear();
         Ok(Some("Ranking reset".to_string()))

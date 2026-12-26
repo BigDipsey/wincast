@@ -9,13 +9,14 @@ use crate::ui::theme::*;
 
 const SETTING: &str = "Search applications";
 const SWITCH: &str = "Switch to open apps";
+const SWITCH_HELP: &str = "Shows the window of an app that already runs instead of starting it again.";
 
 pub fn add(features: &mut Features, services: &Services) {
     let apps = shared(Vec::new());
     services.catalog.borrow_mut().add(AppSource(apps.clone()));
     let mut settings = services.setting_list.borrow_mut();
     settings.add(Setting::switch("Launcher", SETTING, ("layout-grid", BLUE)));
-    settings.add(Setting::switch("Launcher", SWITCH, ("app-window", BLUE)));
+    settings.add(Setting::switch("Launcher", SWITCH, ("app-window", BLUE)).explain(SWITCH_HELP));
     features.handler(Kind::App, AppHandler { switcher: app_switcher() });
     features.on_start(move |_, cx| load(apps, cx));
 }
