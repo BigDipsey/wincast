@@ -99,6 +99,11 @@ The options of Raycast scripts, like `# @raycast.title`, work too.
 Run `Open Sounds Folder`, put a sound file into it and pick it in the settings under "Timer sound". The first 10 seconds play when a
 timer rings, and opening WinCast stops it. On Linux this needs `ffplay`, `mpv`, GStreamer or PipeWire.
 
+## Start page
+
+"Start page" in the settings decides what you see before you type: favorites and suggestions, only your favorites, or just a slim
+search bar.
+
 ## Theme
 
 Open the settings with `Ctrl+,` and look for "Appearance". Pick one of six themes or change colors, transparency, border, corners,

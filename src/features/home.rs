@@ -1,9 +1,19 @@
 use gpui_kit::Context;
 
-use crate::core::{Command, FALLBACK, Features, Item, Launcher, Page, Ranking, Services};
+use crate::core::{Command, FALLBACK, Features, Item, Launcher, Page, Ranking, Services, Setting};
 use crate::features::favorites::Favorites;
+use crate::ui::theme::BLUE;
+
+const START: &str = "Start page";
+const SUGGESTIONS: &str = "Suggestions";
+const FAVORITES: &str = "Favorites";
+const BAR: &str = "Slim bar";
+const HELP: &str =
+    "What you see before you type: favorites and suggestions, only your favorites, or just a slim search bar.";
 
 pub fn add(features: &mut Features, services: &Services) {
+    let start = Setting::choice("General", START, ("panel-top", BLUE), &[SUGGESTIONS, FAVORITES, BAR]);
+    services.setting_list.borrow_mut().add(start.explain(HELP));
     features.page(HomePage { favorites: Favorites::new(services), services: services.clone() });
 }
 
@@ -28,7 +38,16 @@ impl Page for HomePage {
 
 impl HomePage {
     fn start(&self) -> Vec<Item> {
+        let settings = self.services.settings.clone();
+        let choice = settings.borrow().get(START, SUGGESTIONS).to_string();
+        if choice == BAR {
+            return Vec::new();
+        }
         let mut rows = self.favorites.items();
+        rows.retain(|item| settings.borrow().allows(item));
+        if choice == FAVORITES {
+            return rows;
+        }
         let suggestions = self.commands("Suggestions", |command| command.is_suggested);
         rows.extend(suggestions.into_iter().filter(|item| !self.favorites.contains(item)));
         rows

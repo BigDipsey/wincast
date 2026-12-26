@@ -7,6 +7,8 @@ use crate::ui::theme::*;
 use crate::ui::{footer, grid, header, list, menu, preview, question};
 
 const BAR: f32 = 48.;
+const HEADER: f32 = 56.;
+const SLIM: f32 = 46.;
 const LIST_WIDTH: f32 = 290.;
 
 actions!(wincast, [ToggleActions, OpenSettings]);
@@ -17,6 +19,9 @@ pub fn key_bindings() -> Vec<KeyBinding> {
 
 impl Render for Launcher {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.is_slim(cx) {
+            return slim_bar(self, cx);
+        }
         let (body, list_width) = body(self, cx);
         let frame = div().relative().size_full().flex().overflow_hidden().rounded(px(theme().corner));
         let frame = frame
@@ -38,7 +43,37 @@ impl Render for Launcher {
             .children(footer::bar(self, cx))
             .children(self.menu.map(|highlighted| menu::menu(self, highlighted, cx)))
             .children(self.question.as_ref().map(|question| question::question(self, question, cx)))
+            .into_any_element()
     }
+}
+
+impl Launcher {
+    fn is_slim(&self, cx: &App) -> bool {
+        let has_popup = self.menu.is_some() || self.question.is_some() || self.notice.is_some();
+        self.is_at_start() && self.results.is_empty() && self.query(cx).is_empty() && !has_popup
+    }
+}
+
+fn slim_bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> AnyElement {
+    let bar = div()
+        .id("slim")
+        .w_full()
+        .h(px(SLIM))
+        .overflow_hidden()
+        .flex()
+        .flex_col()
+        .justify_center()
+        .rounded(px(theme().corner.min(SLIM / 2.)))
+        .bg(rgba(theme().background))
+        .text_color(rgba(theme().text))
+        .border(px(theme().border))
+        .border_color(rgba(theme().line))
+        .occlude()
+        .child(header::header(launcher, cx));
+    let space = div().id("space").size_full().flex().flex_col().py(px((HEADER - SLIM) / 2.));
+    let space = space.when(theme().is_above, |space| space.justify_end());
+    let space = space.on_click(cx.listener(|launcher, _, window, _| launcher.hide(window)));
+    with_keys(div().size_full(), cx).child(space.child(bar)).into_any_element()
 }
 
 fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> (Div, f32) {
