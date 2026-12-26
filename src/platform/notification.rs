@@ -1,5 +1,11 @@
+pub fn announce(title: &str, text: &str) {
+    if let Err(error) = show(title, text, false) {
+        eprintln!("Could not show a notification: {error}");
+    }
+}
+
 pub fn notify(title: &str, text: &str) {
-    if let Err(error) = show(title, text) {
+    if let Err(error) = show(title, text, true) {
         eprintln!("Could not show a notification: {error}");
         let message = format!("{title}\n\n{text}");
         std::thread::spawn(move || crate::platform::show_error(&message));
@@ -10,7 +16,7 @@ pub fn notify(title: &str, text: &str) {
 use crate::platform::linux::notification::show;
 
 #[cfg(windows)]
-fn show(title: &str, text: &str) -> Result<(), String> {
+fn show(title: &str, text: &str, is_alarm: bool) -> Result<(), String> {
     use windows::Data::Xml::Dom::XmlDocument;
     use windows::UI::Notifications::{ToastNotification, ToastNotificationManager};
     use windows::core::HSTRING;
@@ -19,7 +25,7 @@ fn show(title: &str, text: &str) -> Result<(), String> {
 
     let show = || {
         let content = XmlDocument::new()?;
-        content.LoadXml(&HSTRING::from(toast(title, text)))?;
+        content.LoadXml(&HSTRING::from(toast(title, text, is_alarm)))?;
         let toast = ToastNotification::CreateToastNotification(&content)?;
         ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(ID))?.Show(&toast)
     };
@@ -43,18 +49,22 @@ fn register(id: &str) -> Result<(), String> {
 }
 
 #[cfg(any(windows, test))]
-fn toast(title: &str, text: &str) -> String {
+const ALARM: (&str, &str) = (
+    "<toast scenario=\"alarm\">",
+    "<actions><action content=\"OK\" arguments=\"dismiss\" activationType=\"system\"/></actions>\
+     <audio src=\"ms-winsoundevent:Notification.Looping.Alarm\"/></toast>",
+);
+
+#[cfg(any(windows, test))]
+fn toast(title: &str, text: &str, is_alarm: bool) -> String {
     let safe = |text: &str| {
         let text: String = text.chars().filter(|letter| !letter.is_control()).collect();
         text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
     };
-    format!(
-        "<toast scenario=\"alarm\"><visual><binding template=\"ToastGeneric\"><text>{}</text><text>{}</text></binding>\
-         </visual><actions><action content=\"OK\" arguments=\"dismiss\" activationType=\"system\"/></actions>\
-         <audio src=\"ms-winsoundevent:Notification.Looping.Alarm\"/></toast>",
-        safe(title),
-        safe(text)
-    )
+    let (start, end) = if is_alarm { ALARM } else { ("<toast>", "</toast>") };
+    let (title, text) = (safe(title), safe(text));
+    let content = format!("<text>{title}</text><text>{text}</text>");
+    format!("{start}<visual><binding template=\"ToastGeneric\">{content}</binding></visual>{end}")
 }
 
 #[cfg(test)]
@@ -63,7 +73,7 @@ mod tests {
 
     #[test]
     fn keeps_names_out_of_the_markup() {
-        let toast = toast("Fish & <chips>", "Time is up");
+        let toast = toast("Fish & <chips>", "Time is up", true);
         assert!(toast.contains("<text>Fish &amp; &lt;chips&gt;</text><text>Time is up</text>"));
     }
 }

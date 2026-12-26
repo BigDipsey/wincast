@@ -15,6 +15,7 @@ mod look;
 mod processes;
 mod quicklinks;
 mod quit;
+mod scripts;
 mod settings;
 mod setup;
 mod snippets;
@@ -49,6 +50,7 @@ pub fn all(services: &Services) -> Features {
     developer::add(&mut features, services);
     timer::add(&mut features, services);
     quicklinks::add(&mut features, services);
+    scripts::add(&mut features, services);
     snippets::add(&mut features, services);
     favorites::add(&mut features, services);
     autostart::add(services);

@@ -9,11 +9,12 @@ const CALL: [&str; 7] = [
     "--timeout=5",
     "--",
 ];
-const HINTS: &str = "{'urgency': <byte 2>, 'sound-name': <'alarm-clock-elapsed'>}";
+const ALARM: &str = "{'urgency': <byte 2>, 'sound-name': <'alarm-clock-elapsed'>}";
 
-pub fn show(title: &str, text: &str) -> Result<(), String> {
+pub fn show(title: &str, text: &str, is_alarm: bool) -> Result<(), String> {
     let (title, text) = (quoted(title), quoted(text));
-    let message = ["'WinCast'", "0", "'wincast'", &title, &text, "[]", HINTS, "0"];
+    let (hints, time) = if is_alarm { (ALARM, "0") } else { ("{'urgency': <byte 1>}", "int32 -1") };
+    let message = ["'WinCast'", "0", "'wincast'", &title, &text, "[]", hints, time];
     output_of("gdbus", &[&CALL[..], &message].concat()).map(|_| ())
 }
 

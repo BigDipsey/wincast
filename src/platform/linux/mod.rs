@@ -11,6 +11,7 @@ pub mod paste;
 pub mod ports;
 pub mod screens;
 pub mod screenshot;
+pub mod script;
 pub mod settings;
 pub mod startup;
 pub mod super_key;

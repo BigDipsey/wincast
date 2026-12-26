@@ -32,6 +32,7 @@ not signed.
 - Clipboard history, emoji, quicklinks and snippets
 - System actions like volume, brightness, night light and screenshots, system settings and window management
 - See which program uses a port or your memory, and end it
+- Your own scripts as commands, with their output
 - Timers that ring even when WinCast is hidden
 - Developer tools: UUID, password, JSON, Base64, URL, JWT, hashes and timestamps
 - Your own hotkey for almost every item
@@ -70,6 +71,26 @@ The screenshots show the Linux version. It looks the same on Windows, except for
 | `timer 10m pizza`, `timer 15:30 call` | start a timer |
 | `uuid`, `password 24`, `sha256 hello`, `base64 hello`, `timestamp 1700000000` | copy the result with `Enter` |
 | `dev` + `Space` | all developer tools, used on what you copied |
+
+## Scripts
+
+Run `Create Script` and WinCast opens a first script for you. Every script in the scripts folder (`Open Scripts Folder`) is a command that
+you find by its name. Its output appears in WinCast, where `Enter` stops the script. A script keeps running when you close the
+window, and it stops when you quit WinCast.
+
+WinCast runs `.ps1`, `.bat`, `.cmd`, `.py` and `.js` on Windows, and `.sh`, `.bash`, `.py`, `.js` and `.rb` on Linux. Comments at the top
+of a script set its options:
+
+| Comment | What it does |
+| --- | --- |
+| `# @wincast.title Deploy Shop` | the name of the command |
+| `# @wincast.description Builds and uploads it` | the text next to the name |
+| `# @wincast.argument Stage` | asks for a text first and passes it to the script |
+| `# @wincast.mode silent` | closes WinCast and shows the last line as a notification |
+| `# @wincast.confirm yes` | asks before it runs |
+| `# @wincast.folder ~/shop` | the folder it runs in |
+
+The options of Raycast scripts, like `# @raycast.title`, work too.
 
 ## Theme
 

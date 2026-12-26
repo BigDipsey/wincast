@@ -1,0 +1,9 @@
+# @wincast.title My Script
+# @wincast.description What it does
+
+# Remove one # from a line below to use it.
+## @wincast.mode silent
+## @wincast.argument What to type before it runs
+## @wincast.confirm yes
+## @wincast.folder ~/Documents
+
