@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.3.0
+
+### New
+
+- WinCast updates itself: it shows new versions on the start page and installs them when you want, or on its own. Your settings stay
+  as they are
+- Show what uses a port or your memory, and end it: `port 3000`, `kill node`
+- Timers: `timer 10m pizza`, with your own sound if you like
+- Your own scripts as commands, with their output
+- Developer tools for UUIDs, passwords, JSON, JWT and timestamps
+- A table that shows a text in every encoding and hash, and direct answers like `sha256 hello`
+- System usage: CPU, memory, network, disks and the busiest programs
+- Choose what the start page shows: suggestions, your favorites or just a slim search bar
+- Hide any item from the search, and delete quicklinks, snippets, scripts and sounds with `Ctrl+Delete`
+- Linux: open WinCast with the Super key alone (X11, off by default)
+- The start page shows the shortcut of the settings
+
+### Fixed
+
+- WinCast needs much less memory when you have many files
+- Linux: the black frame around the window is gone
+- The selected item is always visible when you jump from the first to the last one with the up key
+
+### How to update
+
+Install this version over the old one. Later versions can then install themselves.
+
 ## 0.2.0
 
 ### New
