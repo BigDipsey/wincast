@@ -34,7 +34,7 @@ fn open_window(is_hidden: bool, cx: &mut App) -> Task<Opened> {
         window_bounds: Some(WindowBounds::centered(None, theme().size(), cx)),
         kind: platform::window_kind(),
         app_id: Some("wincast".to_string()),
-        window_decorations: Some(WindowDecorations::Client),
+        window_decorations: Some(platform::window_decorations()),
         show: !is_hidden,
         focus: !is_hidden,
         window_background: WindowBackgroundAppearance::Transparent,

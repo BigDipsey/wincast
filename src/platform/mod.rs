@@ -53,7 +53,7 @@ pub use variables::user_variable;
 pub use walk::walk;
 #[cfg(windows)]
 pub use win_key::set_win_key;
-pub use window::{application, hide_window, is_focused, prepare_window, show_window, window_kind};
+pub use window::{application, hide_window, is_focused, prepare_window, show_window, window_decorations, window_kind};
 pub use window_control::{WindowAction, WindowControl, window_control};
 pub use window_layout::Placement;
 pub use window_spot::Spot;

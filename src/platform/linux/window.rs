@@ -29,6 +29,10 @@ pub fn window_kind() -> WindowKind {
     WindowKind::Normal
 }
 
+pub fn window_decorations() -> WindowDecorations {
+    if desktop().is_some() { WindowDecorations::Server } else { WindowDecorations::Client }
+}
+
 pub fn prepare_window(window: &mut gpui_kit::Window, is_hidden: bool, size: Size<Pixels>, spot: Spot) {
     if let Some((desktop, id)) = desktop().zip(window_id(window)) {
         wait_until_managed(desktop, id, true);

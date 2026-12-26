@@ -1,6 +1,6 @@
 #[cfg(windows)]
 mod windows {
-    use gpui_kit::{Application, Pixels, Size, Window, WindowKind};
+    use gpui_kit::{Application, Pixels, Size, Window, WindowDecorations, WindowKind};
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     use windows_sys::Win32::Foundation::HWND;
     use windows_sys::Win32::UI::WindowsAndMessaging::{SW_HIDE, SW_SHOW, ShowWindowAsync};
@@ -14,6 +14,10 @@ mod windows {
 
     pub fn window_kind() -> WindowKind {
         WindowKind::PopUp
+    }
+
+    pub fn window_decorations() -> WindowDecorations {
+        WindowDecorations::Client
     }
 
     pub fn prepare_window(window: &mut Window, is_hidden: bool, size: Size<Pixels>, spot: Spot) {
