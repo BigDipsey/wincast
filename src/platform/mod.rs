@@ -7,6 +7,7 @@ mod clipboard;
 mod cloud_files;
 #[cfg(windows)]
 mod command;
+mod device;
 mod folders;
 mod hotkeys;
 mod icon_files;
@@ -44,6 +45,7 @@ pub use apps::{find_program, installed_apps, start_app, start_as_admin};
 pub use autostart::set_autostart;
 pub use clipboard::clipboard_version;
 pub use cloud_files::is_online_only;
+pub use device::{DeviceReader, DeviceUsage};
 pub use folders::{config_folder, user_folder};
 pub use hotkeys::{Hotkeys, LAUNCHER, pretty_keys, send_hotkeys};
 pub use icon_files::{IconFile, load_icons};

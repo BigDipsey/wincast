@@ -34,6 +34,7 @@ not signed.
 - See which program uses a port or your memory, and end it
 - Your own scripts as commands, with their output
 - Timers that ring even when WinCast is hidden
+- System usage: CPU, memory, network, disks and the busiest programs
 - Developer tools: UUID, password, JSON, Base64, URL, JWT, hashes and timestamps
 - Your own hotkey for almost every item
 - Your own colors, corners, size and position

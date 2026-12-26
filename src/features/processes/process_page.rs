@@ -80,8 +80,18 @@ fn row(group: &Group) -> Item {
 }
 
 pub fn size(bytes: u64) -> String {
-    let megabytes = bytes as f64 / 1024. / 1024.;
-    if megabytes < 1000. { format!("{megabytes:.0} MB") } else { format!("{:.1} GB", megabytes / 1024.) }
+    let kilobytes = bytes as f64 / 1024.;
+    let megabytes = kilobytes / 1024.;
+    let gigabytes = megabytes / 1024.;
+    if megabytes < 0.95 {
+        format!("{kilobytes:.0} KB")
+    } else if megabytes < 1000. {
+        format!("{megabytes:.0} MB")
+    } else if gigabytes < 1000. {
+        format!("{gigabytes:.1} GB")
+    } else {
+        format!("{:.1} TB", gigabytes / 1024.)
+    }
 }
 
 pub struct ProcessHandler(pub Watcher);
@@ -131,6 +141,8 @@ mod tests {
 
     #[test]
     fn writes_sizes() {
+        assert_eq!((size(0), size(300 * 1024)), ("0 KB".into(), "300 KB".into()));
+        assert_eq!(size(2 * 1024 * 1024 * 1024 * 1024), "2.0 TB");
         assert_eq!(size(512 * 1024 * 1024), "512 MB");
         assert_eq!(size(3 * 1024 * 1024 * 1024 / 2), "1.5 GB");
     }

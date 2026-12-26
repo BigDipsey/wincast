@@ -23,6 +23,7 @@ mod system;
 mod system_settings;
 mod timer;
 mod units;
+mod usage;
 mod web;
 mod win_key;
 mod window_management;
@@ -46,6 +47,7 @@ pub fn all(services: &Services) -> Features {
     system::add(&mut features, services);
     system_settings::add(&mut features, services);
     window_management::add(&mut features, services);
+    usage::add(services);
     processes::add(&mut features, services);
     developer::add(&mut features, services);
     timer::add(&mut features, services);
