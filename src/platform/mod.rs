@@ -15,6 +15,7 @@ mod keyboard;
 mod level;
 #[cfg(not(windows))]
 mod linux;
+mod memory;
 #[cfg(any(windows, test))]
 mod night_light;
 mod notification;
@@ -46,6 +47,7 @@ pub use folders::{config_folder, user_folder};
 pub use hotkeys::{Hotkeys, LAUNCHER, pretty_keys, send_hotkeys};
 pub use icon_files::{IconFile, load_icons};
 pub use level::Level;
+pub use memory::{free_memory_when_unused, keep_memory};
 pub use notification::notify;
 pub use ports::{Port, open_ports};
 pub use previous_window::{paste, remember_window};
@@ -55,7 +57,7 @@ pub use system_control::{SystemAction, SystemControl, system_control};
 pub use system_settings::{SystemSettings, system_settings};
 pub use thumbnail::{Thumbnail, load_thumbnail};
 pub use variables::user_variable;
-pub use walk::walk;
+pub use walk::visit_files;
 pub use win_key::{set_win_key, win_key_help};
 pub use window::{application, hide_window, is_focused, prepare_window, show_window, window_decorations, window_kind};
 pub use window_control::{WindowAction, WindowControl, window_control};

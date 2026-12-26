@@ -36,11 +36,7 @@ impl AnswerSource for AdminItems {
         let Some(name) = query.trim_end().strip_suffix(OPTION) else { return Vec::new() };
         let usage = self.usage.borrow();
         let mut ranking = Ranking::new(name, &usage);
-        self.catalog.borrow().visit(&mut |item, bonus| {
-            if item.can_run_as_admin {
-                ranking.offer(item, bonus);
-            }
-        });
+        self.catalog.borrow().search(&mut ranking, &|item| item.can_run_as_admin);
         let (files, mut items): (Vec<_>, Vec<_>) =
             ranking.finish().into_iter().partition(|item| item.kind == Kind::File);
         items.extend(find_program(name.trim()).map(|path| Item::new(Kind::Admin, name.trim(), path)));

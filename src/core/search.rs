@@ -1,18 +1,23 @@
+use std::path::Path;
+
 use crate::core::Item;
 use crate::storage::Usage;
 
 const MOST_RESULTS: usize = 30;
+const MOST_USES: u32 = 20;
+const USE: i32 = 25;
 
 pub struct Ranking<'a> {
     query: String,
     usage: &'a Usage,
     hits: Vec<(i32, Item)>,
     lowest: i32,
+    name: String,
 }
 
 impl<'a> Ranking<'a> {
     pub fn new(query: &str, usage: &'a Usage) -> Self {
-        Ranking { query: query.trim().to_lowercase(), usage, hits: Vec::new(), lowest: i32::MIN }
+        Ranking { query: query.trim().to_lowercase(), usage, hits: Vec::new(), lowest: i32::MIN, name: String::new() }
     }
 
     pub fn offer(&mut self, item: &Item, bonus: i32) {
@@ -21,11 +26,32 @@ impl<'a> Ranking<'a> {
         }
         let by_word = (self.query.len() > 2 && item.words.contains(&self.query)).then_some(300);
         let Some(score) = fuzzy(&item.key, &self.query).max(by_word) else { return };
-        let score = score + bonus + self.usage.count(&item.path).min(20) as i32 * 25;
+        self.add(score + bonus, &item.path, || Some(item.clone()));
+    }
+
+    pub fn offer_name(&mut self, name: &str, make: impl FnOnce() -> Option<Item>) {
+        if self.query.is_empty() {
+            return;
+        }
+        self.name.clear();
+        if name.is_ascii() {
+            self.name.push_str(name);
+            self.name.make_ascii_lowercase();
+        } else {
+            self.name.extend(name.chars().flat_map(char::to_lowercase));
+        }
+        let score = fuzzy(&self.name, &self.query).filter(|score| score + MOST_USES as i32 * USE >= self.lowest);
+        if let Some((score, item)) = score.and_then(|score| Some((score, make()?))) {
+            self.add(score, &item.path.clone(), || Some(item));
+        }
+    }
+
+    fn add(&mut self, score: i32, path: &Path, make: impl FnOnce() -> Option<Item>) {
+        let score = score + self.usage.count(path).min(MOST_USES) as i32 * USE;
         if score < self.lowest {
             return;
         }
-        self.hits.push((score, item.clone()));
+        self.hits.extend(make().map(|item| (score, item)));
         if self.hits.len() > MOST_RESULTS * 20 {
             self.keep_best();
         }

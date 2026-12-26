@@ -1,3 +1,4 @@
+mod index;
 mod page;
 mod reader;
 
@@ -6,11 +7,13 @@ use std::path::PathBuf;
 use gpui_kit::{Context, Window};
 
 use crate::core::{
-    Action, Command, Features, Item, ItemHandler, ItemSource, Kind, Launcher, Services, Setting, Shared, shared,
+    Action, Command, Features, Item, ItemHandler, ItemSource, Kind, Launcher, Ranking, Services, Setting, Shared,
+    shared,
 };
-use crate::platform::{user_folder, walk};
+use crate::platform::user_folder;
 use crate::storage::Settings;
 use crate::ui::theme::*;
+use index::FileIndex;
 use page::FilesPage;
 
 const SETTING: &str = "Search files";
@@ -21,10 +24,10 @@ const FOLDERS: [(&str, &str, &str); 4] = [
     ("Pictures", "Search Pictures", "image"),
 ];
 
-type Files = Shared<Vec<Item>>;
+type Files = Shared<FileIndex>;
 
 pub fn add(features: &mut Features, services: &Services) {
-    let files: Files = shared(Vec::new());
+    let files: Files = shared(FileIndex::default());
     let command = Command::page("Search Files", ("file-search", BLUE), "dateien suchen", page::NAME);
     services.commands.borrow_mut().add(command.setting(SETTING).fallback());
     services.catalog.borrow_mut().add(FileSource(files.clone()));
@@ -47,11 +50,15 @@ struct FileSource(Files);
 
 impl ItemSource for FileSource {
     fn visit(&self, visit: &mut dyn FnMut(&Item)) {
-        self.0.borrow().iter().for_each(visit);
+        self.0.borrow().items().for_each(|item| visit(&item));
     }
 
-    fn bonus(&self) -> i32 {
-        0
+    fn search(&self, ranking: &mut Ranking, is_wanted: &dyn Fn(&Item) -> bool) {
+        self.0.borrow().search(ranking, is_wanted);
+    }
+
+    fn find(&self, id: &str) -> Option<Item> {
+        self.0.borrow().find(id)
     }
 
     fn allows_hotkeys(&self) -> bool {
@@ -61,7 +68,7 @@ impl ItemSource for FileSource {
 
 fn load(files: Files, launcher: &mut Launcher, cx: &mut Context<Launcher>) {
     let folders = chosen_folders(&launcher.services.settings.borrow());
-    let finding = cx.background_executor().spawn(async move { find(&folders) });
+    let finding = cx.background_executor().spawn(async move { FileIndex::read(&folders) });
     cx.spawn(async move |launcher, cx| {
         *files.borrow_mut() = finding.await;
         let _ = launcher.update(cx, |launcher, cx| launcher.refresh_from_background(cx));
@@ -72,22 +79,6 @@ fn load(files: Files, launcher: &mut Launcher, cx: &mut Context<Launcher>) {
 fn chosen_folders(settings: &Settings) -> Vec<PathBuf> {
     let chosen = FOLDERS.iter().filter(|(_, setting, _)| settings.is_on(setting));
     chosen.filter_map(|(folder, ..)| user_folder(folder)).collect()
-}
-
-fn find(folders: &[PathBuf]) -> Vec<Item> {
-    folders.iter().flat_map(|folder| walk(folder)).map(|(name, path)| file(name, path)).collect()
-}
-
-fn file(name: String, path: PathBuf) -> Item {
-    let subtitle = path.parent().map(|folder| folder.display().to_string()).unwrap_or_default();
-    Item {
-        subtitle,
-        setting: Some(SETTING),
-        has_file_icon: true,
-        can_have_hotkey: false,
-        can_run_as_admin: true,
-        ..Item::new(Kind::File, name, path)
-    }
 }
 
 struct FileHandler;

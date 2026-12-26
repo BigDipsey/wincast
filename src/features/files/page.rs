@@ -71,7 +71,7 @@ impl Page for FilesPage {
     fn find(&self, query: &str, _: &mut Context<Launcher>) -> Vec<Item> {
         let usage = self.usage.borrow();
         let mut ranking = Ranking::new(query, &usage);
-        self.files.borrow().iter().for_each(|file| ranking.offer(file, 0));
+        self.files.borrow().search(&mut ranking, &|_| true);
         ranking.finish()
     }
 

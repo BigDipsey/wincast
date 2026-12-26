@@ -38,11 +38,7 @@ impl HomePage {
         let (settings, usage) = (self.services.settings.borrow(), self.services.usage.borrow());
         let catalog = self.services.catalog.borrow();
         let mut ranking = Ranking::new(query, &usage);
-        catalog.visit(&mut |item, bonus| {
-            if settings.allows(item) {
-                ranking.offer(item, bonus);
-            }
-        });
+        catalog.search(&mut ranking, &|item| settings.allows(item));
         let mut rows = catalog.answers(query);
         rows.retain(|item| settings.allows(item));
         rows.extend(ranking.finish());

@@ -63,11 +63,13 @@ impl Launcher {
 
     pub fn show(&self, window: &mut Window) {
         let theme = theme();
+        platform::keep_memory();
         platform::show_window(window, theme.size(), theme.spot);
     }
 
     pub fn hide(&self, window: &mut Window) {
         platform::hide_window(window);
+        platform::free_memory_when_unused();
     }
 
     pub fn say(&mut self, notice: impl Into<String>, cx: &mut Context<Self>) {

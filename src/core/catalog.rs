@@ -1,12 +1,30 @@
 use std::rc::Rc;
 
-use crate::core::Item;
+use crate::core::{Item, Ranking};
 
 pub trait ItemSource {
     fn visit(&self, visit: &mut dyn FnMut(&Item));
 
+    fn search(&self, ranking: &mut Ranking, is_wanted: &dyn Fn(&Item) -> bool) {
+        self.visit(&mut |item| {
+            if is_wanted(item) {
+                ranking.offer(item, self.bonus());
+            }
+        });
+    }
+
     fn bonus(&self) -> i32 {
         60
+    }
+
+    fn find(&self, id: &str) -> Option<Item> {
+        let mut found = None;
+        self.visit(&mut |item| {
+            if found.is_none() && item.path.as_os_str() == id {
+                found = Some(item.clone());
+            }
+        });
+        found
     }
 
     fn allows_hotkeys(&self) -> bool {
@@ -41,10 +59,8 @@ impl Catalog {
         self.answers.push(Rc::new(answers));
     }
 
-    pub fn visit(&self, visit: &mut dyn FnMut(&Item, i32)) {
-        for source in &self.sources {
-            source.visit(&mut |item| visit(item, source.bonus()));
-        }
+    pub fn search(&self, ranking: &mut Ranking, is_wanted: &dyn Fn(&Item) -> bool) {
+        self.sources.iter().for_each(|source| source.search(ranking, is_wanted));
     }
 
     pub fn visit_with_hotkeys(&self, visit: &mut dyn FnMut(&Item)) {
@@ -63,15 +79,7 @@ impl Catalog {
     }
 
     pub fn find_by_ids(&self, ids: &[String]) -> Vec<Item> {
-        let mut found = vec![None; ids.len()];
-        if !ids.is_empty() {
-            self.visit(&mut |item, _| {
-                if let Some(at) = ids.iter().position(|id| item.path.as_os_str() == id.as_str()) {
-                    found[at].get_or_insert_with(|| item.clone());
-                }
-            });
-        }
-        found.into_iter().flatten().collect()
+        ids.iter().filter_map(|id| self.sources.iter().find_map(|source| source.find(id))).collect()
     }
 
     pub fn answers(&self, query: &str) -> Vec<Item> {
