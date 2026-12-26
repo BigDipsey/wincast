@@ -24,6 +24,7 @@ mod system;
 mod system_settings;
 mod timer;
 mod units;
+mod update;
 mod usage;
 mod web;
 mod win_key;
@@ -59,6 +60,7 @@ pub fn all(services: &Services) -> Features {
     favorites::add(&mut features, services);
     hidden::add(&mut features, services);
     autostart::add(services);
+    update::add(&mut features, services);
     win_key::add(services);
     settings::add(&mut features, services);
     look::add(&mut features, services);

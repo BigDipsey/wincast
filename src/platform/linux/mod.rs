@@ -18,6 +18,7 @@ pub mod super_key;
 pub mod switcher;
 pub mod system;
 pub mod thumbnail;
+pub mod update;
 pub mod window;
 pub mod window_control;
 pub mod x11;

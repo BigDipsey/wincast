@@ -3,6 +3,7 @@ ManifestDPIAware true
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 
+!include FileFunc.nsh
 !include LogicLib.nsh
 !include MUI2.nsh
 !include x64.nsh
@@ -75,7 +76,12 @@ Function .onInit
 FunctionEnd
 
 Function .onInstSuccess
-  ${IfNot} ${Silent}
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/UPDATE" $1
+  ${IfNot} ${Errors}
+    Exec '"$INSTDIR\${EXE}" --hidden'
+  ${ElseIfNot} ${Silent}
     Exec '"$INSTDIR\${EXE}" $Options'
   ${EndIf}
 FunctionEnd

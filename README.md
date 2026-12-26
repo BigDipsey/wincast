@@ -38,6 +38,7 @@ not signed.
 - Developer tools: UUID, password, JSON, Base64, URL, JWT, hashes and timestamps
 - Your own hotkey for almost every item
 - Your own colors, corners, size and position
+- Updates from GitHub, on their own if you like
 
 ## Screenshots
 
@@ -104,6 +105,16 @@ timer rings, and opening WinCast stops it. On Linux this needs `ffplay`, `mpv`, 
 
 "Start page" in the settings decides what you see before you type: favorites and suggestions, only your favorites, or just a slim search
 bar. `Ctrl+K` and "Hide from WinCast" removes any item from the search, and "Hidden items" in the settings brings it back.
+
+## Updates
+
+WinCast asks GitHub for a new version a few times a day and shows it on the start page. Run `Update WinCast` to install it. "Updates" in
+the settings can also install new versions on their own while WinCast is hidden, or turn this off. Your settings, quicklinks, snippets
+and scripts stay as they are.
+
+WinCast checks every download with the checksum from GitHub before it installs it. The Linux packages ask for your password, so they never
+install on their own. `wincast-windows-x64.zip` and your own builds only open the download page. Versions before 0.3.0 can't update
+themselves.
 
 ## Theme
 

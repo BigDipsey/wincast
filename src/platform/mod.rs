@@ -31,6 +31,7 @@ mod sound;
 mod system_control;
 mod system_settings;
 mod thumbnail;
+mod update;
 mod variables;
 #[cfg(windows)]
 mod volume;
@@ -62,6 +63,7 @@ pub use sound::{SOUND_ENDINGS, play_sound, stop_sound};
 pub use system_control::{SystemAction, SystemControl, system_control};
 pub use system_settings::{SystemSettings, system_settings};
 pub use thumbnail::{Thumbnail, load_thumbnail};
+pub use update::{installer, update_folder};
 pub use variables::user_variable;
 pub use walk::visit_files;
 pub use win_key::{set_win_key, win_key_help};

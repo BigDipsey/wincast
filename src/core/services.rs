@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use crate::core::{Catalog, CommandList, SettingList};
+use crate::core::{Catalog, CommandList, Item, SettingList};
 use crate::platform::Hotkeys;
 use crate::storage::{Settings, Usage};
 
@@ -20,6 +20,7 @@ pub struct Services {
     pub hotkeys: Shared<Hotkeys>,
     pub setting_list: Shared<SettingList>,
     pub secret: Shared<String>,
+    pub news: Shared<Vec<Item>>,
 }
 
 impl Services {
@@ -33,6 +34,7 @@ impl Services {
             commands: shared(CommandList::default()),
             hotkeys: shared(Hotkeys::load()),
             secret: shared(String::new()),
+            news: shared(Vec::new()),
         }
     }
 }

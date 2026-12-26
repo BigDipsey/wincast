@@ -40,10 +40,11 @@ impl HomePage {
     fn start(&self) -> Vec<Item> {
         let settings = self.services.settings.clone();
         let choice = settings.borrow().get(START, SUGGESTIONS).to_string();
+        let mut rows = self.services.news.borrow().clone();
         if choice == BAR {
-            return Vec::new();
+            return rows;
         }
-        let mut rows = self.favorites.items();
+        rows.extend(self.favorites.items());
         rows.retain(|item| settings.borrow().allows(item));
         if choice == FAVORITES {
             return rows;

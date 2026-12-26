@@ -72,6 +72,10 @@ impl Launcher {
         platform::free_memory_when_unused();
     }
 
+    pub fn is_unused(&self, cx: &App) -> bool {
+        cx.active_window().is_none() && self.screen.is_none()
+    }
+
     pub fn say(&mut self, notice: impl Into<String>, cx: &mut Context<Self>) {
         self.notice = Some(notice.into());
         cx.notify();
