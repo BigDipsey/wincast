@@ -72,6 +72,7 @@ impl Kind {
 pub enum Trailing {
     Label,
     Text,
+    Value,
     Switch(bool),
     Choice,
     Open,

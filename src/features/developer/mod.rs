@@ -1,3 +1,4 @@
+mod encodings;
 mod json;
 mod random;
 mod text;
@@ -11,14 +12,14 @@ use crate::core::{
     Services, Setting, Shared, shared,
 };
 use crate::ui::theme::CYAN;
+use encodings::EncodingPage;
 use tools::{Hit, TOOLS, direct, find};
 
 const NAME: &str = "Developer Tools";
 const SETTING: &str = "Developer tools";
 const HELP: &str = "Try uuid, password 24, base64 hello, sha256 hello or timestamp 1700000000. Developer Tools also works \
                     with what you copied.";
-const WORDS: &str =
-    "uuid password passwort base64 hash sha256 md5 json format jwt url encode decode timestamp zeitstempel";
+const WORDS: &str = "uuid password passwort json format jwt timestamp zeitstempel date datum";
 const SECRET: &str = "secret";
 
 pub fn add(features: &mut Features, services: &Services) {
@@ -27,7 +28,12 @@ pub fn add(features: &mut Features, services: &Services) {
     let setting = Setting::switch("Launcher", SETTING, ("code-xml", CYAN)).explain(HELP);
     services.setting_list.borrow_mut().add(setting);
     services.catalog.borrow_mut().add_answers(DirectAnswers);
-    features.page(ToolPage { clipboard: shared(None) });
+    let words = "encode decode encoding tabelle hash md5 sha1 sha256 sha512 base64 hex binary url html unicode rot13";
+    let table = Command::page(encodings::NAME, ("binary", CYAN), words, encodings::NAME);
+    services.commands.borrow_mut().add(table.setting(SETTING));
+    let clipboard = Clipboard(shared(None));
+    features.page(EncodingPage(clipboard.clone()));
+    features.page(ToolPage(clipboard));
     features.handler(Kind::Tool, ToolHandler);
 }
 
@@ -56,16 +62,21 @@ fn row(hit: Hit) -> Item {
     }
 }
 
-struct ToolPage {
-    clipboard: Shared<Option<String>>,
-}
+#[derive(Clone)]
+pub struct Clipboard(Shared<Option<String>>);
 
-impl ToolPage {
-    fn clipboard(&self, cx: &mut Context<Launcher>) -> String {
+impl Clipboard {
+    pub fn text(&self, cx: &mut Context<Launcher>) -> String {
         let read = || cx.read_from_clipboard().and_then(|copied| copied.text()).unwrap_or_default();
-        self.clipboard.borrow_mut().get_or_insert_with(read).clone()
+        self.0.borrow_mut().get_or_insert_with(read).clone()
+    }
+
+    pub fn forget(&self) {
+        *self.0.borrow_mut() = None;
     }
 }
+
+struct ToolPage(Clipboard);
 
 impl Page for ToolPage {
     fn name(&self) -> &'static str {
@@ -85,7 +96,7 @@ impl Page for ToolPage {
     }
 
     fn find(&self, query: &str, cx: &mut Context<Launcher>) -> Vec<Item> {
-        find(query, &self.clipboard(cx)).into_iter().map(row).collect()
+        find(query, &self.0.text(cx)).into_iter().map(row).collect()
     }
 
     fn follows_background_changes(&self) -> bool {
@@ -106,7 +117,7 @@ impl Page for ToolPage {
     }
 
     fn leave(&self, _: &mut Context<Launcher>) {
-        *self.clipboard.borrow_mut() = None;
+        self.0.forget();
     }
 }
 

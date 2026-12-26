@@ -6,6 +6,7 @@ pub struct Tool {
     pub words: &'static [&'static str],
     pub is_generator: bool,
     pub is_secret: bool,
+    is_encoding: bool,
     pub needs: &'static str,
     pub run: fn(&str) -> Option<String>,
 }
@@ -16,7 +17,7 @@ const fn generator(
     words: &'static [&'static str],
     run: fn(&str) -> Option<String>,
 ) -> Tool {
-    Tool { name, icon, words, is_generator: true, is_secret: false, needs: "", run }
+    Tool { name, icon, words, is_generator: true, is_secret: false, is_encoding: false, needs: "", run }
 }
 
 const fn converter(
@@ -26,13 +27,23 @@ const fn converter(
     needs: &'static str,
     run: fn(&str) -> Option<String>,
 ) -> Tool {
-    Tool { name, icon, words, is_generator: false, is_secret: false, needs, run }
+    Tool { name, icon, words, is_generator: false, is_secret: false, is_encoding: false, needs, run }
+}
+
+const fn encoding(
+    name: &'static str,
+    icon: &'static str,
+    words: &'static [&'static str],
+    needs: &'static str,
+    run: fn(&str) -> Option<String>,
+) -> Tool {
+    Tool { is_encoding: true, ..converter(name, icon, words, needs, run) }
 }
 
 const TEXT: &str = "Copy some text first, or type it here.";
 const JSON: &str = "Copy valid JSON first, or type it here.";
 
-pub const TOOLS: [Tool; 16] = [
+pub const TOOLS: [Tool; 19] = [
     generator("UUID", "hash", &["uuid", "guid"], random::uuid),
     generator("UUID v7", "hash", &["uuid7", "uuidv7"], random::sorted_uuid),
     Tool { is_secret: true, ..generator("Password", "key-round", &["password", "passwort", "pw"], random::password) },
@@ -48,13 +59,16 @@ pub const TOOLS: [Tool; 16] = [
         time::to_date,
     ),
     converter("Date to Timestamp", "clock", &["date"], "Copy a date like 2026-12-26 15:30 first.", time::to_timestamp),
-    converter("Decode Base64", "binary", &["unbase64", "decode"], "Copy Base64 text first.", text::from_base64),
-    converter("Encode Base64", "binary", &["base64"], TEXT, text::to_base64),
-    converter("Decode URL", "link", &["unurl"], "Copy a link with codes like %20 first.", text::from_url),
-    converter("Encode URL", "link", &["url"], TEXT, text::to_url),
-    converter("SHA-256", "hash", &["sha256", "sha", "hash"], TEXT, text::sha256),
-    converter("SHA-512", "hash", &["sha512"], TEXT, text::sha512),
-    converter("MD5", "hash", &["md5"], TEXT, text::md5),
+    encoding("Decode Base64", "binary", &["unbase64", "decode"], "Copy Base64 text first.", text::from_base64),
+    encoding("Encode Base64", "binary", &["base64"], TEXT, text::to_base64),
+    encoding("Encode Hex", "binary", &["hex"], TEXT, text::to_hex),
+    encoding("Decode Hex", "binary", &["unhex"], "Copy hex text like 68656c6c6f first.", text::from_hex),
+    encoding("Decode URL", "link", &["unurl"], "Copy a link with codes like %20 first.", text::from_url),
+    encoding("Encode URL", "link", &["url"], TEXT, text::to_url),
+    encoding("SHA-256", "hash", &["sha256", "sha", "hash"], TEXT, text::sha256),
+    encoding("SHA-1", "hash", &["sha1"], TEXT, text::sha1),
+    encoding("SHA-512", "hash", &["sha512"], TEXT, text::sha512),
+    encoding("MD5", "hash", &["md5"], TEXT, text::md5),
 ];
 
 pub struct Hit {
@@ -78,10 +92,14 @@ pub fn direct(query: &str) -> Option<Hit> {
     hits.find(|hit| hit.result.is_some())
 }
 
+fn listed() -> impl Iterator<Item = &'static Tool> {
+    TOOLS.iter().filter(|tool| !tool.is_encoding)
+}
+
 pub fn find(query: &str, clipboard: &str) -> Vec<Hit> {
     let query = query.trim();
     if query.is_empty() {
-        let useful = TOOLS.iter().map(|tool| Hit::new(tool, if tool.is_generator { "" } else { clipboard }));
+        let useful = listed().map(|tool| Hit::new(tool, if tool.is_generator { "" } else { clipboard }));
         return useful.filter(|hit| hit.result.is_some()).collect();
     }
     if let Some(hit) = direct(query).filter(|hit| hit.tool.is_generator || !hit.input.is_empty()) {
@@ -91,11 +109,11 @@ pub fn find(query: &str, clipboard: &str) -> Vec<Hit> {
     let is_named = |tool: &&Tool| {
         tool.name.to_lowercase().contains(&wanted) || tool.words.iter().any(|word| word.starts_with(&wanted))
     };
-    let named: Vec<&'static Tool> = TOOLS.iter().filter(is_named).collect();
+    let named: Vec<&'static Tool> = listed().filter(is_named).collect();
     if !named.is_empty() {
         return named.into_iter().map(|tool| Hit::new(tool, if tool.is_generator { "" } else { clipboard })).collect();
     }
-    let useful = TOOLS.iter().filter(|tool| !tool.is_generator).map(|tool| Hit::new(tool, query));
+    let useful = listed().filter(|tool| !tool.is_generator).map(|tool| Hit::new(tool, query));
     useful.filter(|hit| hit.result.is_some()).collect()
 }
 
@@ -131,5 +149,11 @@ mod tests {
         assert!(find("json", "hello")[0].result.is_none());
         assert_eq!(names("1700000000", "")[0], "Timestamp to Date");
         assert_eq!(names("sha256 hello", "other"), ["SHA-256"]);
+    }
+
+    #[test]
+    fn leaves_encodings_to_their_own_page() {
+        assert_eq!(names("", "aGFsbG8="), ["UUID", "UUID v7", "Password", "Current Timestamp"]);
+        assert!(names("md5", "hello").is_empty());
     }
 }

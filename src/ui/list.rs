@@ -1,3 +1,4 @@
+use gpui_kit::component::ActiveTheme;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -6,6 +7,7 @@ use crate::platform::pretty_keys;
 use crate::ui::theme::*;
 
 const CONTEXT: usize = 3;
+const VALUE_NAME: f32 = 130.;
 const CARD_SELECTED: u32 = 0x24;
 
 pub fn list(launcher: &mut Launcher, is_narrow: bool, cx: &mut Context<Launcher>) -> Stateful<Div> {
@@ -67,6 +69,7 @@ fn row(launcher: &Launcher, index: usize, item: &Item, is_narrow: bool, cx: &mut
         .gap_2()
         .child(div().min_w_0().truncate().child(item.name.clone()))
         .when(!is_narrow, |name| name.child(subtitle.child(item.subtitle.clone())));
+    let name = if item.trailing == Trailing::Value { with_value(item, theme, cx) } else { name };
     let name = if item.explanation.is_empty() { name } else { explained(name, item.explanation, theme) };
     div()
         .id(index)
@@ -94,11 +97,19 @@ fn open(launcher: &mut Launcher, index: usize, window: &mut Window, cx: &mut Con
     launcher.submit(window, cx);
 }
 
+fn with_value(item: &Item, theme: Theme, cx: &App) -> Div {
+    let value = div().flex_1().min_w_0().truncate().text_xs().text_color(rgba(theme.muted));
+    let value = value.font_family(cx.theme().mono_font_family.clone()).child(item.description.replace('\n', " "));
+    let name = div().w(px(VALUE_NAME)).flex_shrink_0().truncate().child(item.name.clone());
+    div().flex_1().min_w_0().flex().items_center().gap_2().child(name).child(value)
+}
+
 fn trailing(launcher: &Launcher, item: &Item, theme: Theme) -> Div {
     let end = div().flex().flex_shrink_0().items_center().gap_1().text_xs().text_color(rgba(theme.muted));
     let field =
         |color: u32| div().h(px(22.)).px_2().flex().items_center().rounded(px(6.)).border_1().border_color(rgba(color));
     match item.trailing {
+        Trailing::Value => end,
         Trailing::Text => end.child(item.description.clone()),
         Trailing::Switch(on) => end.child(switch(on)),
         Trailing::Open => end.child(item.description.clone()).child(symbol("chevron-right").size(px(14.))),
