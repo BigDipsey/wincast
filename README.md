@@ -32,6 +32,7 @@ not signed.
 - Clipboard history, emoji, quicklinks and snippets
 - System actions like volume, brightness, night light and screenshots, system settings and window management
 - See which program uses a port or your memory, and end it
+- Timers that ring even when WinCast is hidden
 - Your own hotkey for almost every item
 - Your own colors, corners, size and position
 
@@ -65,6 +66,7 @@ The screenshots show the Linux version. It looks the same on Windows, except for
 | `f`, `s`, `c`, `e` + `Space` | files, web, clipboard, emoji |
 | `port 3000` | show what uses the port, `Enter` ends it |
 | `kill node` | show running programs, `Enter` ends one |
+| `timer 10m pizza`, `timer 15:30 call` | start a timer |
 
 ## Theme
 

@@ -19,6 +19,7 @@ mod setup;
 mod snippets;
 mod system;
 mod system_settings;
+mod timer;
 mod units;
 mod web;
 mod win_key;
@@ -44,6 +45,7 @@ pub fn all(services: &Services) -> Features {
     system_settings::add(&mut features, services);
     window_management::add(&mut features, services);
     processes::add(&mut features, services);
+    timer::add(&mut features, services);
     quicklinks::add(&mut features, services);
     snippets::add(&mut features, services);
     favorites::add(&mut features, services);

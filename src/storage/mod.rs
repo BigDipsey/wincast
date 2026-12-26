@@ -5,6 +5,7 @@ mod files;
 mod hotkeys;
 mod look;
 mod settings;
+mod timers;
 mod usage;
 
 #[cfg(not(windows))]
@@ -14,4 +15,5 @@ pub use files::folder;
 pub use hotkeys::{load_hotkeys, save_hotkeys};
 pub use look::{Look, load_look, look_changed, look_file, save_look};
 pub use settings::Settings;
+pub use timers::{Timer, load_timers, save_timers};
 pub use usage::Usage;

@@ -6,6 +6,7 @@ pub mod desktop_key;
 pub mod icon_theme;
 pub mod instance;
 pub mod night_light;
+pub mod notification;
 pub mod paste;
 pub mod ports;
 pub mod screens;

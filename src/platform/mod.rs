@@ -17,6 +17,7 @@ mod level;
 mod linux;
 #[cfg(any(windows, test))]
 mod night_light;
+mod notification;
 mod ports;
 mod previous_window;
 mod process;
@@ -45,6 +46,7 @@ pub use folders::{config_folder, user_folder};
 pub use hotkeys::{Hotkeys, LAUNCHER, pretty_keys, send_hotkeys};
 pub use icon_files::{IconFile, load_icons};
 pub use level::Level;
+pub use notification::notify;
 pub use ports::{Port, open_ports};
 pub use previous_window::{paste, remember_window};
 pub use process::{Signal, claim_instance, show_error, wait_for_desktop};
