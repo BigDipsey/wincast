@@ -79,9 +79,11 @@ impl Setup {
 
     fn select(&self, down: bool, cx: &mut Context<Launcher>) {
         let count = self.rows().len().max(1);
-        let selected = (self.0.selected.get() + if down { 1 } else { count - 1 }) % count;
+        let old = self.0.selected.get();
+        let selected = (old + if down { 1 } else { count - 1 }) % count;
         self.0.selected.set(selected);
-        self.0.scroll.scroll_to_item(selected);
+        let row = selected + usize::from(theme().is_above);
+        self.0.scroll.scroll_to_item(if selected > old { (row + 1).min(count) } else { row.saturating_sub(1) });
         cx.notify();
     }
 
@@ -121,9 +123,12 @@ impl Setup {
     }
 
     fn list(&self, cx: &mut Context<Launcher>) -> Div {
-        let rows: Vec<_> = self.rows().iter().enumerate().map(|(at, row)| self.line(at, row, cx)).collect();
+        let mut rows: Vec<_> =
+            self.rows().iter().enumerate().map(|(at, row)| self.line(at, row, cx).into_any_element()).collect();
+        let space = if theme().is_above { 0 } else { rows.len() };
+        rows.insert(space, div().flex_shrink_0().h_6().into_any_element());
         let list = div().id("setup").size_full().overflow_y_scroll().track_scroll(&self.0.scroll);
-        div().size_full().child(list.flex().flex_col().px_3().pb_6().children(rows))
+        div().size_full().child(list.flex().flex_col().px_3().children(rows))
     }
 
     fn line(&self, at: usize, item: &Row, cx: &mut Context<Launcher>) -> Stateful<Div> {

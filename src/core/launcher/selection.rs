@@ -21,8 +21,9 @@ impl Launcher {
             self.grid.reveal(self.selected);
             return cx.notify();
         }
-        self.selected = next(self.selected, self.results.len(), down);
-        self.reveal = if down && self.selected > 0 { Reveal::Down } else { Reveal::Up };
+        let old = self.selected;
+        self.selected = next(old, self.results.len(), down);
+        self.reveal = if self.selected > old { Reveal::Down } else { Reveal::Up };
         cx.notify();
     }
 
