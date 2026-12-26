@@ -54,6 +54,10 @@ not signed.
 | --- | --- |
 | ![Clipboard history with a copied color](docs/images/clipboard.png) | ![Commands that move a window](docs/images/windows.png) |
 
+| Timers | Encodings and hashes |
+| --- | --- |
+| ![A running timer and new ones](docs/images/timers.png) | ![A text in every encoding](docs/images/encodings.png) |
+
 The screenshots show the Linux version. It looks the same on Windows, except for the fonts, the emoji and the icons of apps and files.
 
 ## Keys
