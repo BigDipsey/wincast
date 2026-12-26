@@ -38,6 +38,7 @@ fn row(at: usize, action: Action, is_highlighted: bool, cx: &mut Context<Launche
         .hover(|row| row.bg(rgba(theme.selected)))
         .child(symbol(action.icon).size(px(15.)).text_color(rgba(icon)))
         .child(div().flex_1().child(action.name))
+        .when(action.is_destructive, |row| row.child(key("Ctrl", theme)).child(key("Del", theme)))
         .when(at == 0, |row| row.child(key_icon("corner-down-left", theme)))
         .on_click(cx.listener(move |launcher, _, window, cx| launcher.run_action(at, window, cx)))
 }

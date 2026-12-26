@@ -3,7 +3,7 @@ use std::rc::Rc;
 
 use gpui_kit::*;
 
-use crate::core::{Item, Launcher};
+use crate::core::{Item, Launcher, Question};
 
 const SHOW_FILE: &str = if cfg!(windows) { "Show in Explorer" } else { "Show in File Manager" };
 
@@ -37,6 +37,22 @@ impl Action {
             cx.reveal_path(&path);
             launcher.hide(window);
         })
+    }
+
+    pub fn delete_file(name: &'static str, item: &Item) -> Self {
+        let item = item.clone();
+        let delete = Self::new(name, "trash", move |launcher, _, cx| {
+            let path = item.path.clone();
+            let confirm = move |launcher: &mut Launcher, _: &mut Window, cx: &mut Context<Launcher>| {
+                let result = std::fs::remove_file(&path);
+                launcher.reload(cx);
+                if let Err(error) = result {
+                    launcher.say(error.to_string(), cx);
+                }
+            };
+            launcher.ask(Question::delete(&item, Rc::new(confirm)), cx);
+        });
+        delete.destructive()
     }
 
     pub fn copy(name: &'static str, text: impl Into<String>) -> Self {

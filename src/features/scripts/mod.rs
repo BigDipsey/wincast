@@ -121,6 +121,6 @@ impl ItemHandler for ScriptHandler {
         let edit = Action::new("Edit Script", "pencil", move |launcher, window, cx| {
             launcher.open_target(&path, window, cx);
         });
-        vec![edit, Action::show_in_explorer(&item.path)]
+        vec![edit, Action::show_in_explorer(&item.path), Action::delete_file("Delete Script", item)]
     }
 }

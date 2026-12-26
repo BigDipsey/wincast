@@ -64,6 +64,7 @@ The screenshots show the Linux version. It looks the same on Windows, except for
 | `Enter` | run the selected item |
 | name + ` -a` | start an app, a file or any program like `cmd` as administrator |
 | `Ctrl+K` | show all actions |
+| `Ctrl+Delete` | delete the selected quicklink, snippet, script, sound or clipboard entry |
 | `Ctrl+,` | open the settings |
 | `volume 37`, `brightness 60` | set the exact level |
 | `f`, `s`, `c`, `e` + `Space` | files, web, clipboard, emoji |
@@ -99,10 +100,10 @@ The options of Raycast scripts, like `# @raycast.title`, work too.
 Run `Open Sounds Folder`, put a sound file into it and pick it in the settings under "Timer sound". The first 10 seconds play when a
 timer rings, and opening WinCast stops it. On Linux this needs `ffplay`, `mpv`, GStreamer or PipeWire.
 
-## Start page
+## Start page and hidden items
 
-"Start page" in the settings decides what you see before you type: favorites and suggestions, only your favorites, or just a slim
-search bar.
+"Start page" in the settings decides what you see before you type: favorites and suggestions, only your favorites, or just a slim search
+bar. `Ctrl+K` and "Hide from WinCast" removes any item from the search, and "Hidden items" in the settings brings it back.
 
 ## Theme
 

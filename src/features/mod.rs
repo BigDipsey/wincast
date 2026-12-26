@@ -8,6 +8,7 @@ mod developer;
 mod emoji;
 mod favorites;
 mod files;
+mod hidden;
 mod home;
 mod hotkeys;
 mod library;
@@ -55,6 +56,7 @@ pub fn all(services: &Services) -> Features {
     scripts::add(&mut features, services);
     snippets::add(&mut features, services);
     favorites::add(&mut features, services);
+    hidden::add(&mut features, services);
     autostart::add(services);
     win_key::add(services);
     settings::add(&mut features, services);

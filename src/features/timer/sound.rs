@@ -2,7 +2,9 @@ use std::path::PathBuf;
 
 use gpui_kit::{Context, Window};
 
-use crate::core::{Command, Features, Item, ItemHandler, Kind, Launcher, Page, Services, Setting, Shared, Trailing};
+use crate::core::{
+    Action, Command, Features, Item, ItemHandler, Kind, Launcher, Page, Services, Setting, Shared, Trailing,
+};
 use crate::platform::{SOUND_ENDINGS, play_sound, stop_sound};
 use crate::storage::{self, Settings};
 use crate::ui::theme::ORANGE;
@@ -122,5 +124,10 @@ impl ItemHandler for SoundHandler {
             play_sound(&item.path)
         }
         launcher.refresh_current(cx);
+    }
+
+    fn actions(&self, item: &Item) -> Vec<Action> {
+        let is_file = item.path.file_name().is_some();
+        is_file.then(|| Action::delete_file("Delete Sound", item)).into_iter().collect()
     }
 }

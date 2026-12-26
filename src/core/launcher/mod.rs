@@ -119,6 +119,13 @@ impl Launcher {
         cx.notify();
     }
 
+    pub fn reload(&mut self, cx: &mut Context<Self>) {
+        for open in self.features.opens.clone() {
+            open(self, cx);
+        }
+        self.refresh(cx);
+    }
+
     pub fn refresh_from_background(&mut self, cx: &mut Context<Self>) {
         if self.page.follows_background_changes() {
             self.refresh(cx);

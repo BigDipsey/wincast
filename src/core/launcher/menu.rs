@@ -41,6 +41,13 @@ impl Launcher {
         actions
     }
 
+    pub fn remove_current(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.menu = None;
+        if let Some(action) = self.item_actions().into_iter().find(|action| action.is_destructive) {
+            (action.run)(self, window, cx);
+        }
+    }
+
     pub fn run_action(&mut self, entry: usize, window: &mut Window, cx: &mut Context<Self>) {
         let action = self.actions().get(entry).cloned();
         self.menu = None;
