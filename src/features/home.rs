@@ -8,8 +8,7 @@ const START: &str = "Start page";
 const SUGGESTIONS: &str = "Suggestions";
 const FAVORITES: &str = "Favorites";
 const BAR: &str = "Slim bar";
-const HELP: &str =
-    "What you see before you type: favorites and suggestions, only your favorites, or just a slim search bar.";
+const HELP: &str = "What you see before you type";
 
 pub fn add(features: &mut Features, services: &Services) {
     let start = Setting::choice("General", START, ("panel-top", BLUE), &[SUGGESTIONS, FAVORITES, BAR]);

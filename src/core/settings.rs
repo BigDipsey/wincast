@@ -2,12 +2,11 @@ use std::rc::Rc;
 
 use gpui_kit::*;
 
-use crate::core::{Icon, Item, Kind, Launcher, Shared, Trailing};
+use crate::core::{Icon, Launcher, Shared};
 use crate::storage::Settings;
 
-pub const EXTRAS: &str = "Extras";
+pub const SETTINGS: &str = "WinCast Settings";
 
-const SECTIONS: [&str; 7] = ["General", "Appearance", "Launcher", EXTRAS, "File Search", "Clipboard & Emoji", "Files"];
 const ON_OFF: [&str; 2] = ["On", "Off"];
 
 type Changed = Rc<dyn Fn(&str, &mut Launcher, &mut Context<Launcher>) -> Result<(), String>>;
@@ -21,12 +20,21 @@ enum Behavior {
     Page(Value),
 }
 
+#[derive(PartialEq, Debug)]
+pub enum SettingState {
+    Switch(bool),
+    Choice { choices: Vec<&'static str>, current: String },
+    Action(&'static str),
+    Page(String),
+}
+
 #[derive(Clone)]
 pub struct Setting {
     pub section: &'static str,
     pub name: &'static str,
-    icon: Icon,
-    explanation: &'static str,
+    pub icon: Icon,
+    pub explanation: &'static str,
+    pub is_main: bool,
     behavior: Behavior,
 }
 
@@ -54,7 +62,7 @@ impl Setting {
     }
 
     fn new(section: &'static str, name: &'static str, icon: Icon, behavior: Behavior) -> Self {
-        Setting { section, name, icon, explanation: "", behavior }
+        Setting { section, name, icon, explanation: "", is_main: false, behavior }
     }
 
     pub fn explain(mut self, explanation: &'static str) -> Self {
@@ -62,8 +70,9 @@ impl Setting {
         self
     }
 
-    pub fn is_page(&self) -> bool {
-        matches!(self.behavior, Behavior::Page(_))
+    pub fn main(mut self) -> Self {
+        self.is_main = true;
+        self
     }
 
     pub fn off(mut self) -> Self {
@@ -71,6 +80,10 @@ impl Setting {
             *default = "Off";
         }
         self
+    }
+
+    fn is_off_at_first(&self) -> bool {
+        matches!(self.behavior, Behavior::Choice { default: "Off", .. })
     }
 
     pub fn on_change(
@@ -83,23 +96,38 @@ impl Setting {
         self
     }
 
-    pub fn change(
+    pub fn state(&self, settings: &Settings) -> SettingState {
+        match &self.behavior {
+            Behavior::Action(_) => SettingState::Action(self.name.split(' ').next().unwrap_or(self.name)),
+            Behavior::Page(value) => SettingState::Page(value()),
+            Behavior::Choice { choices, default, .. } => {
+                let current = settings.get(self.name, default);
+                if *choices == ON_OFF {
+                    SettingState::Switch(current == "On")
+                } else {
+                    SettingState::Choice { choices: choices.clone(), current: current.to_string() }
+                }
+            }
+        }
+    }
+
+    pub fn set(
         &self,
-        is_forward: bool,
+        value: &str,
         launcher: &mut Launcher,
         cx: &mut Context<Launcher>,
     ) -> Result<Option<String>, String> {
         match &self.behavior {
             Behavior::Action(run) => run(launcher, cx),
             Behavior::Page(_) => Ok(None),
-            Behavior::Choice { choices, default, changed } => {
+            Behavior::Choice { default, changed, .. } => {
                 let settings = launcher.services.settings.clone();
                 let old = settings.borrow().get(self.name, default).to_string();
-                let at = choices.iter().position(|choice| *choice == old).unwrap_or(0);
-                let step = if is_forward { 1 } else { choices.len() - 1 };
-                let new = choices[(at + step) % choices.len()];
-                settings.borrow_mut().set(self.name, new);
-                let result = changed.as_ref().map_or(Ok(()), |changed| changed(new, launcher, cx));
+                if old == value {
+                    return Ok(None);
+                }
+                settings.borrow_mut().set(self.name, value);
+                let result = changed.as_ref().map_or(Ok(()), |changed| changed(value, launcher, cx));
                 if result.is_err() {
                     settings.borrow_mut().set(self.name, &old);
                 }
@@ -107,75 +135,30 @@ impl Setting {
             }
         }
     }
-
-    pub fn is_choice(&self) -> bool {
-        matches!(self.behavior, Behavior::Choice { .. })
-    }
-
-    pub fn row(&self, settings: &Settings) -> Item {
-        let mut row = Item::new(Kind::Setting, self.name, "");
-        row.section = self.section;
-        row.icon = self.icon;
-        row.explanation = self.explanation;
-        row.trailing = match &self.behavior {
-            Behavior::Action(_) => Trailing::Open,
-            Behavior::Page(value) => {
-                row.description = value();
-                Trailing::Open
-            }
-            Behavior::Choice { choices, default, .. } => {
-                row.description = settings.get(self.name, default).to_string();
-                if *choices == ON_OFF { Trailing::Switch(row.description == "On") } else { Trailing::Choice }
-            }
-        };
-        row
-    }
-}
-
-pub trait SettingRows {
-    fn rows(&self, query: &str) -> Vec<Item>;
 }
 
 pub struct SettingList {
     values: Shared<Settings>,
     list: Vec<Setting>,
-    more: Vec<Rc<dyn SettingRows>>,
 }
 
 impl SettingList {
     pub fn new(values: Shared<Settings>) -> Self {
-        SettingList { values, list: Vec::new(), more: Vec::new() }
+        SettingList { values, list: Vec::new() }
     }
 
     pub fn add(&mut self, setting: Setting) {
-        if matches!(setting.behavior, Behavior::Choice { default: "Off", .. }) {
+        if setting.is_off_at_first() {
             self.values.borrow_mut().turn_off_at_first(setting.name);
         }
         self.list.push(setting);
-        self.list.sort_by_key(|setting| SECTIONS.iter().position(|section| *section == setting.section));
     }
 
-    pub fn add_rows(&mut self, rows: impl SettingRows + 'static) {
-        self.more.push(Rc::new(rows));
+    pub fn all(&self) -> &[Setting] {
+        &self.list
     }
 
     pub fn extras(&self) -> Vec<Setting> {
-        self.list.iter().filter(|setting| setting.section == EXTRAS && setting.is_choice()).cloned().collect()
-    }
-
-    pub fn get(&self, name: &str) -> Option<Setting> {
-        self.list.iter().find(|setting| setting.name == name).cloned()
-    }
-
-    pub fn rows(&self, query: &str) -> Vec<Item> {
-        let query = query.trim().to_lowercase();
-        let values = self.values.borrow();
-        let found = self
-            .list
-            .iter()
-            .filter(|setting| format!("{} {}", setting.section, setting.name).to_lowercase().contains(&query));
-        let mut rows: Vec<Item> = found.map(|setting| setting.row(&values)).collect();
-        rows.extend(self.more.iter().flat_map(|more| more.rows(&query)));
-        rows
+        self.list.iter().filter(|setting| setting.is_main && setting.is_off_at_first()).cloned().collect()
     }
 }

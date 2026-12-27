@@ -8,8 +8,8 @@ use std::path::PathBuf;
 use gpui_kit::{Context, Window};
 
 use crate::core::{
-    Action, Command, EXTRAS, Features, Item, ItemHandler, ItemSource, Kind, Launcher, Question, Services, Setting,
-    Shared, shared,
+    Action, Command, Features, Item, ItemHandler, ItemSource, Kind, Launcher, Question, Services, Setting, Shared,
+    shared,
 };
 use crate::ui::theme::BLUE;
 use input::{InputHandler, InputPage};
@@ -17,7 +17,7 @@ use run::Runs;
 use script::{Script, all, folder};
 
 const SETTING: &str = "Scripts";
-const HELP: &str = "Every script in the scripts folder becomes a command. Create Script makes the first one for you.";
+const HELP: &str = "Your own scripts become commands. Start with Create Script";
 const TEMPLATE: &str = include_str!("template.txt");
 const START: &str = if cfg!(windows) { "" } else { "#!/bin/sh\n" };
 const ENDING: &str = if cfg!(windows) { "ps1" } else { "sh" };
@@ -47,7 +47,7 @@ pub fn add(features: &mut Features, services: &Services) {
         });
     commands.add(create.setting(SETTING));
     commands.add(show.setting(SETTING));
-    let setting = Setting::switch(EXTRAS, SETTING, ("square-terminal", BLUE)).off().explain(HELP);
+    let setting = Setting::switch("Scripts", SETTING, ("square-terminal", BLUE)).main().off().explain(HELP);
     services.setting_list.borrow_mut().add(setting);
 
     services.catalog.borrow_mut().add(ScriptSource { scripts: scripts.clone(), runs: runs.clone() });

@@ -15,8 +15,7 @@ const SETTING: &str = "Updates";
 const ASK: &str = "Ask me";
 const AUTOMATIC: &str = "Automatic";
 const OFF: &str = "Off";
-const HELP: &str = "WinCast asks GitHub for new versions. \"Automatic\" also installs them while WinCast is hidden. \
-     Your settings stay as they are.";
+const HELP: &str = "Automatic installs them while WinCast is hidden";
 const ICON: (&str, u32) = ("circle-arrow-up", GREEN);
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const PAGE: &str = "https://github.com/BigDipsey/wincast/releases/latest";
@@ -32,6 +31,11 @@ pub fn add(features: &mut Features, services: &Services) {
     };
     let setting = Setting::choice("General", SETTING, ICON, &[ASK, AUTOMATIC, OFF]).explain(HELP);
     services.setting_list.borrow_mut().add(setting);
+    let check = Setting::action("About", "Check for updates", ICON, |launcher, cx| {
+        launcher.run_soon(NAME, cx);
+        Ok(None)
+    });
+    services.setting_list.borrow_mut().add(check);
     let run = updater.clone();
     let words = "aktualisieren neue version upgrade check for updates";
     let command = Command::new(NAME, ICON, words, move |_, launcher, _, cx| run.start(launcher, cx));

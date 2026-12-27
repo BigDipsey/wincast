@@ -8,8 +8,7 @@ use super::rows::{Row, row, value};
 use super::tips::{FAVORITES, TIPS};
 use super::tutorial::{Tutorial, launcher_hint};
 use crate::core::{Launcher, Screen, Services};
-use crate::features::look::{OPTIONS, apply, palette_colors};
-use crate::ui::color::read_color;
+use crate::features::look::{OPTIONS, apply, theme_card};
 use crate::ui::parts::tile;
 use crate::ui::theme::{GREEN, look, theme};
 
@@ -93,17 +92,17 @@ impl Setup {
         }
     }
 
-    fn pick_theme(&self, at: usize, launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
+    fn pick_theme(&self, at: usize, launcher: &mut Launcher, cx: &mut Context<Launcher>) {
         let Some((_, name)) = OPTIONS[0].choices.get(at) else { return };
         self.0.selected.set(at);
-        let result = apply(&OPTIONS[0], name, launcher, window, cx);
+        let result = apply(&OPTIONS[0], name, cx);
         show_problem(result, launcher, cx);
     }
 
-    fn change(&self, at: usize, is_forward: bool, launcher: &mut Launcher, cx: &mut Context<Launcher>) {
+    fn change(&self, at: usize, launcher: &mut Launcher, cx: &mut Context<Launcher>) {
         self.0.selected.set(at);
         if let Some(row) = self.rows().get(at) {
-            let result = row.change(is_forward, launcher, cx);
+            let result = row.change(launcher, cx);
             show_problem(result, launcher, cx);
         }
     }
@@ -128,29 +127,9 @@ impl Setup {
     }
 
     fn theme_card(&self, at: usize, name: &'static str, cx: &mut Context<Launcher>) -> Stateful<Div> {
-        let is_selected = at == self.0.selected.get();
-        let [background, text, accent, selection, _] =
-            palette_colors(name).unwrap_or_default().map(|color| read_color(color).unwrap_or_default());
-        let line = |width: f32, color: u32| div().w(relative(width)).h(px(5.)).rounded_full().bg(rgba(color));
-        let picked = div().p(px(5.)).rounded(px(5.)).bg(rgba(selection)).child(line(0.5, text));
+        let card = theme_card(name, at == self.0.selected.get()).id(("theme", at)).flex_1().min_w_0();
         let setup = self.clone();
-        div()
-            .id(("theme", at))
-            .flex_1()
-            .min_w_0()
-            .flex()
-            .flex_col()
-            .justify_between()
-            .p_3()
-            .rounded(px(12.))
-            .bg(rgba(background))
-            .text_color(rgba(text))
-            .border_2()
-            .border_color(rgba(if is_selected { theme().accent } else { theme().line }))
-            .hover(|card| card.opacity(0.9))
-            .child(div().flex().flex_col().gap(px(6.)).child(line(0.35, accent)).child(picked).child(line(0.7, text)))
-            .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(name))
-            .on_click(cx.listener(move |launcher, _, window, cx| setup.pick_theme(at, launcher, window, cx)))
+        card.on_click(cx.listener(move |launcher, _, _, cx| setup.pick_theme(at, launcher, cx)))
     }
 
     fn list(&self, cx: &mut Context<Launcher>) -> Div {
@@ -166,11 +145,10 @@ impl Setup {
         let services = &self.0.services;
         let is_selected = at == self.0.selected.get();
         let theme = if is_selected { theme().on_selection() } else { theme() };
-        let line =
-            row(item.icon(services), item.name(), item.explanation(services), is_selected, theme).id(("row", at));
+        let line = row(item.icon(), item.name(), item.explanation(), is_selected, theme).id(("row", at));
         let line = line.child(value(item.value(services), theme));
         let setup = self.clone();
-        line.on_click(cx.listener(move |launcher, _, _, cx| setup.change(at, true, launcher, cx)))
+        line.on_click(cx.listener(move |launcher, _, _, cx| setup.change(at, launcher, cx)))
     }
 
     fn end(&self) -> Div {
@@ -252,11 +230,11 @@ impl Screen for Setup {
             "escape" => launcher.leave_screen(window, cx),
             "left" | "right" | "up" | "down" if step == Step::Themes => {
                 if let Some(next) = theme_beside(at, key, OPTIONS[0].choices.len()) {
-                    self.pick_theme(next, launcher, window, cx);
+                    self.pick_theme(next, launcher, cx);
                 }
             }
             "up" | "down" => self.select(key == "down", cx),
-            "left" | "right" | "space" => self.change(at, key != "left", launcher, cx),
+            "left" | "right" | "space" => self.change(at, launcher, cx),
             _ => return false,
         }
         true

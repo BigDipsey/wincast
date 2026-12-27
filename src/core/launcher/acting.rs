@@ -43,6 +43,15 @@ impl Launcher {
         }
     }
 
+    pub fn run_soon(&self, name: &'static str, cx: &mut Context<Self>) {
+        let (window, launcher) = (self.window, cx.entity());
+        cx.defer(move |cx| {
+            let _ = window.update(cx, |_, window, cx| {
+                launcher.update(cx, |launcher, cx| launcher.run_by_name(name, window, cx));
+            });
+        });
+    }
+
     pub fn primary(&self) -> Option<&'static str> {
         if let Some(screen) = &self.screen {
             return Some(screen.primary());

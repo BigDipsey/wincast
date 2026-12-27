@@ -4,7 +4,7 @@ use std::rc::Rc;
 use gpui_kit::{Context, Window};
 
 use crate::core::{
-    Action, AnswerSource, Command, EXTRAS, Features, Item, ItemHandler, Kind, Launcher, Page, Services, Setting, shared,
+    Action, AnswerSource, Command, Features, Item, ItemHandler, Kind, Launcher, Page, Services, Setting, shared,
 };
 use crate::features::library::{Book, BookPage, BookSource, create_command, edit_actions};
 use crate::features::web::encode;
@@ -29,7 +29,12 @@ pub fn add(features: &mut Features, services: &Services) {
     let mut commands = services.commands.borrow_mut();
     commands.add(Command::page("Search Quicklinks", ("link", BLUE), "", NAME).setting(NAME));
     commands.add(create_command(&book, "Create Quicklink", ("link-2", BLUE)));
-    services.setting_list.borrow_mut().add(Setting::switch(EXTRAS, NAME, ("link", BLUE)).off());
+    services.setting_list.borrow_mut().add(
+        Setting::switch("Quicklinks", NAME, ("link", BLUE))
+            .main()
+            .explain("Open links and folders by a name or keyword")
+            .off(),
+    );
     services.catalog.borrow_mut().add(BookSource(book.clone()));
     services.catalog.borrow_mut().add_answers(Keywords(book.clone()));
     features.page(BookPage(book.clone()));

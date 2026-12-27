@@ -241,14 +241,14 @@ impl LookOption {
         (self.get)(look)
     }
 
-    pub fn label(&self, look: &Look) -> String {
-        let value = self.value(look);
-        let known = self.choices.iter().find(|choice| choice.1 == value);
-        known.map_or(value, |choice| choice.0.to_string())
+    pub fn read(&self, text: &str) -> Option<String> {
+        let words = text.trim().to_lowercase();
+        let known = self.choices.iter().find(|choice| choice.0.to_lowercase() == words || choice.1 == words);
+        known.map(|choice| choice.1.to_string()).or_else(|| (self.read)(text.trim()))
     }
 
-    pub fn typed(&self, text: &str) -> Option<String> {
-        (self.read)(text.trim()).filter(|value| self.choices.iter().all(|choice| choice.1 != value))
+    pub fn can_be_typed(&self) -> bool {
+        ["10", "#4c9dff", "800 x 500"].iter().any(|text| (self.read)(text).is_some())
     }
 
     pub fn change(&self, look: &mut Look, value: &str) {
@@ -320,36 +320,39 @@ mod tests {
             for (label, value) in option.choices {
                 let mut look = Look::default();
                 option.change(&mut look, value);
-                assert_eq!((option.value(&look).as_str(), option.label(&look).as_str()), (*value, *label));
+                assert_eq!((option.value(&look).as_str(), option.read(label).as_deref()), (*value, Some(*value)));
             }
         }
     }
 
     #[test]
-    fn names_the_default_look() {
-        let label = |name: &str| option(name).label(&Look::default());
-        assert_eq!([label("Theme"), label("Corners"), label("Window size")], ["Dark", "Very round", "Normal"]);
-        assert_eq!([label("Transparency"), label("Position")], ["5%", "Center"]);
+    fn starts_with_a_known_look() {
+        for option in &OPTIONS {
+            let value = option.value(&Look::default());
+            assert!(option.choices.iter().any(|choice| choice.1 == value), "{}", option.name);
+        }
     }
 
     #[test]
     fn takes_typed_values() {
-        assert_eq!(option("Accent color").typed("ABCDEF").as_deref(), Some("#abcdef"));
-        assert_eq!(option("Transparency").typed("37%").as_deref(), Some("37"));
-        assert_eq!(option("Window size").typed("800x500").as_deref(), Some("800 x 500"));
+        assert_eq!(option("Accent color").read("ABCDEF").as_deref(), Some("#abcdef"));
+        assert_eq!(option("Transparency").read("37%").as_deref(), Some("37"));
+        assert_eq!(option("Window size").read("800x500").as_deref(), Some("800 x 500"));
     }
 
     #[test]
     fn refuses_wrong_values() {
-        assert_eq!(option("Accent color").typed("red"), None);
-        assert_eq!(option("Background color").typed("#19191b80"), None);
-        assert_eq!(option("Transparency").typed("95"), None);
-        assert_eq!(option("Window size").typed("10x10"), None);
+        assert_eq!(option("Accent color").read("reddish"), None);
+        assert_eq!(option("Accent color").read("Red").as_deref(), Some("#ff5a50"));
+        assert_eq!(option("Background color").read("#19191b80"), None);
+        assert_eq!(option("Transparency").read("95"), None);
+        assert_eq!(option("Window size").read("10x10"), None);
     }
 
     #[test]
     fn notices_custom_colors() {
         let look = Look { accent: "#123456".into(), ..Look::default() };
-        assert_eq!(option("Theme").label(&look), "Custom");
+        assert_eq!(option("Theme").value(&look), "Custom");
+        assert_eq!(OPTIONS.iter().filter(|option| option.can_be_typed()).count(), 10);
     }
 }

@@ -8,8 +8,7 @@ use chrono::Local;
 use gpui_kit::{Context, Task, Window};
 
 use crate::core::{
-    Command, EXTRAS, Features, Item, ItemHandler, Kind, Launcher, Page, Question, Services, Setting, Shared, Trailing,
-    shared,
+    Command, Features, Item, ItemHandler, Kind, Launcher, Page, Question, Services, Setting, Shared, Trailing, shared,
 };
 use crate::storage::Timer;
 use crate::ui::theme::ORANGE;
@@ -18,7 +17,7 @@ use wish::{Wish, countdown, pretty_length};
 
 const NAME: &str = "Timers";
 const SETTING: &str = "Timers";
-const HELP: &str = "Type timer and a length or a time, for example timer 10m pizza or timer 15:30 call.";
+const HELP: &str = "Try timer 10m pizza or timer 15:30 call";
 const PRESETS: [&str; 4] = ["5m", "10m", "25m", "1h"];
 const TICK: Duration = Duration::from_millis(500);
 const TICKS_TO_APPEAR: usize = 4;
@@ -26,7 +25,7 @@ const TICKS_TO_APPEAR: usize = 4;
 pub fn add(features: &mut Features, services: &Services) {
     let command = Command::page("Start Timer", ("timer", ORANGE), "wecker countdown alarm pomodoro eieruhr", NAME);
     services.commands.borrow_mut().add(command.setting(SETTING));
-    let setting = Setting::switch(EXTRAS, SETTING, ("timer", ORANGE)).off().explain(HELP);
+    let setting = Setting::switch("Timers", SETTING, ("timer", ORANGE)).main().off().explain(HELP);
     services.setting_list.borrow_mut().add(setting);
     sound::add(features, services);
     let clock = Clock::load(services.settings.clone());

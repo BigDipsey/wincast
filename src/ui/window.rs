@@ -2,7 +2,7 @@ use gpui_kit::component::input::{Backspace, Escape, IndentInline, MoveDown, Move
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use crate::core::{Launcher, Layout, Menu};
+use crate::core::{Launcher, Layout, Menu, SETTINGS};
 use crate::ui::theme::*;
 use crate::ui::{facts, footer, grid, header, list, menu, preview, question};
 
@@ -104,9 +104,7 @@ fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> (Div, f32) {
 fn with_keys(frame: Div, cx: &mut Context<Launcher>) -> Div {
     frame
         .on_action(cx.listener(|launcher, _: &ToggleActions, _, cx| launcher.toggle_menu(Menu::Item, cx)))
-        .on_action(
-            cx.listener(|launcher, _: &OpenSettings, window, cx| launcher.go_to("Settings", String::new(), window, cx)),
-        )
+        .on_action(cx.listener(|launcher, _: &OpenSettings, window, cx| launcher.run_by_name(SETTINGS, window, cx)))
         .capture_action(cx.listener(|launcher, _: &Escape, window, cx| {
             cx.stop_propagation();
             launcher.back(window, cx);

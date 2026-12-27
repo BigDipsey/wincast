@@ -21,27 +21,30 @@ impl Row {
         }
     }
 
-    pub fn change(&self, is_forward: bool, launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Result<(), String> {
+    pub fn change(&self, launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Result<(), String> {
         match self {
             Row::Tip(_) => Ok(()),
             Row::Hotkey(favorite) => favorite.change(&mut launcher.services.hotkeys.borrow_mut()),
-            Row::Setting(setting) => setting.change(is_forward, launcher, cx).map(|_| ()),
+            Row::Setting(setting) => {
+                let is_on = launcher.services.settings.borrow().is_on(setting.name);
+                setting.set(if is_on { "Off" } else { "On" }, launcher, cx).map(|_| ())
+            }
         }
     }
 
-    pub fn icon(&self, services: &Services) -> Icon {
+    pub fn icon(&self) -> Icon {
         match self {
             Row::Tip(tip) => tip.icon,
             Row::Hotkey(favorite) => favorite.icon,
-            Row::Setting(setting) => setting.row(&services.settings.borrow()).icon,
+            Row::Setting(setting) => setting.icon,
         }
     }
 
-    pub fn explanation(&self, services: &Services) -> &'static str {
+    pub fn explanation(&self) -> &'static str {
         match self {
             Row::Tip(_) => "",
             Row::Hotkey(favorite) => favorite.help,
-            Row::Setting(setting) => setting.row(&services.settings.borrow()).explanation,
+            Row::Setting(setting) => setting.explanation,
         }
     }
 

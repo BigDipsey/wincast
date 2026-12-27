@@ -10,15 +10,14 @@ use watcher::Watcher;
 
 const NAME: &str = "System";
 const SETTING: &str = "System";
-const HELP: &str =
-    "Shows CPU, memory, open ports and programs on one page. Type port 3000 or kill node to end something.";
+const HELP: &str = "Hardware, open ports and programs on one page";
 const WORDS: &str = "kill task manager prozesse processes beenden cpu ram memory port ports localhost usage auslastung \
                      hardware disk festplatte network netzwerk";
 
 pub fn add(features: &mut Features, services: &Services) {
     let command = Command::page(NAME, ("activity", BLUE), WORDS, NAME);
     services.commands.borrow_mut().add(command.setting(SETTING).suggested());
-    let setting = Setting::switch("Launcher", SETTING, ("activity", BLUE)).explain(HELP);
+    let setting = Setting::switch("System", SETTING, ("activity", BLUE)).main().explain(HELP);
     services.setting_list.borrow_mut().add(setting);
 
     let watcher = Watcher::new(NAME);

@@ -35,7 +35,11 @@ pub fn add(features: &mut Features, services: &Services) {
     features.handler(Kind::File, FileHandler);
 
     let mut settings = services.setting_list.borrow_mut();
-    settings.add(Setting::switch("File Search", SETTING, ("file-search", BLUE)));
+    settings.add(
+        Setting::switch("File Search", SETTING, ("file-search", BLUE))
+            .main()
+            .explain("Search your own folders and see a preview"),
+    );
     for (_, name, icon) in FOLDERS {
         let files = files.clone();
         settings.add(Setting::switch("File Search", name, (icon, GRAY)).on_change(move |_, launcher, cx| {

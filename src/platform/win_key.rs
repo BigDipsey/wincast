@@ -47,7 +47,7 @@ mod windows {
     }
 
     pub fn win_key_help() -> &'static str {
-        "Press the key on its own to open WinCast instead of the Start menu. Shortcuts like Win+E still work."
+        "Instead of the Start menu. Shortcuts like Win+E still work"
     }
 
     pub fn set_win_key(on: bool) -> Result<(), String> {

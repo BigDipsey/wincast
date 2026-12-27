@@ -1,17 +1,17 @@
+mod card;
 mod options;
-mod page;
 
 use std::cell::Cell;
 
-use gpui_kit::Context;
+use gpui_kit::{App, Context};
 
-use crate::core::{Action, ActionProvider, Command, Features, Item, Kind, Launcher, Services, Setting};
-use crate::storage::{Look, look_changed, look_file, save_look};
-use crate::ui::theme::{ORANGE, PINK, load_theme, look};
-use page::{ChoiceHandler, OptionPage};
+use crate::core::{Action, ActionProvider, Command, Features, Item, Launcher, Services, Setting};
+use crate::features::settings::{APPEARANCE, open};
+use crate::storage::{Look, load_look, look_changed, look_file, save_look};
+use crate::ui::theme::{ORANGE, PINK, load_theme};
 
-pub use options::{OPTIONS, palette_colors};
-pub use page::apply;
+pub use card::theme_card;
+pub use options::{LookOption, OPTIONS};
 
 const SECTION: &str = "Appearance";
 const EDIT: &str = "Edit Theme";
@@ -24,11 +24,6 @@ pub fn add(features: &mut Features, services: &Services) {
     services.commands.borrow_mut().add(command);
 
     let mut settings = services.setting_list.borrow_mut();
-    for option in &OPTIONS {
-        settings.add(Setting::page(SECTION, option.name, (option.icon, PINK), || option.label(&look())));
-        features.page(OptionPage(option));
-    }
-    features.handler(Kind::Look, ChoiceHandler);
     features.app_actions(ChangeTheme);
     settings.add(Setting::action(SECTION, "Edit theme file", ("file-pen", PINK), |_, _| edit().map(|()| None)));
     settings.add(Setting::action(SECTION, "Reset theme", ("rotate-ccw", ORANGE), |_, cx| {
@@ -49,10 +44,15 @@ struct ChangeTheme;
 
 impl ActionProvider for ChangeTheme {
     fn actions(&self, _: Option<&Item>) -> Vec<Action> {
-        vec![Action::new("Change Theme", "palette", |launcher, window, cx| {
-            launcher.go_to(OPTIONS[0].name, String::new(), window, cx);
-        })]
+        vec![Action::new("Change Theme", "palette", |_, _, cx| open(APPEARANCE, None, cx))]
     }
+}
+
+pub fn apply(option: &LookOption, value: &str, cx: &mut App) -> Result<(), String> {
+    let mut look = load_look()?;
+    option.change(&mut look, value);
+    save_look(&look);
+    load_theme(cx)
 }
 
 fn reload(launcher: &mut Launcher, cx: &mut Context<Launcher>) {

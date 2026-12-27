@@ -11,7 +11,7 @@ use crate::ui::theme::RED;
 
 const NAME: &str = "Clipboard";
 const SETTING: &str = "Clipboard history";
-const SECTION: &str = "Clipboard & Emoji";
+const SECTION: &str = "Clipboard";
 const MOST_ENTRIES: usize = 50;
 const LONGEST_ENTRY: usize = 20_000;
 const PAUSE: Duration = Duration::from_millis(600);
@@ -25,12 +25,17 @@ pub fn add(features: &mut Features, services: &Services) {
 
     let mut settings = services.setting_list.borrow_mut();
     let changed = history.clone();
-    settings.add(Setting::switch(SECTION, SETTING, ("clipboard-list", RED)).on_change(move |new, _, _| {
-        if new == "Off" {
-            changed.borrow_mut().clear();
-        }
-        Ok(())
-    }));
+    settings.add(
+        Setting::switch("Clipboard", SETTING, ("clipboard-list", RED))
+            .main()
+            .explain("Keeps what you copied until you quit WinCast")
+            .on_change(move |new, _, _| {
+                if new == "Off" {
+                    changed.borrow_mut().clear();
+                }
+                Ok(())
+            }),
+    );
     let cleared = history.clone();
     settings.add(Setting::action(SECTION, "Clear clipboard history", ("trash", RED), move |_, cx| {
         cleared.borrow_mut().clear();

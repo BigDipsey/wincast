@@ -21,7 +21,11 @@ pub fn add(features: &mut Features, services: &Services) {
     });
     services.catalog.borrow_mut().add(FixedItems(actions.collect()));
     services.catalog.borrow_mut().add_answers(ExactLevels);
-    services.setting_list.borrow_mut().add(Setting::switch("Launcher", SETTING, ("power", RED)));
+    services.setting_list.borrow_mut().add(
+        Setting::switch("System Actions", SETTING, ("power", RED))
+            .main()
+            .explain("Volume, brightness, screenshots, lock and more"),
+    );
     features.handler(Kind::System, SystemHandler(system_control()));
 }
 

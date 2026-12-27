@@ -28,10 +28,6 @@ pub enum Kind {
     ShellCommand,
     Shell,
     Sound,
-    Hidden,
-    Setting,
-    Look,
-    Hotkey,
 }
 
 pub struct KindInfo {
@@ -65,10 +61,6 @@ impl Kind {
             Kind::ShellCommand => ("Run Command", "Command", ("square-terminal", GREEN)),
             Kind::Shell => ("Shells", "Shell", ("square-terminal", GREEN)),
             Kind::Sound => ("Sounds", "", ("music", ORANGE)),
-            Kind::Hidden => ("Hidden", "", ("eye-off", GRAY)),
-            Kind::Setting => ("Settings", "", ("settings", GRAY)),
-            Kind::Look => ("Appearance", "", ("palette", PINK)),
-            Kind::Hotkey => ("Hotkeys", "", ("keyboard", GRAY)),
         };
         KindInfo { section, label, icon }
     }
@@ -79,10 +71,6 @@ pub enum Trailing {
     Label,
     Text,
     Value,
-    Switch(bool),
-    Choice,
-    Open,
-    Keys,
 }
 
 #[derive(Clone)]

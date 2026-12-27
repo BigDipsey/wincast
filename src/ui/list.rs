@@ -90,21 +90,9 @@ fn with_value(item: &Item, theme: Theme, cx: &App) -> Div {
 
 fn trailing(launcher: &Launcher, item: &Item, theme: Theme) -> Div {
     let end = div().flex().flex_shrink_0().items_center().gap_1().text_xs().text_color(rgba(theme.muted));
-    let field =
-        |color: u32| div().h(px(22.)).px_2().flex().items_center().rounded(px(6.)).border_1().border_color(rgba(color));
     match item.trailing {
         Trailing::Value => end,
         Trailing::Text => end.child(item.description.clone()),
-        Trailing::Switch(on) => end.child(switch(on)),
-        Trailing::Open => end.child(item.description.clone()).child(symbol("chevron-right").size(px(14.))),
-        Trailing::Choice => end.child(item.description.clone()).child(symbol("chevrons-up-down").size(px(12.))),
-        Trailing::Keys if launcher.is_capturing(&item.name) => {
-            end.child(field(theme.accent).text_color(rgba(theme.text)).child("Press keys..."))
-        }
-        Trailing::Keys if item.description.is_empty() => {
-            end.child(field(theme.line).text_color(rgba(theme.faint)).child("Record Hotkey"))
-        }
-        Trailing::Keys => end.children(keys(&item.description, theme)),
         Trailing::Label => {
             let shortcut = item.shortcut.iter().map(|name| key(*name, theme));
             end.children(hotkey(launcher, item, theme))

@@ -8,7 +8,7 @@ mod tools;
 use gpui_kit::{ClipboardItem, Context, Window};
 
 use crate::core::{
-    Action, AnswerSource, Command, EXTRAS, Features, Item, ItemHandler, Kind, Launcher, Page, Preview, PreviewContent,
+    Action, AnswerSource, Command, Features, Item, ItemHandler, Kind, Launcher, Page, Preview, PreviewContent,
     Services, Setting, Shared, shared,
 };
 use crate::ui::theme::CYAN;
@@ -17,15 +17,14 @@ use tools::{Hit, TOOLS, direct, find};
 
 const NAME: &str = "Developer Tools";
 const SETTING: &str = "Developer tools";
-const HELP: &str = "Try uuid, password 24, base64 hello, sha256 hello or timestamp 1700000000. Developer Tools also works \
-                    with what you copied.";
+const HELP: &str = "Try uuid, password 24 or sha256 hello";
 const WORDS: &str = "uuid password passwort json format jwt timestamp zeitstempel date datum";
 const SECRET: &str = "secret";
 
 pub fn add(features: &mut Features, services: &Services) {
     let command = Command::page(NAME, ("code-xml", CYAN), WORDS, NAME);
     services.commands.borrow_mut().add(command.setting(SETTING));
-    let setting = Setting::switch(EXTRAS, SETTING, ("code-xml", CYAN)).off().explain(HELP);
+    let setting = Setting::switch("Developer Tools", SETTING, ("code-xml", CYAN)).main().off().explain(HELP);
     services.setting_list.borrow_mut().add(setting);
     services.catalog.borrow_mut().add_answers(DirectAnswers);
     let words = "encode decode encoding tabelle hash md5 sha1 sha256 sha512 base64 hex binary url html unicode rot13";

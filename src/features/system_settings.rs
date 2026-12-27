@@ -17,7 +17,15 @@ pub fn add(features: &mut Features, services: &Services) {
         ..Item::builtin(Kind::Page, name, (icon, *color), words)
     });
     services.catalog.borrow_mut().add(FixedItems(pages.collect()));
-    services.setting_list.borrow_mut().add(Setting::switch("Launcher", SETTING, ("settings", GRAY)));
+    services.setting_list.borrow_mut().add(
+        Setting::switch(
+            if cfg!(windows) { "Windows Settings" } else { "System Settings" },
+            SETTING,
+            ("settings", GRAY),
+        )
+        .main()
+        .explain("Open a page of the system settings by its name"),
+    );
     features.handler(Kind::Page, PageHandler(system));
 }
 

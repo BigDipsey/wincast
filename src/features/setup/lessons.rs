@@ -75,7 +75,7 @@ pub static LESSONS: [Lesson; 6] = [
     },
     Lesson {
         title: "Open the settings",
-        hint: "Change the look, set hotkeys and turn off what you don't need.",
+        hint: "They open in their own window: look, features and hotkeys.",
         presses: &[Press::Ctrl(",")],
         before: Some(START),
         after: View {

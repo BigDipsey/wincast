@@ -12,7 +12,7 @@ use std::rc::Rc;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
 
-use crate::core::{Features, Item, KeyCapture, Layout, Page, Screen, Services};
+use crate::core::{Features, Item, Layout, Page, Screen, Services};
 use crate::platform;
 use crate::ui::{Grid, Icons};
 
@@ -28,6 +28,7 @@ pub enum Reveal {
 }
 
 pub struct Launcher {
+    pub window: AnyWindowHandle,
     pub services: Services,
     pub features: Features,
     pub search: Entity<InputState>,
@@ -42,7 +43,6 @@ pub struct Launcher {
     pub menu: Option<usize>,
     pub menu_kind: Menu,
     pub question: Option<Question>,
-    pub capture: Option<Rc<dyn KeyCapture>>,
     pub notice: Option<String>,
     _subscriptions: Vec<Subscription>,
 }
@@ -58,18 +58,20 @@ impl Launcher {
         });
         let focus = cx.observe_window_activation(window, |this, window, cx| {
             if !platform::is_focused(window) {
-                this.stop_capture();
                 this.hide(window);
                 cx.notify();
             }
         });
-        let view = cx.weak_entity();
+        let (view, own) = (cx.weak_entity(), window.window_handle());
         let keys = cx.intercept_keystrokes(move |event, window, cx| {
-            let _ = view.update(cx, |this, cx| this.intercept(&event.keystroke, window, cx));
+            if window.window_handle() == own {
+                let _ = view.update(cx, |this, cx| this.intercept(&event.keystroke, window, cx));
+            }
         });
 
         let starts = std::mem::take(&mut features.starts);
         let mut this = Launcher {
+            window: own,
             services,
             page: features.pages[0].clone(),
             features,
@@ -84,7 +86,6 @@ impl Launcher {
             menu: None,
             menu_kind: Menu::Item,
             question: None,
-            capture: None,
             notice: None,
             _subscriptions: vec![typing, focus, keys],
         };
@@ -109,7 +110,7 @@ impl Launcher {
         if page.layout() == Layout::Grid {
             self.grid.fill(&self.results);
         }
-        self.stop_capture();
+        self.notice = None;
         let missing = self.icons.missing(&self.results);
         self.load_icons(missing, cx);
         self.menu = None;
@@ -150,7 +151,7 @@ impl Launcher {
         if is_shown && self.menu.is_none() && self.question.is_none() {
             self.refresh_current(cx);
         }
-        is_shown && cx.active_window().is_some()
+        is_shown && cx.active_window() == Some(self.window)
     }
 
     pub fn load_icons(&mut self, missing: Vec<PathBuf>, cx: &mut Context<Self>) {

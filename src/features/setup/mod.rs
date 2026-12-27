@@ -7,7 +7,7 @@ mod tutorial;
 
 use std::rc::Rc;
 
-use crate::core::{Command, Services};
+use crate::core::{Command, Services, Setting};
 use crate::ui::theme::{GREEN, PINK};
 use screen::{SETUP, Setup, TOUR};
 
@@ -23,6 +23,11 @@ pub fn add(services: &Services) {
         launcher.show_screen(Rc::new(Setup::new(&SETUP, all.clone(), window, cx)), cx);
     });
     services.commands.borrow_mut().add(command);
+    let again = Setting::action("About", "Show the setup again", ("sliders-horizontal", PINK), |launcher, cx| {
+        launcher.run_soon(NAME, cx);
+        Ok(None)
+    });
+    services.setting_list.borrow_mut().add(again);
     let words = "tutorial help hilfe lernen anleitung tasten shortcuts keys tour";
     let all = services.clone();
     let command = Command::new(TUTORIAL, ("graduation-cap", GREEN), words, move |_, launcher, window, cx| {

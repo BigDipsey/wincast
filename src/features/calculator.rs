@@ -8,7 +8,9 @@ const LONGEST_SUM: usize = 200;
 
 pub fn add(features: &mut Features, services: &Services) {
     services.catalog.borrow_mut().add_answers(Calculator);
-    services.setting_list.borrow_mut().add(Setting::switch("Launcher", SETTING, ("calculator", ORANGE)));
+    services.setting_list.borrow_mut().add(
+        Setting::switch("Calculator", SETTING, ("calculator", ORANGE)).main().explain("Try 128 * 7 or 5 km to mi"),
+    );
     features.handler(Kind::Calc, AnswerHandler);
 }
 

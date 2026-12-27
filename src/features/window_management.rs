@@ -2,7 +2,7 @@ use std::rc::Rc;
 
 use gpui_kit::{Context, Window};
 
-use crate::core::{EXTRAS, Features, FixedItems, Item, ItemHandler, Kind, Launcher, Services, Setting};
+use crate::core::{Features, FixedItems, Item, ItemHandler, Kind, Launcher, Services, Setting};
 use crate::platform::{Placement, WindowAction, WindowControl, window_control};
 use crate::ui::theme::CYAN;
 
@@ -15,7 +15,12 @@ pub fn add(features: &mut Features, services: &Services) {
         ..Item::builtin(Kind::Window, name, (icon, CYAN), words)
     });
     services.catalog.borrow_mut().add(FixedItems(actions.collect()));
-    services.setting_list.borrow_mut().add(Setting::switch(EXTRAS, SETTING, ("panel-left", CYAN)).off());
+    services.setting_list.borrow_mut().add(
+        Setting::switch("Window Management", SETTING, ("panel-left", CYAN))
+            .main()
+            .explain("Move windows to halves, corners and other screens")
+            .off(),
+    );
     features.handler(Kind::Window, WindowHandler(window_control()));
 }
 

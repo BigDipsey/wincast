@@ -59,13 +59,13 @@ pub fn all(services: &Services) -> Features {
     terminal::add(&mut features, services);
     snippets::add(&mut features, services);
     favorites::add(&mut features, services);
-    hidden::add(&mut features, services);
+    hidden::add(&mut features);
     autostart::add(services);
     update::add(&mut features, services);
     win_key::add(services);
     settings::add(&mut features, services);
     look::add(&mut features, services);
-    hotkeys::add(&mut features, services);
+    hotkeys::add(&mut features);
     setup::add(services);
     quit::add(&mut features, services);
     extras::keep_for_older_versions(services);

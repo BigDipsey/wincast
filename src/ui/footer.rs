@@ -1,7 +1,7 @@
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use crate::core::{Launcher, Layout, Menu};
+use crate::core::{Launcher, Layout, Menu, SETTINGS};
 use crate::features::SETTINGS_SHORTCUT;
 use crate::ui::parts::{self, PILL, at_bar, key, key_icon, pill, side};
 use crate::ui::theme::*;
@@ -58,7 +58,7 @@ pub fn settings_hint(cx: &mut Context<Launcher>) -> Stateful<Div> {
     hint.text_color(rgba(theme().muted))
         .child(div().mr_1().child("Settings"))
         .children(keys)
-        .on_click(cx.listener(|launcher, _, window, cx| launcher.go_to("Settings", String::new(), window, cx)))
+        .on_click(cx.listener(|launcher, _, window, cx| launcher.run_by_name(SETTINGS, window, cx)))
 }
 
 pub fn start_hint(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {

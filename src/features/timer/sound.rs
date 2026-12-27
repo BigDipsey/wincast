@@ -23,7 +23,7 @@ const HELP: &str = if cfg!(windows) {
 pub fn add(features: &mut Features, services: &Services) {
     let settings = services.settings.clone();
     let value = move || chosen(&settings.borrow()).map_or(SYSTEM.to_string(), |path| name(&path));
-    services.setting_list.borrow_mut().add(Setting::page("Launcher", NAME, ICON, value));
+    services.setting_list.borrow_mut().add(Setting::page("Timers", NAME, ICON, value));
     let command =
         Command::new(FOLDER, ("folder-open", ORANGE), "sound ton musik klingelton", |_, launcher, window, cx| {
             launcher.open_target(&folder(), window, cx);
@@ -76,7 +76,7 @@ impl Page for SoundPage {
     }
 
     fn parent(&self) -> Option<&'static str> {
-        Some("Settings")
+        Some(super::NAME)
     }
 
     fn placeholder(&self) -> &'static str {

@@ -20,7 +20,7 @@ const TONES: [(&str, SkinTone); 6] = [
 
 pub fn add(features: &mut Features, services: &Services) {
     services.commands.borrow_mut().add(Command::page("Search Emoji & Symbols", ICON, "smiley", NAME));
-    let tone = Setting::choice("Clipboard & Emoji", TONE, ICON, &TONES.map(|(name, _)| name));
+    let tone = Setting::choice("Emoji", TONE, ICON, &TONES.map(|(name, _)| name));
     services.setting_list.borrow_mut().add(tone);
     features.page(EmojiPage(services.clone()));
     features.handler(Kind::Emoji, EmojiHandler);
