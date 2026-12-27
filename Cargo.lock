@@ -8030,6 +8030,7 @@ dependencies = [
  "async-channel",
  "base64 0.22.1",
  "chrono",
+ "embed-resource",
  "emojis",
  "file_icon_provider",
  "getrandom 0.4.4",
