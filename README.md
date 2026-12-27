@@ -51,6 +51,10 @@ These extras are off until you turn them on, in the setup or in the settings:
 | --- | --- |
 | ![Hardware, open ports and programs](docs/images/system.png) | ![A lesson with keys that light up](docs/images/keys.png) |
 
+| The settings | A list of colors |
+| --- | --- |
+| ![The settings window](docs/images/settings.png) | ![Picking an accent color](docs/images/colors.png) |
+
 | Apps and their actions | Files with a preview |
 | --- | --- |
 | ![An app with the open actions menu](docs/images/apps.png) | ![File search with the preview of a video](docs/images/files.png) |

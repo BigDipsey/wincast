@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.0
+
+### New
+
+- The settings have their own window. Open it with `Ctrl+,`: `Tab` goes to the next page, the arrow keys pick and change, typing searches
+- Every feature has its own page with its switch, its options and its hotkeys
+- "Own..." takes any color or number you type
+
+### Fixed
+
+- WinCast has its icon in the taskbar and in the Explorer
+
+### How to update
+
+Run `Update WinCast` if you have 0.3.0 or newer, or install this version over the old one. Your settings stay as they are.
+
 ## 0.5.0
 
 WinCast shows less at once, and what you need is easier to find.
