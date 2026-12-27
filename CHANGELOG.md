@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0
+
+### New
+
+- Run commands in a terminal: `> npm run dev` opens a new tab in WinCast's own terminal window
+- Choose the shell with `Shift+Tab`: PowerShell, Command Prompt, Git Bash and WSL on Windows, Bash, Zsh and Fish on Linux
+- Complete commands with `Tab`: git, cargo, npm, docker, winget, your git branches, npm scripts and folders
+- Your own completions: run `Edit Command Suggestions`
+- `> cd projects` remembers the folder for the next commands
+- `Ctrl+Shift+Enter` runs a command as administrator
+
+### How to update
+
+Run `Update WinCast` if you have 0.3.0, or install this version over the old one. Your settings stay as they are.
+
 ## 0.3.0
 
 ### New
