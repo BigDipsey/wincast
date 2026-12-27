@@ -53,7 +53,7 @@ mod tests {
 
     #[test]
     fn shortens_the_home_folder() {
-        let short = |folder| short(Path::new(folder), Path::new("/home/me"));
-        assert_eq!([short("/home/me"), short("/home/me/a"), short("/etc")], ["~", "~/a", "/etc"].map(String::from));
+        let short = |folder| PathBuf::from(short(Path::new(folder), Path::new("/home/me")));
+        assert_eq!([short("/home/me"), short("/home/me/a"), short("/etc")], ["~", "~/a", "/etc"].map(PathBuf::from));
     }
 }
