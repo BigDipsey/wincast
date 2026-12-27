@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use gpui_kit::component::Icon;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -7,6 +9,8 @@ use crate::ui::theme::{SWITCH_CONTRAST, Theme, theme};
 
 const CORNER_GAP: f32 = 4.;
 pub const PILL: f32 = 36.;
+
+const LOGO: &str = include_str!("../../packaging/wincast.svg");
 
 pub fn side(space: f32, radius: f32, distance: f32) -> f32 {
     space.max(space_beside(theme().corner, radius, distance))
@@ -26,6 +30,12 @@ pub fn at_bar(element: Div, distance: f32) -> Div {
 
 pub fn symbol(name: &str) -> Icon {
     Icon::empty().path(format!("icons/{name}.svg"))
+}
+
+pub fn logo(size: f32) -> Img {
+    let sized = LOGO.replacen("<svg ", &format!("<svg width=\"{size}\" height=\"{size}\" "), 1);
+    let logo = Image::from_bytes(ImageFormat::Svg, sized.into_bytes());
+    img(Arc::new(logo)).flex_shrink_0().size(px(size))
 }
 
 pub fn tile((name, color): (&str, u32), size: f32) -> Div {

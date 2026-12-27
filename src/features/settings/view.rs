@@ -9,7 +9,7 @@ use super::sections::{GENERAL, Row, SECTIONS, beside, found, section_of};
 use crate::core::{Launcher, SETTINGS, Services};
 use crate::features::look::{LookOption, apply};
 use crate::platform;
-use crate::ui::parts::{PILL, fade, key, key_icon, line, pill, section_title, symbol, tile};
+use crate::ui::parts::{PILL, fade, key, key_icon, line, logo, pill, section_title, tile};
 use crate::ui::theme::{RED, theme};
 
 const SIZE: (f32, f32) = (860., 640.);
@@ -405,10 +405,8 @@ impl Render for SettingsWindow {
 
 impl SettingsWindow {
     fn search(&self) -> Div {
-        let icon = symbol("search").size(px(18.)).text_color(rgba(theme().muted));
-        let icon = div().flex().flex_shrink_0().items_center().justify_center().size(px(24.)).child(icon);
         let input = div().occlude().w(px(420.)).child(Input::new(&self.search).appearance(false));
-        div().h_full().flex().items_center().gap_2().text_lg().child(icon).child(input)
+        div().h_full().flex().items_center().gap_2().text_lg().child(logo(26.)).child(input)
     }
 
     fn sidebar(&self, cx: &mut Context<Self>) -> Stateful<Div> {

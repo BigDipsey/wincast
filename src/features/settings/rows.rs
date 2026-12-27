@@ -9,8 +9,8 @@ use super::view::{Menu, SettingsWindow};
 use crate::core::SettingState;
 use crate::features::look::{OPTIONS, theme_card};
 use crate::platform::LAUNCHER;
-use crate::ui::parts::{popup, section_title, switch, tile};
-use crate::ui::theme::{BLUE, PINK, look, theme};
+use crate::ui::parts::{logo, popup, section_title, switch, tile};
+use crate::ui::theme::{PINK, look, theme};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const ICON: f32 = 26.;
@@ -38,8 +38,10 @@ impl SettingsWindow {
                 div().flex_1().flex().items_center().justify_center().child(text).into_any_element()
             }
             Row::Version => {
+                let name = div().text_lg().font_weight(FontWeight::SEMIBOLD).child(LAUNCHER);
                 let version = end(false).child(format!("Version {VERSION}"));
-                row(at, false, tile(("info", BLUE), ICON), LAUNCHER, "").child(version).into_any_element()
+                let about = div().flex_shrink_0().flex().flex_col().items_center().gap_1().pt_4().pb_5();
+                about.child(logo(72.)).child(name.pt_2()).child(version).into_any_element()
             }
             Row::Themes => self.themes(is_selected, cx).into_any_element(),
             Row::Look(option) => {
