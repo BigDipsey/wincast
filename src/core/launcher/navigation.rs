@@ -84,7 +84,10 @@ impl Launcher {
                 page.setting().is_none_or(|setting| self.services.settings.borrow().is_on(setting))
             };
             let mut pages = self.features.pages.iter().filter(|page| is_on(page));
-            let found = pages.find_map(|page| Some((page.clone(), text.strip_prefix(page.prefix()?)?)));
+            let found = pages.find_map(|page| {
+                let rest = page.prefixes().iter().find_map(|prefix| text.strip_prefix(prefix))?;
+                Some((page.clone(), rest))
+            });
             if let Some((page, rest)) = found {
                 return self.go_to_page(page, rest.to_string(), window, cx);
             }

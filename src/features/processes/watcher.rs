@@ -5,23 +5,31 @@ use gpui_kit::{Context, Task};
 
 use super::group::{Group, group};
 use crate::core::{Launcher, Shared, shared};
-use crate::platform::{Port, ProcessReader, open_ports};
+use crate::platform::{DeviceReader, DeviceUsage, Port, ProcessReader, open_ports};
 
 const FIRST_PAUSE: Duration = Duration::from_millis(400);
 const PAUSE: Duration = Duration::from_secs(2);
 
 #[derive(Default)]
+struct Reader {
+    processes: ProcessReader,
+    device: Option<Option<DeviceReader>>,
+}
+
+#[derive(Default)]
 pub struct Snapshot {
     pub groups: Vec<Group>,
     pub ports: Vec<Port>,
+    pub usage: Option<DeviceUsage>,
 }
 
 impl Snapshot {
-    fn read(reader: &mut ProcessReader) -> Self {
+    fn read(reader: &mut Reader) -> Self {
         let ports = open_ports();
         let own = std::process::id();
-        let processes = reader.read().into_iter().filter(|process| process.id.number != own).collect();
-        Snapshot { groups: group(processes, &ports), ports }
+        let processes = reader.processes.read().into_iter().filter(|process| process.id.number != own).collect();
+        let usage = reader.device.get_or_insert_with(DeviceReader::new).as_mut().map(DeviceReader::read);
+        Snapshot { groups: group(processes, &ports), ports, usage }
     }
 
     pub fn group_of(&self, process: u32) -> Option<&Group> {
@@ -51,7 +59,7 @@ impl Watcher {
         }
         let (page, seen) = (self.page, self.seen.clone());
         let reading = cx.spawn(async move |launcher, cx| {
-            let mut reader = ProcessReader::default();
+            let mut reader = Reader::default();
             let mut pause = FIRST_PAUSE;
             loop {
                 let read = cx.background_executor().spawn(async move {

@@ -77,8 +77,8 @@ impl Page for RunPage {
         Some(SETTING)
     }
 
-    fn prefix(&self) -> Option<&'static str> {
-        Some(">")
+    fn prefixes(&self) -> &'static [&'static str] {
+        &[">"]
     }
 
     fn find(&self, text: &str, _: &mut Context<Launcher>) -> Vec<Item> {

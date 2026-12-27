@@ -126,8 +126,8 @@ impl Page for WebPage {
         NAME
     }
 
-    fn prefix(&self) -> Option<&'static str> {
-        Some("s ")
+    fn prefixes(&self) -> &'static [&'static str] {
+        &["s "]
     }
 
     fn placeholder(&self) -> &'static str {

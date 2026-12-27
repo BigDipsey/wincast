@@ -107,8 +107,8 @@ impl Page for ClipboardPage {
         NAME
     }
 
-    fn prefix(&self) -> Option<&'static str> {
-        Some("c ")
+    fn prefixes(&self) -> &'static [&'static str] {
+        &["c "]
     }
 
     fn placeholder(&self) -> &'static str {

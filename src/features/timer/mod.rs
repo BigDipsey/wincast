@@ -64,8 +64,8 @@ impl Page for TimerPage {
         NAME
     }
 
-    fn prefix(&self) -> Option<&'static str> {
-        Some("timer ")
+    fn prefixes(&self) -> &'static [&'static str] {
+        &["timer "]
     }
 
     fn setting(&self) -> Option<&'static str> {

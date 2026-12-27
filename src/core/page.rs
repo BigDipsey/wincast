@@ -28,6 +28,12 @@ pub struct Preview {
     pub facts: Vec<(&'static str, String)>,
 }
 
+pub struct Fact {
+    pub name: &'static str,
+    pub value: String,
+    pub is_chosen: Option<bool>,
+}
+
 #[derive(Clone, Copy, PartialEq)]
 pub enum Layout {
     List,
@@ -53,8 +59,8 @@ pub trait Page {
         None
     }
 
-    fn prefix(&self) -> Option<&'static str> {
-        None
+    fn prefixes(&self) -> &'static [&'static str] {
+        &[]
     }
 
     fn empty_text(&self, _query: &str) -> &'static str {
@@ -64,6 +70,12 @@ pub trait Page {
     fn preview(&self, _item: &Item, _cx: &mut Context<Launcher>) -> Option<Preview> {
         None
     }
+
+    fn facts(&self) -> Vec<Fact> {
+        Vec::new()
+    }
+
+    fn choose(&self, _fact: &'static str, _: &mut Launcher, _: &mut Context<Launcher>) {}
 
     fn key(&self, _: &Keystroke, _: &mut Launcher, _: &mut Window, _: &mut Context<Launcher>) -> bool {
         false

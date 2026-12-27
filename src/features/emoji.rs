@@ -33,8 +33,8 @@ impl Page for EmojiPage {
         NAME
     }
 
-    fn prefix(&self) -> Option<&'static str> {
-        Some("e ")
+    fn prefixes(&self) -> &'static [&'static str] {
+        &["e "]
     }
 
     fn placeholder(&self) -> &'static str {

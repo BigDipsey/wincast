@@ -4,7 +4,7 @@ use gpui_kit::*;
 
 use crate::core::{Launcher, Layout, Menu};
 use crate::ui::theme::*;
-use crate::ui::{footer, grid, header, list, menu, preview, question};
+use crate::ui::{facts, footer, grid, header, list, menu, preview, question};
 
 const BAR: f32 = 48.;
 const HEADER: f32 = 56.;
@@ -89,6 +89,12 @@ fn body(launcher: &mut Launcher, cx: &mut Context<Launcher>) -> (Div, f32) {
     let preview = launcher.current().and_then(|item| page.preview(item, cx)).map(preview::preview);
     let list = list::list(launcher, preview.is_some(), cx);
     let body = div().flex_1().min_h_0().flex();
+    let known = page.facts();
+    if !known.is_empty() {
+        let list = div().flex_1().min_h_0().child(list);
+        let column = body.flex_col().when(theme().is_above, |column| column.flex_col_reverse());
+        return (column.child(facts::facts(known, cx)).child(list), theme().width);
+    }
     match preview {
         Some(preview) => (body.child(list.w(px(LIST_WIDTH)).flex_shrink_0()).child(preview), LIST_WIDTH),
         None => (body.child(list.flex_1().min_w_0()), theme().width),

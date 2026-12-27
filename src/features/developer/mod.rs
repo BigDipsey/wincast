@@ -83,8 +83,8 @@ impl Page for ToolPage {
         NAME
     }
 
-    fn prefix(&self) -> Option<&'static str> {
-        Some("dev ")
+    fn prefixes(&self) -> &'static [&'static str] {
+        &["dev "]
     }
 
     fn setting(&self) -> Option<&'static str> {

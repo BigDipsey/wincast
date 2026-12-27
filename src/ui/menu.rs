@@ -38,7 +38,7 @@ fn row(at: usize, action: Action, is_highlighted: bool, cx: &mut Context<Launche
         .when(is_highlighted, |row| row.bg(rgba(theme.selected)))
         .hover(|row| row.bg(rgba(theme.selected)))
         .child(symbol(action.icon).size(px(15.)).text_color(rgba(icon)))
-        .child(div().flex_1().child(action.name))
+        .child(div().flex_1().child(action.name.clone()))
         .child(div().flex().gap_1().children(action.shortcut.iter().map(|name| key(*name, theme))))
         .when(at == 0, |row| row.child(key_icon("corner-down-left", theme)))
         .on_click(cx.listener(move |launcher, _, window, cx| launcher.run_action(at, window, cx)))

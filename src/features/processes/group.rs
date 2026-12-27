@@ -3,6 +3,9 @@ use std::path::Path;
 
 use crate::platform::{Port, Process, ProcessId};
 
+const WINDOWS: &str = ":\\windows\\";
+const SYSTEM: [&str; 6] = ["system", "svchost", "lsass", "wininit", "services", "spoolsv"];
+
 #[derive(Clone)]
 pub struct Group {
     pub main: Process,
@@ -13,9 +16,10 @@ pub struct Group {
 }
 
 impl Group {
-    pub fn details(&self) -> String {
-        let ports = self.ports.iter().map(|port| format!(":{port}")).collect::<Vec<_>>().join(" ");
-        join([ports, self.about()])
+    pub fn is_system(&self) -> bool {
+        let path = self.main.path.as_deref().map(|path| path.to_string_lossy().to_lowercase());
+        let is_in_windows = path.is_some_and(|path| path.contains(WINDOWS));
+        is_in_windows || SYSTEM.iter().any(|name| self.main.name.eq_ignore_ascii_case(name))
     }
 
     pub fn about(&self) -> String {
@@ -31,7 +35,7 @@ impl Group {
     }
 }
 
-pub fn join<const COUNT: usize>(parts: [String; COUNT]) -> String {
+fn join<const COUNT: usize>(parts: [String; COUNT]) -> String {
     parts.into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join("  \u{b7}  ")
 }
 
@@ -108,9 +112,9 @@ mod tests {
         groups.sort_by_key(|group| group.main.id.number);
         let seen: Vec<_> = groups.iter().map(|group| (group.main.id.number, group.ids.len(), group.memory)).collect();
         assert_eq!(seen, [(2, 3, 300), (5, 2, 200), (7, 1, 100)]);
-        assert_eq!(groups[0].details(), "3 processes");
-        assert_eq!(groups[1].details(), ":3000  \u{b7}  server.js in shop  \u{b7}  2 processes");
-        assert_eq!(groups[2].details(), "vite.js in shop");
+        assert_eq!(groups[0].about(), "3 processes");
+        assert_eq!(groups[1].about(), "server.js in shop  \u{b7}  2 processes");
+        assert_eq!(groups[2].about(), "vite.js in shop");
     }
 
     #[test]

@@ -56,8 +56,8 @@ impl Page for FilesPage {
         NAME
     }
 
-    fn prefix(&self) -> Option<&'static str> {
-        Some("f ")
+    fn prefixes(&self) -> &'static [&'static str] {
+        &["f "]
     }
 
     fn placeholder(&self) -> &'static str {

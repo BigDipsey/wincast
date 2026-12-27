@@ -37,8 +37,8 @@ impl Page for EncodingPage {
         NAME
     }
 
-    fn prefix(&self) -> Option<&'static str> {
-        Some("enc ")
+    fn prefixes(&self) -> &'static [&'static str] {
+        &["enc "]
     }
 
     fn setting(&self) -> Option<&'static str> {

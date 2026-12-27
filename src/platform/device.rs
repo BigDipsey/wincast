@@ -9,7 +9,6 @@ const NOT_DISKS: [&str; 6] = ["overlay", "squashfs", "tmpfs", "devtmpfs", "ramfs
 
 #[derive(Clone, Default)]
 pub struct Disk {
-    pub name: String,
     pub used: u64,
     pub total: u64,
 }
@@ -17,13 +16,10 @@ pub struct Disk {
 #[derive(Clone, Default)]
 pub struct DeviceUsage {
     pub cpu: f32,
-    pub cpu_name: String,
     pub used_memory: u64,
     pub total_memory: u64,
     pub disks: Vec<Disk>,
     pub received: u64,
-    pub sent: u64,
-    pub uptime: u64,
 }
 
 pub struct DeviceReader {
@@ -55,17 +51,14 @@ impl DeviceReader {
         self.last = Instant::now();
         let traffic = self.networks.iter().filter(|(name, _)| *name != "lo");
         let traffic = traffic.map(|(_, network)| (network.received(), network.transmitted()));
-        let (received, sent) = traffic.max_by_key(|(received, sent)| received + sent).unwrap_or_default();
+        let (received, _) = traffic.max_by_key(|(received, sent)| received + sent).unwrap_or_default();
         let per_second = |bytes: u64| (bytes as f64 / seconds) as u64;
         DeviceUsage {
             cpu: self.system.global_cpu_usage().clamp(0., 100.),
-            cpu_name: self.system.cpus().first().map(|cpu| cpu.brand().trim().to_string()).unwrap_or_default(),
             used_memory: self.system.used_memory(),
             total_memory: self.system.total_memory(),
             disks: disks(&self.disks),
             received: per_second(received),
-            sent: per_second(sent),
-            uptime: System::uptime().unwrap_or_default(),
         }
     }
 }
@@ -76,7 +69,6 @@ fn disks(disks: &Disks) -> Vec<Disk> {
     found.sort_by_key(|disk| disk.mount_point().as_os_str().len());
     found.retain(|disk| seen.insert((disk.name().to_os_string(), disk.total_space())));
     let disk = |disk: &sysinfo::Disk| Disk {
-        name: disk.mount_point().to_string_lossy().into_owned(),
         used: disk.total_space().saturating_sub(disk.available_space()),
         total: disk.total_space(),
     };
@@ -97,6 +89,6 @@ mod tests {
     fn reads_the_device() {
         let usage = DeviceReader::new().unwrap().read();
         assert!(usage.used_memory > 0 && usage.used_memory <= usage.total_memory);
-        assert!((0. ..=100.).contains(&usage.cpu) && usage.uptime > 0);
+        assert!((0. ..=100.).contains(&usage.cpu));
     }
 }

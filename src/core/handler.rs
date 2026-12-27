@@ -11,7 +11,7 @@ type RunAction = Rc<dyn Fn(&mut Launcher, &mut Window, &mut Context<Launcher>)>;
 
 #[derive(Clone)]
 pub struct Action {
-    pub name: &'static str,
+    pub name: SharedString,
     pub icon: &'static str,
     pub is_destructive: bool,
     pub shortcut: &'static [&'static str],
@@ -20,11 +20,11 @@ pub struct Action {
 
 impl Action {
     pub fn new(
-        name: &'static str,
+        name: impl Into<SharedString>,
         icon: &'static str,
         run: impl Fn(&mut Launcher, &mut Window, &mut Context<Launcher>) + 'static,
     ) -> Self {
-        Action { name, icon, is_destructive: false, shortcut: &[], run: Rc::new(run) }
+        Action { name: name.into(), icon, is_destructive: false, shortcut: &[], run: Rc::new(run) }
     }
 
     pub fn destructive(mut self) -> Self {

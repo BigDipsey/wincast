@@ -59,7 +59,7 @@ pub fn actions(group: &Group, watcher: &Watcher, item: &Item) -> Vec<Action> {
 }
 
 pub fn open_in_browser(port: u16) -> Action {
-    Action::new("Open in Browser", "globe", move |launcher, window, cx| {
+    Action::new(format!("Open localhost:{port}"), "globe", move |launcher, window, cx| {
         launcher.open_target(address(port).as_ref(), window, cx);
     })
 }
