@@ -29,7 +29,7 @@ type Files = Shared<FileIndex>;
 pub fn add(features: &mut Features, services: &Services) {
     let files: Files = shared(FileIndex::default());
     let command = Command::page("Search Files", ("file-search", BLUE), "dateien suchen", page::NAME);
-    services.commands.borrow_mut().add(command.setting(SETTING).fallback());
+    services.commands.borrow_mut().add(command.setting(SETTING).fallback().suggested());
     services.catalog.borrow_mut().add(FileSource(files.clone()));
     features.page(FilesPage::new(files.clone(), services.usage.clone()));
     features.handler(Kind::File, FileHandler);

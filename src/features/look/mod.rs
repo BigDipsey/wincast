@@ -21,7 +21,7 @@ pub fn add(features: &mut Features, services: &Services) {
         let result = edit();
         launcher.finish(result, window, cx);
     });
-    services.commands.borrow_mut().add(command.not_suggested());
+    services.commands.borrow_mut().add(command);
 
     let mut settings = services.setting_list.borrow_mut();
     for option in &OPTIONS {

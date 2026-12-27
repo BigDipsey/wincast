@@ -45,8 +45,8 @@ pub fn add(features: &mut Features, services: &Services) {
         Command::new("Open Scripts Folder", ("folder-open", BLUE), "skripte ordner", |_, launcher, window, cx| {
             launcher.open_target(&folder(), window, cx);
         });
-    commands.add(create.setting(SETTING).not_suggested());
-    commands.add(show.setting(SETTING).not_suggested());
+    commands.add(create.setting(SETTING));
+    commands.add(show.setting(SETTING));
     let setting = Setting::switch(EXTRAS, SETTING, ("square-terminal", BLUE)).off().explain(HELP);
     services.setting_list.borrow_mut().add(setting);
 

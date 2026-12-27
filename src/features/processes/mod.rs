@@ -17,7 +17,7 @@ const WORDS: &str = "kill task manager prozesse processes beenden cpu ram memory
 
 pub fn add(features: &mut Features, services: &Services) {
     let command = Command::page(NAME, ("activity", BLUE), WORDS, NAME);
-    services.commands.borrow_mut().add(command.setting(SETTING));
+    services.commands.borrow_mut().add(command.setting(SETTING).suggested());
     let setting = Setting::switch("Launcher", SETTING, ("activity", BLUE)).explain(HELP);
     services.setting_list.borrow_mut().add(setting);
 

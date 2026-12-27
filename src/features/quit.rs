@@ -6,7 +6,7 @@ const ICON: &str = "circle-x";
 
 pub fn add(features: &mut Features, services: &Services) {
     let command = Command::new(NAME, (ICON, RED), "beenden exit", |_, _, _, cx| cx.quit());
-    services.commands.borrow_mut().add(command.not_suggested());
+    services.commands.borrow_mut().add(command);
     features.app_actions(QuitAction);
 }
 

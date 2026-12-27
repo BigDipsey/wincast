@@ -35,7 +35,7 @@ pub fn add(features: &mut Features, services: &Services) {
     let run = updater.clone();
     let words = "aktualisieren neue version upgrade check for updates";
     let command = Command::new(NAME, ICON, words, move |_, launcher, _, cx| run.start(launcher, cx));
-    services.commands.borrow_mut().add(command.not_suggested());
+    services.commands.borrow_mut().add(command);
     features.on_start(move |_, cx| {
         cx.background_executor().spawn(async { finish_last_update() }).detach();
         cx.spawn(async move |launcher, cx| updater.watch(launcher, cx).await).detach();

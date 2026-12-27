@@ -30,8 +30,8 @@ pub fn add(features: &mut Features, services: &Services) {
         });
     let choose = Command::page(CHOOSE, ICON, "sound ton musik klingelton wecker", NAME);
     let mut commands = services.commands.borrow_mut();
-    commands.add(choose.setting(super::SETTING).not_suggested());
-    commands.add(command.setting(super::SETTING).not_suggested());
+    commands.add(choose.setting(super::SETTING));
+    commands.add(command.setting(super::SETTING));
     features.page(SoundPage(services.settings.clone()));
     features.handler(Kind::Sound, SoundHandler);
     features.on_open(|_, _| stop_sound());

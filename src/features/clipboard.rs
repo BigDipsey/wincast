@@ -19,7 +19,7 @@ const PAUSE: Duration = Duration::from_millis(600);
 pub fn add(features: &mut Features, services: &Services) {
     let history = shared(History::default());
     let command = Command::page("Clipboard History", ("clipboard-list", RED), "zwischenablage", NAME);
-    services.commands.borrow_mut().add(command.setting(SETTING));
+    services.commands.borrow_mut().add(command.setting(SETTING).suggested());
     features.page(ClipboardPage(history.clone()));
     features.handler(Kind::Clip, ClipHandler(history.clone()));
 

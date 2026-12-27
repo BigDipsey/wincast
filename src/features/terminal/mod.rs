@@ -27,7 +27,7 @@ pub fn add(features: &mut Features, services: &Services) {
     let edit = Command::new("Edit Command Suggestions", ("list-plus", GREEN), words, |_, launcher, window, cx| {
         launcher.open_target(&completions_file(), window, cx);
     });
-    services.commands.borrow_mut().add(edit.setting(SETTING).not_suggested());
+    services.commands.borrow_mut().add(edit.setting(SETTING));
     services.setting_list.borrow_mut().add(Setting::switch(EXTRAS, SETTING, ICON).off().explain(HELP));
     services.catalog.borrow_mut().add_answers(ShellAnswers(console.clone()));
     features.page(RunPage::new(console.clone()));

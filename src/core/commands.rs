@@ -24,7 +24,7 @@ impl Command {
         run: impl Fn(String, &mut Launcher, &mut Window, &mut Context<Launcher>) + 'static,
     ) -> Self {
         let item = Item::builtin(Kind::Command, name, icon, words);
-        Command { item, is_fallback: false, is_suggested: true, run: Rc::new(run) }
+        Command { item, is_fallback: false, is_suggested: false, run: Rc::new(run) }
     }
 
     pub fn page(name: &str, icon: Icon, words: &'static str, page: &'static str) -> Self {
@@ -46,8 +46,8 @@ impl Command {
         self
     }
 
-    pub fn not_suggested(mut self) -> Self {
-        self.is_suggested = false;
+    pub fn suggested(mut self) -> Self {
+        self.is_suggested = true;
         self
     }
 

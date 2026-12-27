@@ -22,11 +22,11 @@ pub fn add(services: &Services) {
         all.settings.borrow_mut().set(DONE, "Done");
         launcher.show_screen(Rc::new(Setup::new(&SETUP, all.clone(), window, cx)), cx);
     });
-    services.commands.borrow_mut().add(command.not_suggested());
+    services.commands.borrow_mut().add(command);
     let words = "tutorial help hilfe lernen anleitung tasten shortcuts keys tour";
     let all = services.clone();
     let command = Command::new(TUTORIAL, ("graduation-cap", GREEN), words, move |_, launcher, window, cx| {
         launcher.show_screen(Rc::new(Setup::new(&TOUR, all.clone(), window, cx)), cx);
     });
-    services.commands.borrow_mut().add(command.not_suggested());
+    services.commands.borrow_mut().add(command);
 }
