@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.5.0
+
+WinCast shows less at once, and what you need is easier to find.
+
+### New
+
+- One page for your device: run `System` to see CPU, memory, disk, network, open ports and programs. `Enter` ends one, `Left` and `Right` sort by CPU or memory
+- Learn the most important keys in the setup: press them and they light up. Run `Learn WinCast` to try them again
+
+### Changed
+
+- `System` replaces `System Usage`, `Show Processes` and `Show Open Ports`. `port 3000` and `kill node` still work
+- Window management, quicklinks, snippets, timers, scripts, terminal commands and developer tools are extras now. New users choose them in the setup
+- The start page shows your favorites and three commands instead of fourteen, no matter how many extras are on
+- The setup has four short steps
+
+### How to update
+
+Run `Update WinCast` if you have 0.3.0 or newer, or install this version over the old one. Your settings stay as they are, and your extras stay on. Turn off what you don't need in the settings under Extras.
+
 ## 0.4.0
 
 ### New

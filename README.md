@@ -16,8 +16,8 @@ Get the newest version from the [releases](https://github.com/BigDipsey/wincast/
 | Fedora | `wincast-linux-x64.rpm` | `sudo dnf install ./wincast-linux-x64.rpm` |
 | Other Linux | `wincast-linux-x64.tar.gz` | unpack it and run `./install.sh` |
 
-WinCast opens a short setup when you start it for the first time: pick a theme, change how it looks and choose what it can do. Run
-`Set Up WinCast` to go through it again.
+WinCast opens a short setup when you start it for the first time: pick a theme, turn on the extras you need and try the most important keys. Run
+`Set Up WinCast` to go through it again, or `Learn WinCast` to practice the keys.
 
 ![The first step of the setup with six themes](docs/images/setup.png)
 
@@ -29,19 +29,27 @@ not signed.
 - Start apps, or switch to them when they are already open
 - Search files with a preview for text, pictures and videos
 - Search the web, calculate and convert units
-- Clipboard history, emoji, quicklinks and snippets
-- System actions like volume, brightness, night light and screenshots, system settings and window management
-- See which program uses a port or your memory, and end it
-- Your own scripts as commands, with their output
-- Run commands in a terminal tab with the shell you like, with completions for commands, folders, git branches and npm scripts
-- Timers that ring even when WinCast is hidden, with your own sound
-- System usage: CPU, memory, network, disks and the busiest programs
-- Developer tools: UUID, password, JSON, Base64, URL, JWT, hashes and timestamps
+- Clipboard history and emoji
+- System actions like volume, brightness, night light and screenshots, and system settings
+- One page for your device: CPU, memory, disk and network, open ports and programs, and `Enter` ends one
 - Your own hotkey for almost every item
 - Your own colors, corners, size and position
 - Updates from GitHub, on their own if you like
 
+These extras are off until you turn them on, in the setup or in the settings:
+
+- Window management
+- Quicklinks and snippets
+- Timers that ring even when WinCast is hidden, with your own sound
+- Commands in a terminal tab with the shell you like, with completions for commands, folders, git branches and npm scripts
+- Your own scripts as commands, with their output
+- Developer tools: UUID, password, JSON, Base64, URL, JWT, hashes and timestamps
+
 ## Screenshots
+
+| Your device on one page | The keys in the setup |
+| --- | --- |
+| ![Hardware, open ports and programs](docs/images/system.png) | ![A lesson with keys that light up](docs/images/keys.png) |
 
 | Apps and their actions | Files with a preview |
 | --- | --- |
@@ -82,7 +90,7 @@ The screenshots show the Linux version. It looks the same on Windows, except for
 | `> cd projects` | open a terminal in this folder, the next commands start there too |
 | `Edit Command Suggestions` | add your own completions for `Tab`, like `"deploy": ["staging", "production"]` |
 | `port 3000` | show what uses the port, `Enter` ends it |
-| `kill node` | show running programs, `Enter` ends one |
+| `kill node` | find a running program, `Enter` ends it. `Left` and `Right` sort by CPU or memory |
 | `timer 10m pizza`, `timer 15:30 call` | start a timer |
 | `uuid`, `password 24`, `sha256 hello`, `base64 hello`, `timestamp 1700000000` | copy the result with `Enter` |
 | `dev` + `Space` | all developer tools, used on what you copied |
