@@ -17,7 +17,11 @@ pub trait Screen {
         false
     }
 
-    fn back(&self) -> bool {
+    fn hotkey(&self, _: &mut Context<Launcher>) -> bool {
+        false
+    }
+
+    fn back(&self, _: &mut Window, _: &mut Context<Launcher>) -> bool {
         false
     }
 

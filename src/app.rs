@@ -95,7 +95,11 @@ fn react(launcher: &mut Launcher, signal: &Signal, window: &mut Window, cx: &mut
     };
     match name.as_deref() {
         None => {}
-        Some(LAUNCHER) if platform::is_focused(window) => launcher.hide(window),
+        Some(LAUNCHER) if platform::is_focused(window) => {
+            if !launcher.screen.clone().is_some_and(|screen| screen.hotkey(cx)) {
+                launcher.hide(window);
+            }
+        }
         Some(LAUNCHER) => {
             platform::remember_window();
             launcher.open(window, cx);

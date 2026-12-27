@@ -159,10 +159,6 @@ impl SettingList {
         self.more.push(Rc::new(rows));
     }
 
-    pub fn choices(&self) -> Vec<Setting> {
-        self.list.iter().filter(|setting| setting.is_choice()).cloned().collect()
-    }
-
     pub fn extras(&self) -> Vec<Setting> {
         self.list.iter().filter(|setting| setting.section == EXTRAS && setting.is_choice()).cloned().collect()
     }

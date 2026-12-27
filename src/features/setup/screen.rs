@@ -1,58 +1,94 @@
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use super::rows::{Row, Value, arrow, row, value};
+use super::rows::{Row, row, value};
+use super::tips::{FAVORITES, TIPS};
+use super::tutorial::{Tutorial, launcher_hint};
 use crate::core::{Launcher, Screen, Services};
 use crate::features::look::{OPTIONS, apply, palette_colors};
-use crate::platform::{LAUNCHER, pretty_keys};
 use crate::ui::color::read_color;
 use crate::ui::parts::tile;
 use crate::ui::theme::{GREEN, look, theme};
 
 const COLUMNS: usize = 3;
-const STEPS: [&str; 4] = ["Pick a theme", "Make it yours", "Choose what it can do", "All set"];
-const THEMES: usize = 0;
-const LOOK: usize = 1;
-const SETTINGS: usize = 2;
-const END: usize = 3;
+
+pub const SETUP: [Step; 4] = [Step::Themes, Step::Extras, Step::Lessons, Step::End];
+pub const TOUR: [Step; 4] = [Step::Lessons, Step::Tips, Step::Hotkeys, Step::End];
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Step {
+    Themes,
+    Extras,
+    Lessons,
+    Tips,
+    Hotkeys,
+    End,
+}
+
+impl Step {
+    fn title(self) -> &'static str {
+        match self {
+            Step::Themes => "Pick a theme",
+            Step::Extras => "Turn on what you need",
+            Step::Lessons => "Try the keys",
+            Step::Tips => "Just type it",
+            Step::Hotkeys => "Hotkeys that save time",
+            Step::End => "All set",
+        }
+    }
+}
 
 #[derive(Clone)]
 pub struct Setup(Rc<State>);
 
 struct State {
     services: Services,
+    steps: &'static [Step],
+    tutorial: RefCell<Tutorial>,
     step: Cell<usize>,
     selected: Cell<usize>,
     scroll: ScrollHandle,
 }
 
 impl Setup {
-    pub fn new(services: Services) -> Self {
+    pub fn new(steps: &'static [Step], services: Services, window: &mut Window, cx: &mut Context<Launcher>) -> Self {
         let setup = Setup(Rc::new(State {
+            tutorial: RefCell::new(Tutorial::new(services.hotkeys.clone())),
             services,
-            step: Cell::new(THEMES),
+            steps,
+            step: Cell::new(0),
             selected: Cell::new(0),
             scroll: ScrollHandle::new(),
         }));
-        setup.go_to(THEMES);
+        setup.go_to(0, window, cx);
         setup
     }
 
-    fn go_to(&self, step: usize) {
-        self.0.step.set(step);
+    fn step(&self) -> Step {
+        self.0.steps[self.0.step.get()]
+    }
+
+    fn go_to(&self, step: usize, window: &mut Window, cx: &mut Context<Launcher>) {
+        let is_back = step < self.0.step.replace(step);
+        let mut tutorial = self.0.tutorial.borrow_mut();
+        match self.step() {
+            Step::Lessons => tutorial.start(is_back, window, cx),
+            _ => *tutorial = Tutorial::new(self.0.services.hotkeys.clone()),
+        }
         let current = OPTIONS[0].value(&look());
         let theme = OPTIONS[0].choices.iter().position(|choice| choice.1 == current).unwrap_or(0);
-        self.0.selected.set(if step == THEMES { theme } else { 0 });
+        self.0.selected.set(if self.step() == Step::Themes { theme } else { 0 });
         self.0.scroll.scroll_to_item(0);
     }
 
     fn rows(&self) -> Vec<Row> {
-        match self.0.step.get() {
-            LOOK => OPTIONS[1..].iter().map(Row::Look).collect(),
-            SETTINGS => self.0.services.setting_list.borrow().choices().into_iter().map(Row::Setting).collect(),
+        match self.step() {
+            Step::Tips => TIPS.iter().map(Row::Tip).collect(),
+            Step::Hotkeys => FAVORITES.iter().map(Row::Hotkey).collect(),
+            Step::Extras => self.0.services.setting_list.borrow().extras().into_iter().map(Row::Setting).collect(),
             _ => Vec::new(),
         }
     }
@@ -64,17 +100,10 @@ impl Setup {
         show_problem(result, launcher, cx);
     }
 
-    fn change(
-        &self,
-        at: usize,
-        is_forward: bool,
-        launcher: &mut Launcher,
-        window: &mut Window,
-        cx: &mut Context<Launcher>,
-    ) {
+    fn change(&self, at: usize, is_forward: bool, launcher: &mut Launcher, cx: &mut Context<Launcher>) {
         self.0.selected.set(at);
         if let Some(row) = self.rows().get(at) {
-            let result = row.change(is_forward, launcher, window, cx);
+            let result = row.change(is_forward, launcher, cx);
             show_problem(result, launcher, cx);
         }
     }
@@ -139,29 +168,13 @@ impl Setup {
         let theme = if is_selected { theme().on_selection() } else { theme() };
         let line =
             row(item.icon(services), item.name(), item.explanation(services), is_selected, theme).id(("row", at));
-        let current = item.value(services);
-        let step = |id: &'static str, icon: &'static str, is_forward: bool| {
-            let setup = self.clone();
-            arrow((id, at), icon, theme).on_click(cx.listener(move |launcher, _, window, cx| {
-                cx.stop_propagation();
-                setup.change(at, is_forward, launcher, window, cx);
-            }))
-        };
-        let line = match current {
-            Value::Switch(_) => line.child(value(current, theme)),
-            Value::Choice(..) => line
-                .child(step("less", "chevron-left", false))
-                .child(value(current, theme))
-                .child(step("more", "chevron-right", true)),
-        };
+        let line = line.child(value(item.value(services), theme));
         let setup = self.clone();
-        line.on_click(cx.listener(move |launcher, _, window, cx| setup.change(at, true, launcher, window, cx)))
+        line.on_click(cx.listener(move |launcher, _, _, cx| setup.change(at, true, launcher, cx)))
     }
 
     fn end(&self) -> Div {
-        let hotkeys = self.0.services.hotkeys.borrow();
-        let keys = hotkeys.of(LAUNCHER).map(pretty_keys).unwrap_or_default();
-        let hint = if keys.is_empty() { String::new() } else { format!("Press {keys} to open WinCast at any time.") };
+        let hint = launcher_hint(&self.0.services.hotkeys.borrow());
         let quiet = |text: String| div().text_sm().text_color(rgba(theme().muted)).child(text);
         div()
             .size_full()
@@ -174,6 +187,7 @@ impl Setup {
             .child(div().text_lg().font_weight(FontWeight::SEMIBOLD).child("WinCast is ready"))
             .child(quiet(hint))
             .child(quiet("You can change everything later in the settings with Ctrl + ,".to_string()))
+            .child(quiet("Type help to see the keys again.".to_string()))
     }
 }
 
@@ -196,18 +210,24 @@ fn theme_beside(at: usize, key: &str, count: usize) -> Option<usize> {
 impl Screen for Setup {
     fn title(&self) -> String {
         let step = self.0.step.get();
-        format!("{}  \u{b7}  {} of {}", STEPS[step], step + 1, STEPS.len())
+        format!("{}  \u{b7}  {} of {}", self.step().title(), step + 1, self.0.steps.len())
     }
 
     fn primary(&self) -> &'static str {
-        if self.0.step.get() == END { "Start" } else { "Continue" }
+        match self.step() {
+            Step::Lessons => "Skip",
+            Step::End => "Start",
+            _ => "Continue",
+        }
     }
 
     fn submit(&self, launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
         launcher.notice = None;
-        match self.0.step.get() {
-            END => launcher.go_to_start(window, cx),
-            step => self.go_to(step + 1),
+        let has_more = self.step() == Step::Lessons && !self.0.tutorial.borrow().is_over();
+        match self.step() {
+            Step::Lessons if has_more && self.0.tutorial.borrow().next() => {}
+            Step::End => launcher.go_to_start(window, cx),
+            _ => self.go_to(self.0.step.get() + 1, window, cx),
         }
         cx.notify();
     }
@@ -219,28 +239,43 @@ impl Screen for Setup {
         window: &mut Window,
         cx: &mut Context<Launcher>,
     ) -> bool {
-        let (step, at, key) = (self.0.step.get(), self.0.selected.get(), stroke.key.as_str());
+        let (step, at, key) = (self.step(), self.0.selected.get(), stroke.key.as_str());
+        if step == Step::Lessons {
+            let is_right = self.0.tutorial.borrow().press(stroke);
+            cx.notify();
+            if is_right || !matches!(key, "enter" | "escape") {
+                return true;
+            }
+        }
         match key {
             "enter" => self.submit(launcher, window, cx),
             "escape" => launcher.leave_screen(window, cx),
-            "left" | "right" | "up" | "down" if step == THEMES => {
+            "left" | "right" | "up" | "down" if step == Step::Themes => {
                 if let Some(next) = theme_beside(at, key, OPTIONS[0].choices.len()) {
                     self.pick_theme(next, launcher, window, cx);
                 }
             }
             "up" | "down" => self.select(key == "down", cx),
-            "left" | "right" | "space" => self.change(at, key != "left", launcher, window, cx),
+            "left" | "right" | "space" => self.change(at, key != "left", launcher, cx),
             _ => return false,
         }
         true
     }
 
-    fn back(&self) -> bool {
-        let step = self.0.step.get();
-        if step > THEMES {
-            self.go_to(step - 1);
+    fn hotkey(&self, cx: &mut Context<Launcher>) -> bool {
+        cx.notify();
+        self.step() == Step::Lessons && self.0.tutorial.borrow().press_launcher()
+    }
+
+    fn back(&self, window: &mut Window, cx: &mut Context<Launcher>) -> bool {
+        if self.step() == Step::Lessons && self.0.tutorial.borrow().back() {
+            return true;
         }
-        step > THEMES
+        let step = self.0.step.get();
+        if step > 0 {
+            self.go_to(step - 1, window, cx);
+        }
+        step > 0
     }
 
     fn is_kept(&self) -> bool {
@@ -249,9 +284,10 @@ impl Screen for Setup {
 
     fn render(&self, cx: &mut Context<Launcher>) -> Div {
         let view = div().flex_1().min_h_0();
-        match self.0.step.get() {
-            THEMES => view.child(self.themes(cx)),
-            END => view.child(self.end()),
+        match self.step() {
+            Step::Themes => view.child(self.themes(cx)),
+            Step::Lessons => view.child(self.0.tutorial.borrow().render()),
+            Step::End => view.child(self.end()),
             _ => view.child(self.list(cx)),
         }
     }

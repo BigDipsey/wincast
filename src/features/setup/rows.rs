@@ -1,73 +1,66 @@
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use crate::core::{Icon, Launcher, Services, Setting, Trailing};
-use crate::features::look::{LookOption, apply};
-use crate::ui::color::read_color;
-use crate::ui::parts::{explained, swatch, switch, symbol, tile};
-use crate::ui::theme::{PINK, Theme, look};
+use super::tips::{Favorite, Tip};
+use crate::core::{Icon, Launcher, Services, Setting};
+use crate::ui::parts::{explained, key, switch, tile};
+use crate::ui::theme::Theme;
 
 pub enum Row {
-    Look(&'static LookOption),
+    Tip(&'static Tip),
+    Hotkey(&'static Favorite),
     Setting(Setting),
 }
 
 impl Row {
     pub fn name(&self) -> &'static str {
         match self {
-            Row::Look(option) => option.name,
+            Row::Tip(tip) => tip.text,
+            Row::Hotkey(favorite) => favorite.name,
             Row::Setting(setting) => setting.name,
         }
     }
 
-    pub fn change(
-        &self,
-        is_forward: bool,
-        launcher: &mut Launcher,
-        window: &mut Window,
-        cx: &mut Context<Launcher>,
-    ) -> Result<(), String> {
+    pub fn change(&self, is_forward: bool, launcher: &mut Launcher, cx: &mut Context<Launcher>) -> Result<(), String> {
         match self {
-            Row::Look(option) => apply(option, option.next(&look(), is_forward), launcher, window, cx),
+            Row::Tip(_) => Ok(()),
+            Row::Hotkey(favorite) => favorite.change(&mut launcher.services.hotkeys.borrow_mut()),
             Row::Setting(setting) => setting.change(is_forward, launcher, cx).map(|_| ()),
         }
     }
 
     pub fn icon(&self, services: &Services) -> Icon {
         match self {
-            Row::Look(option) => (option.icon, PINK),
+            Row::Tip(tip) => tip.icon,
+            Row::Hotkey(favorite) => favorite.icon,
             Row::Setting(setting) => setting.row(&services.settings.borrow()).icon,
         }
     }
 
     pub fn explanation(&self, services: &Services) -> &'static str {
         match self {
-            Row::Look(_) => "",
+            Row::Tip(_) => "",
+            Row::Hotkey(favorite) => favorite.help,
             Row::Setting(setting) => setting.row(&services.settings.borrow()).explanation,
         }
     }
 
     pub fn value(&self, services: &Services) -> Value {
         match self {
-            Row::Look(option) => {
-                let look = look();
-                let color = read_color(&option.value(&look)).filter(|_| option.is_color);
-                Value::Choice(option.label(&look), color)
+            Row::Tip(tip) => Value::Text(tip.result),
+            Row::Hotkey(favorite) => {
+                let hotkeys = services.hotkeys.borrow();
+                Value::Keys(favorite.keys(&hotkeys), favorite.is_on(&hotkeys))
             }
-            Row::Setting(setting) => {
-                let row = setting.row(&services.settings.borrow());
-                match row.trailing {
-                    Trailing::Switch(is_on) => Value::Switch(is_on),
-                    _ => Value::Choice(row.description, None),
-                }
-            }
+            Row::Setting(setting) => Value::Switch(services.settings.borrow().is_on(setting.name)),
         }
     }
 }
 
 pub enum Value {
+    Text(&'static str),
+    Keys(String, bool),
     Switch(bool),
-    Choice(String, Option<u32>),
 }
 
 pub fn row(icon: Icon, name: &'static str, explanation: &'static str, is_selected: bool, theme: Theme) -> Div {
@@ -93,16 +86,11 @@ pub fn row(icon: Icon, name: &'static str, explanation: &'static str, is_selecte
 pub fn value(value: Value, theme: Theme) -> Div {
     let place = div().flex().flex_shrink_0().items_center().gap_2();
     match value {
-        Value::Switch(is_on) => place.child(switch(is_on)),
-        Value::Choice(text, color) => {
-            let color = color.map(|color| swatch(color, 14., 4.));
-            place.children(color).child(div().text_color(rgba(theme.muted)).child(text))
+        Value::Text(text) => place.child(div().text_color(rgba(theme.muted)).child(text)),
+        Value::Keys(keys, is_on) => {
+            let keys = keys.split(" + ").map(|name| key(name.to_string(), theme)).collect::<Vec<_>>();
+            place.children(keys).child(div().ml_2().child(switch(is_on)))
         }
+        Value::Switch(is_on) => place.child(switch(is_on)),
     }
-}
-
-pub fn arrow(id: (&'static str, usize), name: &'static str, theme: Theme) -> Stateful<Div> {
-    let button = div().id(id).flex().items_center().justify_center().size(px(24.)).rounded(px(7.));
-    let button = button.bg(rgba(theme.tone(0x0b))).hover(|button| button.bg(rgba(theme.tone(0x1a))));
-    button.child(symbol(name).size(px(14.)).text_color(rgba(theme.muted)))
 }

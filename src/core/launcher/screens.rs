@@ -13,7 +13,7 @@ impl Launcher {
     }
 
     pub fn leave_screen(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.screen.as_ref().is_some_and(|screen| screen.back()) {
+        if self.screen.as_ref().is_some_and(|screen| screen.back(window, cx)) {
             return cx.notify();
         }
         self.close_screen(window, cx);

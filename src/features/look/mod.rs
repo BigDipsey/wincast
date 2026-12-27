@@ -10,7 +10,7 @@ use crate::storage::{Look, look_changed, look_file, save_look};
 use crate::ui::theme::{ORANGE, PINK, load_theme, look};
 use page::{ChoiceHandler, OptionPage};
 
-pub use options::{LookOption, OPTIONS, palette_colors};
+pub use options::{OPTIONS, palette_colors};
 pub use page::apply;
 
 const SECTION: &str = "Appearance";
