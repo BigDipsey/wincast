@@ -3,6 +3,7 @@ use gpui_kit::*;
 
 use crate::core::{Launcher, Layout, Menu};
 use crate::features::SETTINGS_SHORTCUT;
+use crate::ui::parts::*;
 use crate::ui::theme::*;
 
 const PILL: f32 = 36.;

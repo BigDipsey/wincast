@@ -49,14 +49,14 @@ impl Action {
         let item = item.clone();
         let delete = Self::new(name, "trash", move |launcher, _, cx| {
             let path = item.path.clone();
-            let confirm = move |launcher: &mut Launcher, _: &mut Window, cx: &mut Context<Launcher>| {
+            let question = Question::delete(&item, move |launcher, _, cx| {
                 let result = std::fs::remove_file(&path);
                 launcher.reload(cx);
                 if let Err(error) = result {
                     launcher.say(error.to_string(), cx);
                 }
-            };
-            launcher.ask(Question::delete(&item, Rc::new(confirm)), cx);
+            });
+            launcher.ask(question, cx);
         });
         delete.destructive()
     }

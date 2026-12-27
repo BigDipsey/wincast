@@ -1,5 +1,9 @@
 use std::path::PathBuf;
 
+pub fn home_folder() -> PathBuf {
+    std::env::home_dir().unwrap_or_else(std::env::temp_dir)
+}
+
 #[cfg(windows)]
 pub fn config_folder() -> Option<PathBuf> {
     std::env::var_os("APPDATA").map(PathBuf::from)

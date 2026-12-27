@@ -6,7 +6,7 @@ use gpui_kit::*;
 
 use crate::core::Item;
 use crate::platform::IconFile;
-use crate::ui::theme::*;
+use crate::ui::parts::*;
 
 #[derive(Default)]
 pub struct Icons(HashMap<PathBuf, Option<PathBuf>>);

@@ -3,7 +3,7 @@ use std::path::{MAIN_SEPARATOR, Path, PathBuf};
 
 use serde_json::Value;
 
-use super::console::target_folder;
+use super::place::target_folder;
 use crate::storage::Completions;
 
 const KNOWN: &str = include_str!("completions.json");

@@ -30,6 +30,8 @@ pub fn toggled(state: &[u8]) -> Option<Vec<u8>> {
 pub fn toggle_night_light() -> Result<(), String> {
     use windows_sys::Win32::System::Registry::*;
 
+    use crate::platform::text::wide;
+
     const KEY: &str = concat!(
         r"Software\Microsoft\Windows\CurrentVersion\CloudStore\Store\DefaultAccount\Current\",
         r"default$windows.data.bluelightreduction.bluelightreductionstate\",
@@ -37,7 +39,6 @@ pub fn toggle_night_light() -> Result<(), String> {
     );
     const UNKNOWN: &str = "Switch Night Light on once in the Windows settings first";
 
-    let wide = |text: &str| text.encode_utf16().chain([0]).collect::<Vec<u16>>();
     let (key, value) = (wide(KEY), wide("Data"));
     let mut state = vec![0u8; 1024];
     let mut size = state.len() as u32;

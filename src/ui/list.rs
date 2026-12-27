@@ -4,6 +4,7 @@ use gpui_kit::*;
 
 use crate::core::{Item, Launcher, Reveal, Trailing};
 use crate::platform::pretty_keys;
+use crate::ui::parts::*;
 use crate::ui::theme::*;
 
 const CONTEXT: usize = 3;

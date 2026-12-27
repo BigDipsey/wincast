@@ -2,6 +2,8 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::core::{Preview, PreviewContent};
+use crate::ui::color::WHITE;
+use crate::ui::parts::*;
 use crate::ui::theme::*;
 
 const PLAY: u32 = 0x000000a0;

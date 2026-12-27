@@ -8,7 +8,9 @@ use super::rows::{Row, Value, arrow, row, value};
 use crate::core::{Launcher, Screen, Services};
 use crate::features::look::{OPTIONS, apply, palette_colors};
 use crate::platform::{LAUNCHER, pretty_keys};
-use crate::ui::theme::{GREEN, look, read_color, theme, tile};
+use crate::ui::color::read_color;
+use crate::ui::parts::tile;
+use crate::ui::theme::{GREEN, look, theme};
 
 const COLUMNS: usize = 3;
 const STEPS: [&str; 4] = ["Pick a theme", "Make it yours", "Choose what it can do", "All set"];

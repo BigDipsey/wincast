@@ -3,6 +3,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::core::Launcher;
+use crate::ui::parts::*;
 use crate::ui::theme::*;
 
 pub fn header(launcher: &Launcher, cx: &mut Context<Launcher>) -> Div {

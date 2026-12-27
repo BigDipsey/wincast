@@ -1,6 +1,7 @@
 mod completion;
 mod console;
 mod page;
+mod place;
 mod shells;
 
 use crate::core::{AnswerSource, Command, Features, Item, Kind, Services, Setting};
@@ -29,7 +30,7 @@ pub fn add(features: &mut Features, services: &Services) {
     services.commands.borrow_mut().add(edit.setting(SETTING).not_suggested());
     services.setting_list.borrow_mut().add(Setting::switch("Launcher", SETTING, ICON).explain(HELP));
     services.catalog.borrow_mut().add_answers(ShellAnswers(console.clone()));
-    features.page(RunPage(console.clone()));
+    features.page(RunPage::new(console.clone()));
     features.page(ShellPage(console.clone()));
     features.handler(Kind::ShellCommand, RunHandler(console.clone()));
     features.handler(Kind::Shell, ShellHandler(console.clone()));

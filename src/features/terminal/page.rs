@@ -1,8 +1,10 @@
 use gpui_kit::{Context, Keystroke, Window};
 
-use super::console::{Console, home, short, target_folder};
+use super::console::Console;
+use super::place::{short, target_folder};
 use super::{ICON, SETTING, shells};
-use crate::core::{Action, Item, ItemHandler, Kind, Launcher, Page, Reveal, Trailing};
+use crate::core::{Action, Item, ItemHandler, Kind, Launcher, Page, Reveal, Shared, Trailing, shared};
+use crate::platform::home_folder;
 use crate::storage::ShellCommand;
 
 pub const NAME: &str = "Run Command";
@@ -13,7 +15,50 @@ const OPEN: &str = "Terminal";
 const ADMIN_KEYS: &[&str] = &["Ctrl", "Shift", "Enter"];
 const SHELL_KEYS: &[&str] = &["Shift", "Tab"];
 
-pub struct RunPage(pub Console);
+#[derive(Clone)]
+struct Cycle {
+    typed: String,
+    shown: String,
+}
+
+pub struct RunPage {
+    console: Console,
+    cycle: Shared<Option<Cycle>>,
+}
+
+impl RunPage {
+    pub fn new(console: Console) -> Self {
+        RunPage { console, cycle: shared(None) }
+    }
+
+    fn fill_in(&self, launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
+        let text = launcher.query(cx);
+        let cycle = self.cycle.borrow().clone().filter(|cycle| cycle.shown == text);
+        let typed = cycle.as_ref().map_or(text, |cycle| cycle.typed.clone());
+        let start = typed.trim().to_lowercase();
+        let places = |section: &str| -> Vec<usize> {
+            let rows = launcher.results.iter().enumerate().filter(|(_, item)| item.section == section);
+            rows.filter(|(_, item)| item.name.to_lowercase().starts_with(&start)).map(|(at, _)| at).collect()
+        };
+        let suggestions = places(SUGGESTIONS);
+        let places = if suggestions.is_empty() { places(RECENT) } else { suggestions };
+        let at = places.iter().position(|place| *place == launcher.selected);
+        let is_shown = cycle.is_some_and(|cycle| launcher.current().is_some_and(|item| item.name == cycle.shown));
+        let next = at.map_or(0, |at| if is_shown { (at + 1) % places.len() } else { at });
+        let Some(place) = places.get(next).copied() else { return };
+        let line = launcher.results[place].name.clone();
+        if places.len() == 1 {
+            let end = if line.ends_with(['/', '\\']) { "" } else { " " };
+            launcher.set_text(format!("{line}{end}"), window, cx);
+            return launcher.refresh(cx);
+        }
+        *self.cycle.borrow_mut() = Some(Cycle { typed, shown: line.clone() });
+        launcher.set_text(line, window, cx);
+        launcher.refresh(cx);
+        launcher.selected = place;
+        launcher.reveal = Reveal::Jump;
+    }
+}
 
 impl Page for RunPage {
     fn name(&self) -> &'static str {
@@ -21,7 +66,7 @@ impl Page for RunPage {
     }
 
     fn title(&self) -> String {
-        self.0.shell().name.to_string()
+        self.console.shell().name.to_string()
     }
 
     fn placeholder(&self) -> &'static str {
@@ -37,19 +82,19 @@ impl Page for RunPage {
     }
 
     fn find(&self, text: &str, _: &mut Context<Launcher>) -> Vec<Item> {
-        let cycle = self.0.cycle.take().filter(|cycle| cycle.shown == text);
-        *self.0.cycle.borrow_mut() = cycle.clone();
+        let cycle = self.cycle.take().filter(|cycle| cycle.shown == text);
+        *self.cycle.borrow_mut() = cycle.clone();
         let text = cycle.as_ref().map_or(text, |cycle| &cycle.typed);
         let query = text.trim();
-        let typed = self.0.command(query);
+        let typed = self.console.command(query);
         let wanted = query.to_lowercase();
-        let recent = self.0.recent().into_iter().filter(|recent| *recent != typed);
+        let recent = self.console.recent().into_iter().filter(|recent| *recent != typed);
         let recent = recent.filter(|recent| recent.command.to_lowercase().contains(&wanted));
         let recent = recent.map(|recent| row(&recent, RECENT));
         if query.is_empty() {
             return recent.chain([row(&typed, OPEN)]).collect();
         }
-        let suggestions = self.0.complete(text).into_iter().map(|suggestion| row(&suggestion, SUGGESTIONS));
+        let suggestions = self.console.complete(text).into_iter().map(|suggestion| row(&suggestion, SUGGESTIONS));
         [row(&typed, RUN)].into_iter().chain(suggestions).chain(recent).collect()
     }
 
@@ -62,12 +107,12 @@ impl Page for RunPage {
     ) -> bool {
         let is_admin = stroke.key == "enter" && stroke.modifiers.control && stroke.modifiers.shift;
         if let Some(command) = launcher.current().filter(|_| is_admin).and_then(command_of) {
-            self.0.start(&command, true, launcher, window, cx);
+            self.console.start(&command, true, launcher, window, cx);
             return true;
         }
         match (stroke.key.as_str(), stroke.modifiers.shift) {
-            ("tab", true) => choose_shell(&self.0, launcher, window, cx),
-            ("tab", false) => fill_in(&self.0, launcher, window, cx),
+            ("tab", true) => choose_shell(&self.console, launcher, window, cx),
+            ("tab", false) => self.fill_in(launcher, window, cx),
             _ => return false,
         }
         true
@@ -79,42 +124,8 @@ fn choose_shell(console: &Console, launcher: &mut Launcher, window: &mut Window,
     launcher.go_to(shells::NAME, String::new(), window, cx);
 }
 
-#[derive(Clone)]
-pub struct Cycle {
-    typed: String,
-    shown: String,
-}
-
-fn fill_in(console: &Console, launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
-    let text = launcher.query(cx);
-    let cycle = console.cycle.borrow().clone().filter(|cycle| cycle.shown == text);
-    let typed = cycle.as_ref().map_or(text, |cycle| cycle.typed.clone());
-    let start = typed.trim().to_lowercase();
-    let places = |section: &str| -> Vec<usize> {
-        let rows = launcher.results.iter().enumerate().filter(|(_, item)| item.section == section);
-        rows.filter(|(_, item)| item.name.to_lowercase().starts_with(&start)).map(|(at, _)| at).collect()
-    };
-    let suggestions = places(SUGGESTIONS);
-    let places = if suggestions.is_empty() { places(RECENT) } else { suggestions };
-    let at = places.iter().position(|place| *place == launcher.selected);
-    let is_shown = cycle.is_some_and(|cycle| launcher.current().is_some_and(|item| item.name == cycle.shown));
-    let next = at.map_or(0, |at| if is_shown { (at + 1) % places.len() } else { at });
-    let Some(place) = places.get(next).copied() else { return };
-    let line = launcher.results[place].name.clone();
-    if places.len() == 1 {
-        let end = if line.ends_with(['/', '\\']) { "" } else { " " };
-        launcher.set_text(format!("{line}{end}"), window, cx);
-        return launcher.refresh(cx);
-    }
-    *console.cycle.borrow_mut() = Some(Cycle { typed, shown: line.clone() });
-    launcher.set_text(line, window, cx);
-    launcher.refresh(cx);
-    launcher.selected = place;
-    launcher.reveal = Reveal::Jump;
-}
-
 pub fn row(command: &ShellCommand, section: &'static str) -> Item {
-    let home = home();
+    let home = home_folder();
     let target = target_folder(&command.command, &command.folder, &home);
     let place = match &target {
         Some(target) if !target.is_dir() => "This folder does not exist".to_string(),

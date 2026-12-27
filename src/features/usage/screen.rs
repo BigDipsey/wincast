@@ -9,6 +9,7 @@ use super::history::History;
 use crate::core::{Launcher, Screen};
 use crate::features::processes::{Program, busiest, open_processes, size};
 use crate::platform::{DeviceReader, DeviceUsage, ProcessReader};
+use crate::ui::parts::tile;
 use crate::ui::theme::*;
 
 const FIRST_PAUSE: Duration = Duration::from_millis(300);

@@ -4,7 +4,6 @@ mod run;
 mod script;
 
 use std::path::PathBuf;
-use std::rc::Rc;
 
 use gpui_kit::{Context, Window};
 
@@ -110,10 +109,10 @@ impl ItemHandler for ScriptHandler {
         }
         let (title, message) = (format!("Run {}?", script.name), script.description.clone());
         let runs = self.runs.clone();
-        let confirm = Rc::new(move |launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>| {
+        let question = Question::new(item, title, message, "Run", move |launcher, window, cx| {
             runs.open(&script, "", launcher, window, cx);
         });
-        launcher.ask(Question { item: item.clone(), title, message, button: "Run", confirm }, cx);
+        launcher.ask(question, cx);
     }
 
     fn actions(&self, item: &Item) -> Vec<Action> {

@@ -2,6 +2,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::core::{Action, Launcher, Menu};
+use crate::ui::parts::*;
 use crate::ui::theme::*;
 
 pub fn menu(launcher: &Launcher, highlighted: usize, cx: &mut Context<Launcher>) -> Div {

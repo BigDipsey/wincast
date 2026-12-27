@@ -15,10 +15,7 @@ mod windows {
     use windows_sys::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MessageBoxW};
 
     use super::Signal;
-
-    fn wide(text: &str) -> Vec<u16> {
-        text.encode_utf16().chain([0]).collect()
-    }
+    use crate::platform::text::wide;
 
     pub fn claim_instance(_: Sender<Signal>, _: bool) -> bool {
         let name = wide("WinCast is running");

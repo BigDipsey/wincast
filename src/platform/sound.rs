@@ -31,10 +31,12 @@ pub const SOUND_ENDINGS: [&str; 5] = ["mp3", "wav", "ogg", "flac", "m4a"];
 fn play(path: &Path, is_wanted: &dyn Fn() -> bool) -> Result<(), String> {
     use windows_sys::Win32::Media::Multimedia::mciSendStringW;
 
+    use crate::platform::text::wide;
+
     const NAME: &str = "wincast_sound";
 
     let send = |command: &str| {
-        let command: Vec<u16> = command.encode_utf16().chain([0]).collect();
+        let command = wide(command);
         let mut answer = [0u16; 64];
         let size = answer.len() as u32;
         let error = unsafe { mciSendStringW(command.as_ptr(), answer.as_mut_ptr(), size, std::ptr::null_mut()) };

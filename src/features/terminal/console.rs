@@ -1,13 +1,13 @@
-use std::path::{Component, Path, PathBuf};
+use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use gpui_kit::{Context, Window};
 
 use super::completion::{complete, with_known};
-use super::page::Cycle;
+use super::place::target_folder;
 use crate::core::{Launcher, Shared, shared};
-use crate::platform::{Shell, installed_shells, open_terminal};
+use crate::platform::{Shell, home_folder, installed_shells, open_terminal};
 use crate::storage::{ShellCommand, TerminalState, folder, load_completions, load_terminal, save_terminal};
 
 const MOST_RECENT: usize = 50;
@@ -18,7 +18,6 @@ const OLD: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 pub struct Console {
     pub shells: Rc<Vec<Shell>>,
     pub draft: Shared<String>,
-    pub cycle: Shared<Option<Cycle>>,
     state: Shared<TerminalState>,
     lists: Shared<Vec<(String, Vec<String>)>>,
 }
@@ -28,7 +27,6 @@ impl Console {
         Console {
             shells: Rc::new(installed_shells()),
             draft: shared(String::new()),
-            cycle: shared(None),
             state: shared(load_terminal()),
             lists: shared(with_known(load_completions())),
         }
@@ -39,7 +37,7 @@ impl Console {
     }
 
     pub fn complete(&self, text: &str) -> Vec<ShellCommand> {
-        let lines = complete(text, &self.folder(), &home(), &self.lists.borrow());
+        let lines = complete(text, &self.folder(), &home_folder(), &self.lists.borrow());
         lines.iter().map(|line| self.command(line)).collect()
     }
 
@@ -58,7 +56,7 @@ impl Console {
 
     pub fn folder(&self) -> PathBuf {
         let last = self.state.borrow().folder.clone().filter(|folder| folder.is_dir());
-        last.unwrap_or_else(home)
+        last.unwrap_or_else(home_folder)
     }
 
     pub fn recent(&self) -> Vec<ShellCommand> {
@@ -77,7 +75,7 @@ impl Console {
     fn remember(&self, command: &ShellCommand) -> ShellCommand {
         let mut state = self.state.borrow_mut();
         let mut command = command.clone();
-        if let Some(target) = target_folder(&command.command, &command.folder, &home()) {
+        if let Some(target) = target_folder(&command.command, &command.folder, &home_folder()) {
             command = ShellCommand { command: String::new(), folder: target, ..command };
             state.folder = Some(command.folder.clone()).filter(|folder| folder.is_dir()).or(state.folder.take());
         } else if !command.command.is_empty() {
@@ -103,17 +101,8 @@ impl Console {
         let command = self.remember(command);
         let file = new_file();
         let start = move || open_terminal(&shell, &command.command, &command.folder, &file, is_admin);
-        let starting = cx.background_executor().spawn(async move { start() });
-        cx.spawn_in(window, async move |launcher, cx| {
-            let result = starting.await;
-            let _ = launcher.update_in(cx, |launcher, window, cx| launcher.finish(result, window, cx));
-        })
-        .detach();
+        launcher.finish_later(start, window, cx);
     }
-}
-
-pub fn home() -> PathBuf {
-    std::env::home_dir().unwrap_or_else(std::env::temp_dir)
 }
 
 fn new_file() -> PathBuf {
@@ -131,63 +120,5 @@ pub fn remove_old_files() {
             let path = file.path();
             let _ = if path.is_dir() { std::fs::remove_dir_all(path) } else { std::fs::remove_file(path) };
         }
-    }
-}
-
-pub fn target_folder(command: &str, current: &Path, home: &Path) -> Option<PathBuf> {
-    let rest = command.strip_prefix("cd").filter(|rest| rest.is_empty() || rest.starts_with(' '))?;
-    if rest.contains(['&', ';', '|']) {
-        return None;
-    }
-    let rest = rest.trim();
-    let rest = rest.strip_prefix("/d ").unwrap_or(rest).trim().trim_matches(['"', '\'']);
-    let path = match rest.strip_prefix('~') {
-        Some(rest) => home.join(rest.trim_start_matches(['/', '\\'])),
-        None if rest.is_empty() => home.to_path_buf(),
-        None if rest.ends_with(':') => PathBuf::from(format!("{rest}\\")),
-        None => current.join(rest),
-    };
-    let mut target = PathBuf::new();
-    for part in path.components() {
-        match part {
-            Component::ParentDir => drop(target.pop()),
-            Component::CurDir => {}
-            part => target.push(part),
-        }
-    }
-    Some(target)
-}
-
-pub fn short(folder: &Path, home: &Path) -> String {
-    match folder.strip_prefix(home) {
-        Ok(rest) if rest.as_os_str().is_empty() => "~".to_string(),
-        Ok(rest) => Path::new("~").join(rest).display().to_string(),
-        Err(_) => folder.display().to_string(),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use std::path::{Path, PathBuf};
-
-    use super::{short, target_folder};
-
-    #[test]
-    fn follows_cd() {
-        let target = |command| target_folder(command, Path::new("/home/me/code"), Path::new("/home/me"));
-        let at = |path: &str| Some(PathBuf::from(path));
-        assert_eq!((target("cd"), target("cd ~/docs")), (at("/home/me"), at("/home/me/docs")));
-        assert_eq!(
-            (target("cd ../a/./b"), target("cd \"my shop\"")),
-            (at("/home/me/a/b"), at("/home/me/code/my shop"))
-        );
-        assert_eq!((target("cd /etc"), target("cd /d /etc")), (at("/etc"), at("/etc")));
-        assert_eq!((target("cdk deploy"), target("cd shop && npm start")), (None, None));
-    }
-
-    #[test]
-    fn shortens_the_home_folder() {
-        let short = |folder| short(Path::new(folder), Path::new("/home/me"));
-        assert_eq!([short("/home/me"), short("/home/me/a"), short("/etc")], ["~", "~/a", "/etc"].map(String::from));
     }
 }

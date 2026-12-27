@@ -37,12 +37,10 @@ impl ItemHandler for SystemHandler {
         let control = self.0.clone();
         match warning(action) {
             Some((title, message, button)) => {
-                let confirm =
-                    Rc::new(move |launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>| {
-                        launcher.finish(control.run(action), window, cx);
-                    });
-                let (title, message) = (title.to_string(), message.to_string());
-                launcher.ask(Question { item: item.clone(), title, message, button, confirm }, cx);
+                let question = Question::new(item, title, message, button, move |launcher, window, cx| {
+                    launcher.finish(control.run(action), window, cx);
+                });
+                launcher.ask(question, cx);
             }
             None if needs_free_screen(action) => run_hidden(action, launcher, window, cx),
             None => launcher.finish(control.run(action), window, cx),

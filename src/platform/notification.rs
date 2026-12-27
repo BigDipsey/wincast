@@ -46,7 +46,8 @@ fn register(id: &str) -> Result<(), String> {
     use windows_sys::Win32::Foundation::ERROR_SUCCESS;
     use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, REG_SZ, RegSetKeyValueW};
 
-    let wide = |text: &str| text.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    use crate::platform::text::wide;
+
     let (key, value) = (wide(&format!(r"Software\Classes\AppUserModelId\{id}")), wide("DisplayName"));
     let name = wide(id);
     let (data, size) = (name.as_ptr().cast(), size_of_val(name.as_slice()) as u32);

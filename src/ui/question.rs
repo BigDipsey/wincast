@@ -2,6 +2,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::core::{Launcher, Question};
+use crate::ui::color::WHITE;
 use crate::ui::theme::*;
 
 const CANCEL: u32 = 0x24;

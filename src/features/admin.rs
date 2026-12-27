@@ -71,14 +71,9 @@ impl ItemHandler for AdminHandler {
         true
     }
 
-    fn run(&self, item: &Item, _: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
+    fn run(&self, item: &Item, launcher: &mut Launcher, window: &mut Window, cx: &mut Context<Launcher>) {
         let path = item.path.clone();
-        let starting = cx.background_executor().spawn(async move { start_as_admin(&path) });
-        cx.spawn_in(window, async move |launcher, cx| {
-            let result = starting.await;
-            let _ = launcher.update_in(cx, |launcher, window, cx| launcher.finish(result, window, cx));
-        })
-        .detach();
+        launcher.finish_later(move || start_as_admin(&path), window, cx);
     }
 }
 

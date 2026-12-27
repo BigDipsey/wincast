@@ -12,7 +12,8 @@ fn saved_variable(_: &str) -> Option<String> {
 fn saved_variable(name: &str) -> Option<String> {
     use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_SZ, RegGetValueW};
 
-    let wide = |text: &str| text.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    use crate::platform::text::wide;
+
     let (key, name) = (wide("Environment"), wide(name));
     let mut value = vec![0u16; 1024];
     let mut size = (value.len() * size_of::<u16>()) as u32;

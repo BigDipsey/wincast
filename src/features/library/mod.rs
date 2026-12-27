@@ -3,9 +3,7 @@ mod page;
 
 use std::rc::Rc;
 
-use gpui_kit::{Context, Window};
-
-use crate::core::{Action, Command, Icon, Item, ItemSource, Kind, Launcher, Question, Shared};
+use crate::core::{Action, Command, Icon, Item, ItemSource, Kind, Question, Shared};
 use crate::storage::{Entry, EntryList};
 use form::Form;
 pub use page::BookPage;
@@ -67,9 +65,8 @@ pub fn edit_actions(book: &Rc<Book>, item: &Item) -> [Action; 2] {
 
 fn delete_question(book: Rc<Book>, item: Item) -> Question {
     let name = item.name.clone();
-    let confirm = Rc::new(move |launcher: &mut Launcher, _: &mut Window, cx: &mut Context<Launcher>| {
+    Question::delete(&item, move |launcher, _, cx| {
         book.entries.borrow_mut().remove(&name);
         launcher.refresh(cx);
-    });
-    Question::delete(&item, confirm)
+    })
 }

@@ -8,7 +8,7 @@ use gpui_kit::{Context, Window};
 use super::output::Output;
 use super::script::Script;
 use crate::core::{Launcher, Shared, shared};
-use crate::platform::{ScriptNews, announce, start_script, stop_script};
+use crate::platform::{ScriptNews, announce, home_folder, start_script, stop_script};
 
 const MOST_LINES: usize = 1000;
 const WAITING_LINES: usize = 500;
@@ -96,8 +96,7 @@ impl Runs {
             return launcher.show_screen(Rc::new(Output::new(run)), cx);
         }
         let (sender, news) = async_channel::bounded(WAITING_LINES);
-        let home = std::env::home_dir().unwrap_or_else(std::env::temp_dir);
-        let folder = script.folder.clone().unwrap_or(home);
+        let folder = script.folder.clone().unwrap_or_else(home_folder);
         let number = match start_script(&script.path, input, &folder, sender) {
             Ok(number) => number,
             Err(error) => return launcher.say(error, cx),

@@ -1,6 +1,4 @@
-use std::rc::Rc;
-
-use gpui_kit::{Context, Window};
+use gpui_kit::Context;
 
 use super::group::Group;
 use super::watcher::Watcher;
@@ -24,7 +22,7 @@ pub fn ask_to_end(
         count => format!("All {count} processes of it end. {UNSAVED}"),
     };
     let title = format!("Kill {name}?");
-    let confirm = Rc::new(move |launcher: &mut Launcher, _: &mut Window, cx: &mut Context<Launcher>| {
+    let question = Question::new(item, title, message, "Kill", move |launcher, _, cx| {
         let (name, ids, watcher) = (name.clone(), ids.clone(), watcher.clone());
         launcher.say(format!("Ending {name}..."), cx);
         let ending = cx.background_executor().spawn(async move { end_processes(&ids, is_forced) });
@@ -40,7 +38,7 @@ pub fn ask_to_end(
         })
         .detach();
     });
-    launcher.ask(Question { item: item.clone(), title, message, button: "Kill", confirm }, cx);
+    launcher.ask(question, cx);
 }
 
 pub fn actions(group: &Group, watcher: &Watcher, item: &Item) -> Vec<Action> {

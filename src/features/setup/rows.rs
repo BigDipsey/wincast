@@ -3,7 +3,9 @@ use gpui_kit::*;
 
 use crate::core::{Icon, Launcher, Services, Setting, Trailing};
 use crate::features::look::{LookOption, apply};
-use crate::ui::theme::{PINK, Theme, explained, look, read_color, swatch, switch, symbol, tile};
+use crate::ui::color::read_color;
+use crate::ui::parts::{explained, swatch, switch, symbol, tile};
+use crate::ui::theme::{PINK, Theme, look};
 
 pub enum Row {
     Look(&'static LookOption),

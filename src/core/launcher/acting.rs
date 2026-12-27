@@ -88,6 +88,20 @@ impl Launcher {
         }
     }
 
+    pub fn finish_later(
+        &self,
+        work: impl FnOnce() -> Result<(), String> + Send + 'static,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let working = cx.background_executor().spawn(async move { work() });
+        cx.spawn_in(window, async move |launcher, cx| {
+            let result = working.await;
+            let _ = launcher.update_in(cx, |launcher, window, cx| launcher.finish(result, window, cx));
+        })
+        .detach();
+    }
+
     pub fn open_target(&mut self, target: &Path, window: &mut Window, cx: &mut Context<Self>) {
         let result = open::that_detached(target).map_err(|error| format!("Could not open it: {error}"));
         self.finish(result, window, cx);

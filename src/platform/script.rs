@@ -89,11 +89,11 @@ mod windows {
 
     use crate::platform::command::output_of;
     use crate::platform::find_program;
+    use crate::platform::text::powershell_quoted;
 
     pub const SCRIPT_ENDINGS: [&str; 6] = ["ps1", "bat", "cmd", "py", "js", "mjs"];
 
     const NO_CONSOLE: u32 = 0x0800_0000;
-    const QUOTES: [char; 5] = ['\'', '\u{2018}', '\u{2019}', '\u{201a}', '\u{201b}'];
 
     pub fn command_for(path: &Path, input: &str) -> Result<Command, String> {
         let ending = path.extension().unwrap_or_default().to_string_lossy().to_lowercase();
@@ -117,19 +117,14 @@ mod windows {
     }
 
     fn powershell(path: &Path, input: &str) -> Command {
-        let input = if input.is_empty() { String::new() } else { quoted(input) };
+        let input = if input.is_empty() { String::new() } else { powershell_quoted(input) };
         let text = format!(
             "[Console]::OutputEncoding = [Text.Encoding]::UTF8; & {} {input}; exit $LASTEXITCODE",
-            quoted(&path.to_string_lossy())
+            powershell_quoted(&path.to_string_lossy())
         );
         let mut command = Command::new(find_program("pwsh").unwrap_or_else(|| "powershell".into()));
         command.args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", &text]);
         command
-    }
-
-    fn quoted(text: &str) -> String {
-        let text: String = text.chars().flat_map(|c| [Some(c), QUOTES.contains(&c).then_some(c)]).flatten().collect();
-        format!("'{text}'")
     }
 
     pub fn in_own_group(command: &mut Command) -> &mut Command {

@@ -2,7 +2,6 @@ mod clock;
 mod sound;
 mod wish;
 
-use std::rc::Rc;
 use std::time::Duration;
 
 use chrono::Local;
@@ -160,10 +159,10 @@ impl ItemHandler for TimerHandler {
         let Some(timer) = self.0.timers().into_iter().find(|timer| id(timer) == item.id()) else { return };
         let (title, clock) = (format!("Stop {}?", timer.name), self.0.clone());
         let message = format!("It would ring at {}.", time_of(timer.end));
-        let confirm = Rc::new(move |launcher: &mut Launcher, _: &mut Window, cx: &mut Context<Launcher>| {
+        let question = Question::new(item, title, message, "Stop", move |launcher, _, cx| {
             clock.remove(&timer);
             launcher.refresh(cx);
         });
-        launcher.ask(Question { item: item.clone(), title, message, button: "Stop", confirm }, cx);
+        launcher.ask(question, cx);
     }
 }

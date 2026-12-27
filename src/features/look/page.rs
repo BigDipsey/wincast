@@ -3,7 +3,8 @@ use gpui_kit::{Context, Window};
 use super::options::{LookOption, OPTIONS};
 use crate::core::{Item, ItemHandler, Kind, Launcher, Page};
 use crate::storage::{Look, load_look, save_look};
-use crate::ui::theme::{PINK, load_theme, look, read_color, theme};
+use crate::ui::color::read_color;
+use crate::ui::theme::{PINK, load_theme, look, theme};
 
 const SETTINGS: &str = "Settings";
 
