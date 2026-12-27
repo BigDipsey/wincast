@@ -83,7 +83,7 @@ The screenshots show the Linux version. It looks the same on Windows, except for
 | name + ` -a` | start an app, a file or any program like `cmd` as administrator |
 | `Ctrl+K` | show all actions |
 | `Ctrl+Delete` | delete the selected quicklink, snippet, script, sound or clipboard entry |
-| `Ctrl+,` | open the settings |
+| `Ctrl+,` | open the settings in their own window: `Tab` goes to the next page, the arrow keys pick and change, typing searches |
 | `volume 37`, `brightness 60` | set the exact level |
 | `f`, `s`, `c`, `e` + `Space` | files, web, clipboard, emoji |
 | `> npm run dev` | run a command in a new terminal tab, `Tab` goes through the completions, `Shift+Tab` changes the shell, `Ctrl+Shift+Enter` runs it as administrator |
@@ -118,13 +118,13 @@ The options of Raycast scripts, like `# @raycast.title`, work too.
 
 ## Timer sound
 
-Run `Open Sounds Folder`, put a sound file into it and pick it in the settings under "Timer sound". The first 10 seconds play when a
+Run `Open Sounds Folder`, put a sound file into it and pick it in the settings under "Timers". The first 10 seconds play when a
 timer rings, and opening WinCast stops it. On Linux this needs `ffplay`, `mpv`, GStreamer or PipeWire.
 
 ## Start page and hidden items
 
 "Start page" in the settings decides what you see before you type: favorites and suggestions, only your favorites, or just a slim search
-bar. `Ctrl+K` and "Hide from WinCast" removes any item from the search, and "Hidden items" in the settings brings it back.
+bar. `Ctrl+K` and "Hide from WinCast" removes any item from the search, and "Hidden Items" in the settings brings it back.
 
 ## Updates
 
@@ -138,8 +138,9 @@ themselves.
 
 ## Theme
 
-Open the settings with `Ctrl+,` and look for "Appearance". Pick one of six themes or change colors, transparency, border, corners,
-size and position one by one. You see each change right away, and every color and number can also be typed.
+Open the settings with `Ctrl+,` and go to "Appearance". Pick one of six themes or change colors, transparency, border, corners,
+size and position one by one. Colors change right away, size and position the next time WinCast opens. "Own..." takes any color or
+number you type.
 
 WinCast changes the text, the icons or the selection a little when they would be hard to see on the colors you picked.
 
