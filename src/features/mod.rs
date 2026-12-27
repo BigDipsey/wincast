@@ -22,6 +22,7 @@ mod setup;
 mod snippets;
 mod system;
 mod system_settings;
+mod terminal;
 mod timer;
 mod units;
 mod update;
@@ -56,6 +57,7 @@ pub fn all(services: &Services) -> Features {
     timer::add(&mut features, services);
     quicklinks::add(&mut features, services);
     scripts::add(&mut features, services);
+    terminal::add(&mut features, services);
     snippets::add(&mut features, services);
     favorites::add(&mut features, services);
     hidden::add(&mut features, services);

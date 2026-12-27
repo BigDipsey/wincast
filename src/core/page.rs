@@ -65,6 +65,10 @@ pub trait Page {
         None
     }
 
+    fn key(&self, _: &Keystroke, _: &mut Launcher, _: &mut Window, _: &mut Context<Launcher>) -> bool {
+        false
+    }
+
     fn leave(&self, _cx: &mut Context<Launcher>) {}
 
     fn layout(&self) -> Layout {

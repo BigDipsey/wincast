@@ -17,6 +17,7 @@ pub mod startup;
 pub mod super_key;
 pub mod switcher;
 pub mod system;
+pub mod terminal;
 pub mod thumbnail;
 pub mod update;
 pub mod window;

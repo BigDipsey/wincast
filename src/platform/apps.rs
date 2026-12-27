@@ -31,7 +31,7 @@ mod shortcuts {
         }
     }
 
-    fn run_elevated(program: &HSTRING, arguments: &str) -> Result<(), String> {
+    pub fn run_elevated(program: &HSTRING, arguments: &str) -> Result<(), String> {
         let arguments = HSTRING::from(arguments);
         let result = unsafe { ShellExecuteW(None, w!("runas"), program, &arguments, None, SW_SHOWNORMAL) };
         if result.0 as usize > SMALLEST_SUCCESS { Ok(()) } else { Err("Not started as administrator".to_string()) }

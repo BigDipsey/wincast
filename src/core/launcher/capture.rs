@@ -36,5 +36,8 @@ impl Launcher {
         {
             cx.stop_propagation();
         }
+        if !has_popup && self.screen.is_none() && self.page.clone().key(stroke, self, window, cx) {
+            cx.stop_propagation();
+        }
     }
 }
