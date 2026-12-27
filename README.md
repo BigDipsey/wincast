@@ -33,6 +33,7 @@ not signed.
 - System actions like volume, brightness, night light and screenshots, system settings and window management
 - See which program uses a port or your memory, and end it
 - Your own scripts as commands, with their output
+- Run commands in a terminal tab with the shell you like, with completions for commands, folders, git branches and npm scripts
 - Timers that ring even when WinCast is hidden, with your own sound
 - System usage: CPU, memory, network, disks and the busiest programs
 - Developer tools: UUID, password, JSON, Base64, URL, JWT, hashes and timestamps
@@ -57,6 +58,10 @@ not signed.
 | Timers | Encodings and hashes |
 | --- | --- |
 | ![A running timer and new ones](docs/images/timers.png) | ![A text in every encoding](docs/images/encodings.png) |
+
+| Commands | Shells |
+| --- | --- |
+| ![Completions for a git command](docs/images/commands.png) | ![The list of shells](docs/images/shells.png) |
 
 The screenshots show the Linux version. It looks the same on Windows, except for the fonts, the emoji and the icons of apps and files.
 
