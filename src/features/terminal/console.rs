@@ -4,9 +4,11 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use gpui_kit::{Context, Window};
 
+use super::completion::{complete, with_known};
+use super::page::Cycle;
 use crate::core::{Launcher, Shared, shared};
 use crate::platform::{Shell, installed_shells, open_terminal};
-use crate::storage::{ShellCommand, TerminalState, folder, load_terminal, save_terminal};
+use crate::storage::{ShellCommand, TerminalState, folder, load_completions, load_terminal, save_terminal};
 
 const MOST_RECENT: usize = 50;
 const FILES: &str = "terminal";
@@ -16,12 +18,29 @@ const OLD: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 pub struct Console {
     pub shells: Rc<Vec<Shell>>,
     pub draft: Shared<String>,
+    pub cycle: Shared<Option<Cycle>>,
     state: Shared<TerminalState>,
+    lists: Shared<Vec<(String, Vec<String>)>>,
 }
 
 impl Console {
     pub fn load() -> Self {
-        Console { shells: Rc::new(installed_shells()), draft: shared(String::new()), state: shared(load_terminal()) }
+        Console {
+            shells: Rc::new(installed_shells()),
+            draft: shared(String::new()),
+            cycle: shared(None),
+            state: shared(load_terminal()),
+            lists: shared(with_known(load_completions())),
+        }
+    }
+
+    pub fn reload_lists(&self) {
+        *self.lists.borrow_mut() = with_known(load_completions());
+    }
+
+    pub fn complete(&self, text: &str) -> Vec<ShellCommand> {
+        let lines = complete(text, &self.folder(), &home(), &self.lists.borrow());
+        lines.iter().map(|line| self.command(line)).collect()
     }
 
     pub fn shell(&self) -> &Shell {

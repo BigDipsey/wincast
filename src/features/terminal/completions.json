@@ -1,0 +1,24 @@
+{
+  "git": [
+    "add .", "add -p", "bisect", "blame", "branch", "checkout", "cherry-pick", "clean -fd", "clone", "commit -m", "commit --amend",
+    "diff", "diff --staged", "fetch", "init", "log --oneline", "merge", "pull", "push", "rebase", "reflog", "remote -v", "reset",
+    "reset --hard", "restore", "restore --staged", "revert", "show", "stash", "status", "switch", "tag", "worktree"
+  ],
+  "git stash": ["apply", "clear", "drop", "list", "pop", "push -m", "show"],
+  "git worktree": ["add", "list", "prune", "remove"],
+  "git push": ["--force-with-lease", "--tags", "-u origin"],
+  "cargo": [
+    "add", "bench", "build", "build --release", "check", "clean", "clippy", "doc --open", "fmt", "init", "install", "new", "publish",
+    "remove", "run", "run --release", "test", "tree", "update"
+  ],
+  "npm": [
+    "audit", "ci", "exec", "init", "install", "install --save-dev", "link", "outdated", "publish", "run", "start", "test", "uninstall",
+    "update", "version"
+  ],
+  "docker": [
+    "build -t", "compose", "container ls -a", "exec -it", "images", "logs -f", "network ls", "ps", "ps -a", "pull", "push", "restart",
+    "rm", "rmi", "run --rm -it", "start", "stop", "system prune", "volume ls"
+  ],
+  "docker compose": ["build", "down", "down -v", "exec", "logs -f", "ps", "pull", "restart", "run --rm", "stop", "up", "up -d", "up --build"],
+  "winget": ["install", "list", "search", "show", "uninstall", "upgrade", "upgrade --all"]
+}

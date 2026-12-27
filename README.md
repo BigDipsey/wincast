@@ -73,8 +73,9 @@ The screenshots show the Linux version. It looks the same on Windows, except for
 | `Ctrl+,` | open the settings |
 | `volume 37`, `brightness 60` | set the exact level |
 | `f`, `s`, `c`, `e` + `Space` | files, web, clipboard, emoji |
-| `> npm run dev` | run a command in a new terminal tab, `Tab` changes the shell, `Ctrl+Shift+Enter` runs it as administrator |
+| `> npm run dev` | run a command in a new terminal tab, `Tab` goes through the completions, `Shift+Tab` changes the shell, `Ctrl+Shift+Enter` runs it as administrator |
 | `> cd projects` | open a terminal in this folder, the next commands start there too |
+| `Edit Command Suggestions` | add your own completions for `Tab`, like `"deploy": ["staging", "production"]` |
 | `port 3000` | show what uses the port, `Enter` ends it |
 | `kill node` | show running programs, `Enter` ends one |
 | `timer 10m pizza`, `timer 15:30 call` | start a timer |
