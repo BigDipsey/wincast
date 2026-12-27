@@ -2,7 +2,7 @@ use std::rc::Rc;
 
 use gpui_kit::{App, Context, Window};
 
-use crate::core::{Action, Command, Features, Item, ItemHandler, Kind, Launcher, Services, Setting, shared};
+use crate::core::{Action, Command, EXTRAS, Features, Item, ItemHandler, Kind, Launcher, Services, Setting, shared};
 use crate::features::library::{Book, BookPage, BookSource, create_command, edit_actions};
 use crate::storage::{Entry, EntryList};
 use crate::ui::theme::YELLOW;
@@ -25,7 +25,7 @@ pub fn add(features: &mut Features, services: &Services) {
     let mut commands = services.commands.borrow_mut();
     commands.add(Command::page("Search Snippets", ("braces", YELLOW), "textbausteine", NAME).setting(NAME));
     commands.add(create_command(&book, "Create Snippet", ("square-pen", YELLOW)));
-    services.setting_list.borrow_mut().add(Setting::switch("Launcher", NAME, ("braces", YELLOW)));
+    services.setting_list.borrow_mut().add(Setting::switch(EXTRAS, NAME, ("braces", YELLOW)).off());
     services.catalog.borrow_mut().add(BookSource(book.clone()));
     features.page(BookPage(book.clone()));
     features.handler(Kind::Snippet, SnippetHandler(book));

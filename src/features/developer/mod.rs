@@ -8,7 +8,7 @@ mod tools;
 use gpui_kit::{ClipboardItem, Context, Window};
 
 use crate::core::{
-    Action, AnswerSource, Command, Features, Item, ItemHandler, Kind, Launcher, Page, Preview, PreviewContent,
+    Action, AnswerSource, Command, EXTRAS, Features, Item, ItemHandler, Kind, Launcher, Page, Preview, PreviewContent,
     Services, Setting, Shared, shared,
 };
 use crate::ui::theme::CYAN;
@@ -25,7 +25,7 @@ const SECRET: &str = "secret";
 pub fn add(features: &mut Features, services: &Services) {
     let command = Command::page(NAME, ("code-xml", CYAN), WORDS, NAME);
     services.commands.borrow_mut().add(command.setting(SETTING));
-    let setting = Setting::switch("Launcher", SETTING, ("code-xml", CYAN)).explain(HELP);
+    let setting = Setting::switch(EXTRAS, SETTING, ("code-xml", CYAN)).off().explain(HELP);
     services.setting_list.borrow_mut().add(setting);
     services.catalog.borrow_mut().add_answers(DirectAnswers);
     let words = "encode decode encoding tabelle hash md5 sha1 sha256 sha512 base64 hex binary url html unicode rot13";

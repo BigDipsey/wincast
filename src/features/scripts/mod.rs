@@ -8,8 +8,8 @@ use std::path::PathBuf;
 use gpui_kit::{Context, Window};
 
 use crate::core::{
-    Action, Command, Features, Item, ItemHandler, ItemSource, Kind, Launcher, Question, Services, Setting, Shared,
-    shared,
+    Action, Command, EXTRAS, Features, Item, ItemHandler, ItemSource, Kind, Launcher, Question, Services, Setting,
+    Shared, shared,
 };
 use crate::ui::theme::BLUE;
 use input::{InputHandler, InputPage};
@@ -47,7 +47,7 @@ pub fn add(features: &mut Features, services: &Services) {
         });
     commands.add(create.setting(SETTING).not_suggested());
     commands.add(show.setting(SETTING).not_suggested());
-    let setting = Setting::switch("Launcher", SETTING, ("square-terminal", BLUE)).explain(HELP);
+    let setting = Setting::switch(EXTRAS, SETTING, ("square-terminal", BLUE)).off().explain(HELP);
     services.setting_list.borrow_mut().add(setting);
 
     services.catalog.borrow_mut().add(ScriptSource { scripts: scripts.clone(), runs: runs.clone() });

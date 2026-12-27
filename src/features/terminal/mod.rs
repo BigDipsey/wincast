@@ -4,7 +4,7 @@ mod page;
 mod place;
 mod shells;
 
-use crate::core::{AnswerSource, Command, Features, Item, Kind, Services, Setting};
+use crate::core::{AnswerSource, Command, EXTRAS, Features, Item, Kind, Services, Setting};
 use crate::storage::{ShellCommand, completions_file};
 use crate::ui::theme::GREEN;
 use console::{Console, remove_old_files};
@@ -28,7 +28,7 @@ pub fn add(features: &mut Features, services: &Services) {
         launcher.open_target(&completions_file(), window, cx);
     });
     services.commands.borrow_mut().add(edit.setting(SETTING).not_suggested());
-    services.setting_list.borrow_mut().add(Setting::switch("Launcher", SETTING, ICON).explain(HELP));
+    services.setting_list.borrow_mut().add(Setting::switch(EXTRAS, SETTING, ICON).off().explain(HELP));
     services.catalog.borrow_mut().add_answers(ShellAnswers(console.clone()));
     features.page(RunPage::new(console.clone()));
     features.page(ShellPage(console.clone()));

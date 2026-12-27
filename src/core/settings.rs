@@ -5,7 +5,9 @@ use gpui_kit::*;
 use crate::core::{Icon, Item, Kind, Launcher, Shared, Trailing};
 use crate::storage::Settings;
 
-const SECTIONS: [&str; 6] = ["General", "Appearance", "Launcher", "File Search", "Clipboard & Emoji", "Files"];
+pub const EXTRAS: &str = "Extras";
+
+const SECTIONS: [&str; 7] = ["General", "Appearance", "Launcher", EXTRAS, "File Search", "Clipboard & Emoji", "Files"];
 const ON_OFF: [&str; 2] = ["On", "Off"];
 
 type Changed = Rc<dyn Fn(&str, &mut Launcher, &mut Context<Launcher>) -> Result<(), String>>;
@@ -146,6 +148,9 @@ impl SettingList {
     }
 
     pub fn add(&mut self, setting: Setting) {
+        if matches!(setting.behavior, Behavior::Choice { default: "Off", .. }) {
+            self.values.borrow_mut().turn_off_at_first(setting.name);
+        }
         self.list.push(setting);
         self.list.sort_by_key(|setting| SECTIONS.iter().position(|section| *section == setting.section));
     }
@@ -156,6 +161,10 @@ impl SettingList {
 
     pub fn choices(&self) -> Vec<Setting> {
         self.list.iter().filter(|setting| setting.is_choice()).cloned().collect()
+    }
+
+    pub fn extras(&self) -> Vec<Setting> {
+        self.list.iter().filter(|setting| setting.section == EXTRAS && setting.is_choice()).cloned().collect()
     }
 
     pub fn get(&self, name: &str) -> Option<Setting> {

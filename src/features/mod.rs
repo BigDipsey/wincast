@@ -6,6 +6,7 @@ mod clipboard;
 mod commands;
 mod developer;
 mod emoji;
+mod extras;
 mod favorites;
 mod files;
 mod hidden;
@@ -67,5 +68,6 @@ pub fn all(services: &Services) -> Features {
     hotkeys::add(&mut features, services);
     setup::add(services);
     quit::add(&mut features, services);
+    extras::keep_for_older_versions(services);
     features
 }

@@ -22,4 +22,4 @@ pub use page::{Fact, Layout, Page, Preview, PreviewContent};
 pub use screen::{KeyCapture, Screen};
 pub use search::Ranking;
 pub use services::{Services, Shared, shared};
-pub use settings::{Setting, SettingList, SettingRows};
+pub use settings::{EXTRAS, Setting, SettingList, SettingRows};

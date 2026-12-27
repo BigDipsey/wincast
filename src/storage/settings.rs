@@ -12,6 +12,7 @@ const OWN_FILES: [&str; 4] = [FILE, "theme.json", "usage.json", "hotkeys.json"];
 pub struct Settings {
     values: BTreeMap<String, String>,
     hidden: BTreeSet<PathBuf>,
+    off_at_first: BTreeSet<&'static str>,
 }
 
 impl Settings {
@@ -22,7 +23,7 @@ impl Settings {
     pub fn load() -> Self {
         let values: BTreeMap<String, String> = files::read_json(FILE).unwrap_or_default();
         let hidden = values.get(HIDDEN).into_iter().flat_map(|paths| paths.lines()).map(PathBuf::from).collect();
-        Settings { values, hidden }
+        Settings { values, hidden, off_at_first: BTreeSet::new() }
     }
 
     pub fn get<'a>(&'a self, name: &str, default: &'a str) -> &'a str {
@@ -30,7 +31,11 @@ impl Settings {
     }
 
     pub fn is_on(&self, name: &str) -> bool {
-        self.get(name, "On") == "On"
+        self.get(name, if self.off_at_first.contains(name) { "Off" } else { "On" }) == "On"
+    }
+
+    pub fn turn_off_at_first(&mut self, name: &'static str) {
+        self.off_at_first.insert(name);
     }
 
     pub fn allows(&self, item: &Item) -> bool {
