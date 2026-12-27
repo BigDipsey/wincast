@@ -6,6 +6,7 @@ use crate::ui::color::{WHITE, readable};
 use crate::ui::theme::{SWITCH_CONTRAST, Theme, theme};
 
 const CORNER_GAP: f32 = 4.;
+pub const PILL: f32 = 36.;
 
 pub fn side(space: f32, radius: f32, distance: f32) -> f32 {
     space.max(space_beside(theme().corner, radius, distance))
@@ -64,6 +65,53 @@ fn key_box(theme: Theme) -> Div {
         .border_color(rgba(theme.tone(0x33)))
         .text_xs()
         .text_color(rgba(theme.muted))
+}
+
+pub fn line(is_selected: bool, is_tall: bool) -> Div {
+    let theme = if is_selected { theme().on_selection() } else { theme() };
+    div()
+        .flex()
+        .flex_shrink_0()
+        .items_center()
+        .gap(px(10.))
+        .min_h(px(38.))
+        .px(px(10.))
+        .when(is_tall, |line| line.py(px(8.)))
+        .rounded(px(10.))
+        .text_sm()
+        .text_color(rgba(theme.text))
+        .when(is_selected, |line| line.bg(rgba(theme.selected)))
+        .when(!is_selected, |line| line.hover(|line| line.bg(rgba(theme.hover))))
+}
+
+pub fn section_title(name: impl Into<SharedString>, is_first: bool) -> Div {
+    let title = div().flex_shrink_0().px(px(10.)).pt(px(if is_first { 4. } else { 12. })).pb(px(4.));
+    title.text_xs().font_weight(FontWeight::MEDIUM).text_color(rgba(theme().muted)).child(name.into())
+}
+
+pub fn pill() -> Div {
+    let pill = div().h(px(PILL)).flex().rounded_full().bg(rgba(theme().pill));
+    pill.border_1().border_color(rgba(theme().line)).occlude()
+}
+
+pub fn popup() -> Div {
+    let popup = div().p(px(6.)).rounded(px(16.)).shadow_lg().bg(rgba(theme().pill)).border_1();
+    popup.border_color(rgba(theme().line)).text_sm().occlude()
+}
+
+pub fn popup_line(is_highlighted: bool) -> Div {
+    let theme = theme().on_menu(is_highlighted);
+    let line = div().flex().flex_shrink_0().items_center().gap(px(10.)).h(px(34.)).px(px(10.)).rounded(px(10.));
+    line.text_color(rgba(theme.text))
+        .when(is_highlighted, |line| line.bg(rgba(theme.selected)))
+        .hover(|line| line.bg(rgba(theme.selected)))
+}
+
+pub fn fade(width: f32, is_above: bool) -> Div {
+    let (clear, solid) = (rgba(theme().background & 0xffffff00), rgba(theme().background | 0xff));
+    let angle = if is_above { 0. } else { 180. };
+    let gradient = linear_gradient(angle, linear_color_stop(clear, 0.), linear_color_stop(solid, 1.));
+    div().absolute().left_0().w(px(width)).h(px(28.)).bg(gradient)
 }
 
 pub fn explained(name: Div, explanation: &'static str, theme: Theme) -> Div {

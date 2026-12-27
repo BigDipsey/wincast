@@ -3,10 +3,8 @@ use gpui_kit::*;
 
 use crate::core::{Launcher, Layout, Menu};
 use crate::features::SETTINGS_SHORTCUT;
-use crate::ui::parts::*;
+use crate::ui::parts::{self, PILL, at_bar, key, key_icon, pill, side};
 use crate::ui::theme::*;
-
-const PILL: f32 = 36.;
 
 pub fn bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
     let needs_ctrl = launcher.screen.as_ref().is_some_and(|screen| screen.primary_needs_ctrl());
@@ -28,14 +26,20 @@ pub fn bar(launcher: &Launcher, cx: &mut Context<Launcher>) -> Option<Div> {
         .child(key("Ctrl", theme()))
         .child(key("K", theme()))
         .on_click(cx.listener(|launcher, _, _, cx| launcher.toggle_menu(Menu::Item, cx)));
-    let bar =
-        pill(div().right(px(side(8., PILL / 2., 8. + PILL / 2.)))).px_3().items_center().gap_4().text_xs().child(open);
+    let bar = place(pill())
+        .right(px(side(8., PILL / 2., 8. + PILL / 2.)))
+        .px_3()
+        .items_center()
+        .gap_4()
+        .text_xs()
+        .child(open);
     Some(bar.when(launcher.screen.is_none(), |bar| bar.child(actions)))
 }
 
 pub fn menu_button(cx: &mut Context<Launcher>) -> Stateful<Div> {
     let line = |width: f32| div().w(px(width)).h(px(1.5)).rounded_full().bg(rgba(theme().muted));
-    pill(div().left(px(side(8., PILL / 2., 8. + PILL / 2.))))
+    place(pill())
+        .left(px(side(8., PILL / 2., 8. + PILL / 2.)))
         .id("menu")
         .flex_col()
         .justify_center()
@@ -75,13 +79,9 @@ pub fn status(launcher: &Launcher) -> Option<Div> {
 }
 
 pub fn fade(width: f32) -> Div {
-    let (clear, solid) = (rgba(theme().background & 0xffffff00), rgba(theme().background | 0xff));
-    let angle = if theme().is_above { 0. } else { 180. };
-    let gradient = linear_gradient(angle, linear_color_stop(clear, 0.), linear_color_stop(solid, 1.));
-    at_bar(div().absolute(), 48.).left_0().w(px(width)).h(px(28.)).bg(gradient)
+    at_bar(parts::fade(width, theme().is_above), 48.)
 }
 
-fn pill(place: Div) -> Div {
-    let pill = at_bar(place.absolute(), 8.).h(px(PILL)).flex().rounded_full().bg(rgba(theme().pill));
-    pill.border_1().border_color(rgba(theme().line)).occlude()
+fn place(pill: Div) -> Div {
+    at_bar(pill.absolute(), 8.)
 }

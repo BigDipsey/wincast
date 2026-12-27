@@ -24,7 +24,7 @@ pub fn list(launcher: &mut Launcher, is_narrow: bool, cx: &mut Context<Launcher>
         let item = &launcher.results[index];
         if section != item.section {
             section = item.section;
-            rows.push(title(section, rows.len() == 1).into_any_element());
+            rows.push(section_title(section, rows.len() == 1).into_any_element());
         }
         if index == launcher.selected {
             selected_row = rows.len();
@@ -52,11 +52,6 @@ pub fn list(launcher: &mut Launcher, is_narrow: bool, cx: &mut Context<Launcher>
     list.flex().flex_col().px_2().children(rows)
 }
 
-fn title(section: &'static str, is_first: bool) -> Div {
-    let title = div().flex_shrink_0().px(px(10.)).pt(px(if is_first { 4. } else { 12. })).pb(px(4.));
-    title.text_xs().font_weight(FontWeight::MEDIUM).text_color(rgba(theme().muted)).child(section)
-}
-
 fn row(launcher: &Launcher, index: usize, item: &Item, is_narrow: bool, cx: &mut Context<Launcher>) -> Stateful<Div> {
     let is_selected = index == launcher.selected;
     let theme = if is_selected { theme().on_selection() } else { theme() };
@@ -72,20 +67,8 @@ fn row(launcher: &Launcher, index: usize, item: &Item, is_narrow: bool, cx: &mut
         .when(!is_narrow, |name| name.child(subtitle.child(item.subtitle.clone())));
     let name = if item.trailing == Trailing::Value { with_value(item, theme, cx) } else { name };
     let name = if item.explanation.is_empty() { name } else { explained(name, item.explanation, theme) };
-    div()
+    line(is_selected, !item.explanation.is_empty())
         .id(index)
-        .flex()
-        .flex_shrink_0()
-        .items_center()
-        .gap(px(10.))
-        .min_h(px(38.))
-        .px(px(10.))
-        .when(!item.explanation.is_empty(), |row| row.py(px(8.)))
-        .rounded(px(10.))
-        .text_sm()
-        .text_color(rgba(theme.text))
-        .when(is_selected, |row| row.bg(rgba(theme.selected)))
-        .when(!is_selected, |row| row.hover(|row| row.bg(rgba(theme.hover))))
         .on_click(cx.listener(move |launcher, _, window, cx| open(launcher, index, window, cx)))
         .child(launcher.icons.show(item, 26.))
         .child(name)
